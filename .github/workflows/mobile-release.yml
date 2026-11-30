@@ -392,7 +392,9 @@ jobs:
           $NODE_RUN src/lib/store/store-assets.ts --expand "$RUNNER_TEMP/whatsnew"
           echo "whatsnew=$RUNNER_TEMP/whatsnew" >> "$GITHUB_OUTPUT"
 
-      - name: Send the bundle to the Play production track as a draft
+      # Staged at 20% once Google approves it; play-rollout.yml completes it
+      # after it has had a few days to show crashes.
+      - name: Send the bundle to the Play production track at 20%
         if: steps.android.outputs.aab != ''
         uses: r0adkll/upload-google-play@v1
         with:
@@ -402,7 +404,8 @@ jobs:
           releaseName: ${{ needs.publish.outputs.tag }}
           whatsNewDirectory: ${{ steps.android.outputs.whatsnew }}
           track: production
-          status: draft
+          status: inProgress
+          userFraction: 0.2
 
       # The key goes in an ignored folder: EAS uploads the project without it,
       # and the CLI reads it here when it schedules the TestFlight submission.

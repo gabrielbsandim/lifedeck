@@ -1,0 +1,41 @@
+name: Play rollout
+
+# A release reaches Play staged at 20%. Once a day this completes a staged
+# production release whose GitHub release is at least 3 days old, so it goes
+# to every user without a click. Run by hand with: gh workflow run play-rollout.yml
+# Runbook: docs/mobile-release.md.
+
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-rollout
+  cancel-in-progress: false
+
+jobs:
+  rollout:
+    name: Complete a staged Play release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Complete the rollout when it is old enough
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          gh release list --limit 20 --json tagName,publishedAt > "$RUNNER_TEMP/releases.json"
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/lib/store/play-rollout.ts --releases "$RUNNER_TEMP/releases.json"

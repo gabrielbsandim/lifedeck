@@ -34,7 +34,7 @@ workflow is `.github/workflows/mobile-release.yml`; the version logic is
 | Fingerprint of the merge | Android | iOS |
 | --- | --- | --- |
 | A finished store build already has it | OTA to the `production` branch | OTA to the `production` branch |
-| No store build has it | EAS build, then the bundle goes to the Play `production` track as a **draft** with the `whatsnew` notes | EAS build with auto-submit to **TestFlight**, then **App Review** |
+| No store build has it | EAS build, then the bundle goes to the Play `production` track staged at **20%** with the `whatsnew` notes, completed after 3 days | EAS build with auto-submit to **TestFlight**, then **App Review** |
 
 On iOS the review needs no click. Right after the store build, the release
 dispatches `app-store-review.yml`, which runs
@@ -46,8 +46,13 @@ submits it to App Review. A version already with review is left alone. When
 the wait runs out, rerun it by hand with `gh workflow run app-store-review.yml
 -f version=X.Y.Z`.
 
-Play stays a manual click: roll out the draft (staged at 20% first; 1.0.0
-went out at 100% because nobody had the app yet).
+On Play there is no click either. The bundle goes to the production track
+with `status: inProgress` at 20%, so it reaches a fifth of users as soon as
+Google approves it. `play-rollout.yml` runs daily, and once the release's
+GitHub release is 3 days old it completes the rollout through
+`apps/mobile/src/lib/store/play-rollout.ts`. To hold a bad release, halt the
+rollout in the Play Console; a halted release is no longer `inProgress`, so
+the job leaves it alone.
 
 `fingerprint.config.js` skips the version fields, so the bump alone never
 forces a store build. A JS-only release therefore keeps the store version of

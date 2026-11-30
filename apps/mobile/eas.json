@@ -66,7 +66,8 @@
       },
       "android": {
         "track": "production",
-        "releaseStatus": "draft"
+        "releaseStatus": "inProgress",
+        "rollout": 0.2
       }
     }
   }
