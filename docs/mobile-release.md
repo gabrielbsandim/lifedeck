@@ -34,11 +34,20 @@ workflow is `.github/workflows/mobile-release.yml`; the version logic is
 | Fingerprint of the merge | Android | iOS |
 | --- | --- | --- |
 | A finished store build already has it | OTA to the `production` branch | OTA to the `production` branch |
-| No store build has it | EAS build, then the bundle goes to the Play `production` track as a **draft** with the `whatsnew` notes | EAS build with auto-submit to **TestFlight** |
+| No store build has it | EAS build, then the bundle goes to the Play `production` track as a **draft** with the `whatsnew` notes | EAS build with auto-submit to **TestFlight**, then **App Review** |
 
-The store review stays a manual click: roll out the Play draft (staged at 20%
-first; 1.0.0 went out at 100% because nobody had the app yet) and submit the TestFlight build for review in App Store Connect, pasting
-the notes into What's New.
+On iOS the review needs no click. Right after the store build, the release
+dispatches `app-store-review.yml`, which runs
+`apps/mobile/src/lib/store/app-store-review.ts`: it waits up to 170 minutes
+for Apple to process the build, creates the App Store version if it is
+missing (released automatically after approval), writes What's New in every
+App Store locale from the tag's `whatsnew` files, attaches the build and
+submits it to App Review. A version already with review is left alone. When
+the wait runs out, rerun it by hand with `gh workflow run app-store-review.yml
+-f version=X.Y.Z`.
+
+Play stays a manual click: roll out the draft (staged at 20% first; 1.0.0
+went out at 100% because nobody had the app yet).
 
 `fingerprint.config.js` skips the version fields, so the bump alone never
 forces a store build. A JS-only release therefore keeps the store version of

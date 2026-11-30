@@ -1,0 +1,54 @@
+name: App Store review
+
+# Run with: gh workflow run app-store-review.yml -f version=X.Y.Z
+# The release workflow dispatches it right after the iOS store build. It waits
+# for Apple to finish processing that build, writes What's New from the tag's
+# notes, attaches the build and submits the version to App Review.
+# Runbook: docs/mobile-release.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The X.Y.Z of a tagged release'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-review-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    name: Submit ${{ inputs.version }} to App Review
+    runs-on: ubuntu-latest
+    # The EAS build, the TestFlight upload and Apple's processing all fit in
+    # the script's own 170 minute wait.
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The script comes from main, the notes from the release they shipped with.
+      - name: Take the store notes from the release tag
+        run: |
+          git fetch --depth=1 origin tag "v$VERSION"
+          git checkout "v$VERSION" -- distribution/whatsnew distribution/listing.json
+
+      - name: Wait for the build and submit it
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_KEY_ISSUER_ID: ${{ secrets.ASC_API_KEY_ISSUER_ID }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/lib/store/app-store-review.ts --version "$VERSION"

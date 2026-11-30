@@ -424,3 +424,9 @@ jobs:
           export EXPO_ASC_ISSUER_ID="$ASC_API_KEY_ISSUER_ID"
           export EXPO_APPLE_TEAM_ID=7NDK3458CP
           eas build --platform ios --profile production --auto-submit --non-interactive --no-wait
+
+      - name: Send the version to App Review once the build is processed
+        if: steps.route.outputs.route == 'build' && matrix.platform == 'ios'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run app-store-review.yml -f version="${TAG#v}"
