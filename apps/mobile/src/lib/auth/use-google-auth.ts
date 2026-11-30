@@ -42,7 +42,7 @@ export function codeFrom(url: string): string | null {
 }
 
 export type GoogleSignIn = {
-  start: () => Promise<void>
+  start: () => Promise<boolean>
   isPending: boolean
   isError: boolean
 }
@@ -55,25 +55,28 @@ export function useGoogleSignIn(): GoogleSignIn {
   const [isPending, setPending] = useState(false)
   const [isError, setError] = useState(false)
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (): Promise<boolean> => {
     setPending(true)
     setError(false)
     try {
       const result = await WebBrowser.openAuthSessionAsync(AUTH_URL, REDIRECT)
       if (result.type !== 'success') {
         // Dismissed or cancelled: the user backed out, which is not an error.
-        return
+        return false
       }
       if (result.url.includes('error=')) {
         setError(true)
-        return
+        return false
       }
       const code = codeFrom(result.url)
-      if (code && claimCode(code)) {
-        await exchange.mutateAsync(code)
+      if (!code || !claimCode(code)) {
+        return false
       }
+      await exchange.mutateAsync(code)
+      return true
     } catch {
       setError(true)
+      return false
     } finally {
       setPending(false)
     }

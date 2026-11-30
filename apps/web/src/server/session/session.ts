@@ -100,19 +100,18 @@ export function parseSessionBearer(request: Request): string | null {
   return token
 }
 
+// The Bearer wins over the cookie: Android's fetch keeps the cookie a guest
+// session set, so after a cookieless sign-in it would keep answering as the guest.
 export async function getUserIdFromRequest(
   request: Request,
 ): Promise<string | null> {
-  const cookieToken = parseSessionCookie(request)
-  if (cookieToken) {
-    const userId = await readSessionToken(cookieToken)
-    if (userId) {
-      return userId
-    }
-  }
   const bearerToken = parseSessionBearer(request)
   if (bearerToken) {
     return readSessionToken(bearerToken)
+  }
+  const cookieToken = parseSessionCookie(request)
+  if (cookieToken) {
+    return readSessionToken(cookieToken)
   }
   return null
 }

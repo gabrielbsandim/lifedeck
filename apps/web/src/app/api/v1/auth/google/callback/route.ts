@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { log } from '@/server/api/logger'
 import { getContainer } from '@/server/container'
 import {
   SESSION_COOKIE,
@@ -63,7 +64,10 @@ export async function GET(request: Request) {
     )
     response.cookies.set(OAUTH_STATE_COOKIE, '', oauthStateCookieOptions(0))
     return response
-  } catch {
+  } catch (error) {
+    log('error', 'google sign-in callback failed', {
+      error: error instanceof Error ? error.message : String(error),
+    })
     return failure()
   }
 }

@@ -2,7 +2,7 @@
 // (register / sign in / verify code) and the same Google entry point, which on
 // native opens a system auth session instead of navigating the page. iOS adds
 // Sign in with Apple, drawn with Apple's own button as its guidelines require.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, Text, View, useColorScheme } from 'react-native'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import {
@@ -19,6 +19,7 @@ import {
   useSignIn,
   useVerifyEmail,
 } from '@/lib/api/use-auth'
+import { useSession } from '@/lib/api/use-session'
 import { useAppleSignIn } from '@/lib/auth/use-apple-auth'
 import { useGoogleSignIn } from '@/lib/auth/use-google-auth'
 
@@ -51,6 +52,17 @@ export function AuthDialog({
   const google = useGoogleSignIn()
   const apple = useAppleSignIn()
   const scheme = useColorScheme()
+  const user = useSession().data
+  const registered = Boolean(user && !user.isGuest && user.email !== null)
+
+  // On Android the Google redirect often lands on the /auth route instead of
+  // this dialog, so it closes itself once the session turns into an account.
+  useEffect(() => {
+    if (!open || !registered) {
+      return
+    }
+    onClose()
+  }, [open, registered, onClose])
 
   function close() {
     setVerifying(false)
@@ -180,7 +192,9 @@ export function AuthDialog({
           ) : null}
           <Button
             variant="ghost"
-            onPress={() => void google.start()}
+            onPress={() =>
+              void google.start().then(signedIn => signedIn && close())
+            }
             isLoading={google.isPending}
             className="border-line bg-surface active:bg-bg gap-3 border"
           >

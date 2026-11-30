@@ -14,6 +14,7 @@ export async function shareDataExport(dialogTitle: string): Promise<void> {
   const token = await getSessionToken()
   const response = await fetch(`${API_BASE_URL}${API_PREFIX}/account/export`, {
     headers: token ? { authorization: `Bearer ${token}` } : {},
+    credentials: 'omit',
   })
   if (!response.ok) {
     throw new Error(`Export failed with ${response.status}.`)

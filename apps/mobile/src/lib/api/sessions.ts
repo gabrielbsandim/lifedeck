@@ -38,6 +38,7 @@ async function issueSession(
     method: init.method,
     headers,
     body: JSON.stringify(body),
+    credentials: 'omit',
   })
   if (!response.ok) {
     throw await failFrom(response)

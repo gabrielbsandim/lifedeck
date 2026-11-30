@@ -150,6 +150,29 @@ describe('session', () => {
     expect(await getUserIdFromRequest(request)).toBe(USER_ID)
   })
 
+  it('answers as the Bearer user even when a cookie names another one', async () => {
+    const guest = await createSessionToken('guest-user', ISSUED_AT)
+    const token = await createSessionToken(USER_ID, ISSUED_AT)
+    const request = new Request('https://lifedeck.app/api/v1/sessions/me', {
+      headers: {
+        cookie: `${SESSION_COOKIE}=${guest}`,
+        authorization: `Bearer ${token}`,
+      },
+    })
+    expect(await getUserIdFromRequest(request)).toBe(USER_ID)
+  })
+
+  it('does not fall back to the cookie when the Bearer token is invalid', async () => {
+    const guest = await createSessionToken('guest-user', ISSUED_AT)
+    const request = new Request('https://lifedeck.app/api/v1/sessions/me', {
+      headers: {
+        cookie: `${SESSION_COOKIE}=${guest}`,
+        authorization: 'Bearer not.a.jwt',
+      },
+    })
+    expect(await getUserIdFromRequest(request)).toBeNull()
+  })
+
   it('ignores an API key sent as a Bearer token', () => {
     const request = requestWithAuthorization('Bearer tk_live_abc123')
     expect(parseSessionBearer(request)).toBeNull()
