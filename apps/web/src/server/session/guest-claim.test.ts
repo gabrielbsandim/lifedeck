@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = new Map<string, string>()
 const redis = {
-  set: vi.fn((key: string, value: string, _options: { ex: number }) => {
+  set: vi.fn<
+    (key: string, value: string, options: { ex: number }) => Promise<string>
+  >((key, value) => {
     store.set(key, value)
     return Promise.resolve('OK')
   }),
