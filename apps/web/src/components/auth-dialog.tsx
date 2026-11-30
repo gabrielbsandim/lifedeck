@@ -5,12 +5,15 @@ import { Button, Dialog, PasswordField, TextField } from '@lifedeck/ui'
 import { useI18n } from '@/lib/i18n/messages-provider'
 import {
   useRegister,
+  useRequestPasswordReset,
   useResendCode,
+  useResetPassword,
   useSignIn,
   useVerifyEmail,
 } from '@/lib/api/use-auth'
 
 type Mode = 'register' | 'signin'
+type Step = 'credentials' | 'verify' | 'forgot' | 'reset'
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback
@@ -29,16 +32,18 @@ export function AuthDialog({
   const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [verifying, setVerifying] = useState(false)
+  const [step, setStep] = useState<Step>('credentials')
   const [code, setCode] = useState('')
 
   const register = useRegister()
   const signIn = useSignIn()
   const verify = useVerifyEmail()
   const resend = useResendCode()
+  const requestReset = useRequestPasswordReset()
+  const reset = useResetPassword()
 
   function close() {
-    setVerifying(false)
+    setStep('credentials')
     setPassword('')
     setCode('')
     onClose()
@@ -49,7 +54,7 @@ export function AuthDialog({
     if (mode === 'register') {
       register.mutate(
         { email: email.trim(), password },
-        { onSuccess: () => setVerifying(true) },
+        { onSuccess: () => setStep('verify') },
       )
     } else {
       signIn.mutate({ email: email.trim(), password }, { onSuccess: close })
@@ -61,15 +66,123 @@ export function AuthDialog({
     verify.mutate({ code: code.trim() }, { onSuccess: close })
   }
 
-  const title = verifying
-    ? messages.auth.verifyTitle
-    : mode === 'register'
-      ? messages.auth.createAccount
-      : messages.auth.signIn
+  function submitForgot(event: FormEvent) {
+    event.preventDefault()
+    requestReset.mutate(
+      { email: email.trim() },
+      {
+        onSuccess: () => {
+          setPassword('')
+          setStep('reset')
+        },
+      },
+    )
+  }
+
+  function submitReset(event: FormEvent) {
+    event.preventDefault()
+    reset.mutate(
+      { email: email.trim(), code: code.trim(), newPassword: password },
+      { onSuccess: close },
+    )
+  }
+
+  function titleFor(current: Step): string {
+    switch (current) {
+      case 'verify':
+        return messages.auth.verifyTitle
+      case 'forgot':
+        return messages.auth.forgotTitle
+      case 'reset':
+        return messages.auth.resetTitle
+      default:
+        return mode === 'register'
+          ? messages.auth.createAccount
+          : messages.auth.signIn
+    }
+  }
 
   return (
-    <Dialog open={open} onClose={close} title={title}>
-      {verifying ? (
+    <Dialog open={open} onClose={close} title={titleFor(step)}>
+      {step === 'forgot' && (
+        <form onSubmit={submitForgot} className="flex flex-col gap-3">
+          <p className="text-ink-500 text-sm">{messages.auth.forgotSubtitle}</p>
+          <TextField
+            type="email"
+            value={email}
+            onChange={event => setEmail(event.target.value)}
+            label={messages.auth.email}
+            placeholder={messages.auth.emailPlaceholder}
+            autoComplete="email"
+            autoFocus
+          />
+          {requestReset.isError && (
+            <p className="text-danger text-sm">
+              {errorText(requestReset.error, messages.common.error)}
+            </p>
+          )}
+          <Button
+            type="submit"
+            isLoading={requestReset.isPending}
+            disabled={!email.trim()}
+          >
+            {messages.auth.sendResetCode}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setStep('credentials')}
+          >
+            {messages.auth.backToSignIn}
+          </Button>
+        </form>
+      )}
+      {step === 'reset' && (
+        <form onSubmit={submitReset} className="flex flex-col gap-3">
+          <p className="text-ink-500 text-sm">{messages.auth.resetSubtitle}</p>
+          <TextField
+            value={code}
+            onChange={event => setCode(event.target.value)}
+            label={messages.auth.code}
+            inputMode="numeric"
+            maxLength={6}
+            placeholder="123456"
+            autoComplete="one-time-code"
+            autoFocus
+          />
+          <PasswordField
+            value={password}
+            onChange={event => setPassword(event.target.value)}
+            label={messages.auth.newPassword}
+            showLabel={messages.auth.showPassword}
+            hideLabel={messages.auth.hidePassword}
+            autoComplete="new-password"
+          />
+          {reset.isError && (
+            <p className="text-danger text-sm">
+              {errorText(reset.error, messages.common.error)}
+            </p>
+          )}
+          <Button
+            type="submit"
+            isLoading={reset.isPending}
+            disabled={code.trim().length !== 6 || !password}
+          >
+            {messages.auth.resetPassword}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => requestReset.mutate({ email: email.trim() })}
+            isLoading={requestReset.isPending}
+          >
+            {requestReset.isSuccess
+              ? messages.auth.resent
+              : messages.auth.resend}
+          </Button>
+        </form>
+      )}
+      {step === 'verify' && (
         <form onSubmit={submitCode} className="flex flex-col gap-3">
           <p className="text-ink-500 text-sm">{messages.auth.verifySubtitle}</p>
           <TextField
@@ -102,7 +215,8 @@ export function AuthDialog({
             {resend.isSuccess ? messages.auth.resent : messages.auth.resend}
           </Button>
         </form>
-      ) : (
+      )}
+      {step === 'credentials' && (
         <form onSubmit={submit} className="flex flex-col gap-3">
           <p className="text-ink-500 text-sm">
             {mode === 'register'
@@ -132,6 +246,15 @@ export function AuthDialog({
             <p className="text-danger text-sm">
               {errorText(register.error ?? signIn.error, messages.common.error)}
             </p>
+          )}
+          {mode === 'signin' && (
+            <button
+              type="button"
+              onClick={() => setStep('forgot')}
+              className="text-brand-accent hover:text-brand-accent-strong self-start text-sm font-medium"
+            >
+              {messages.auth.forgotPassword}
+            </button>
           )}
           <Button
             type="submit"

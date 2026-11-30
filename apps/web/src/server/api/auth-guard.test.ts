@@ -11,7 +11,10 @@ vi.mock('@/server/api/rate-limit', () => ({
   rateLimitHeaders: () => ({ 'x-ratelimit-remaining': '0' }),
 }))
 
-import { enforceAuthRateLimit } from '@/server/api/auth-guard'
+import {
+  enforceAuthRateLimit,
+  enforceIdentityRateLimit,
+} from '@/server/api/auth-guard'
 
 const request = new Request('https://lifedeck.app/api/v1/auth/sign-in')
 
@@ -43,5 +46,33 @@ describe('enforceAuthRateLimit', () => {
     expect(result).not.toBeNull()
     expect((result as Response).status).toBe(429)
     expect((result as Response).headers.get('x-ratelimit-remaining')).toBe('0')
+  })
+})
+
+describe('enforceIdentityRateLimit', () => {
+  afterEach(() => {
+    checkAuthRateLimit.mockReset()
+  })
+
+  it('keys the budget by identity alone', async () => {
+    checkAuthRateLimit.mockResolvedValue({
+      ok: true,
+      limit: 8,
+      remaining: 7,
+      reset: 0,
+    })
+    expect(await enforceIdentityRateLimit('reset', 'gab@x.com')).toBeNull()
+    expect(checkAuthRateLimit).toHaveBeenCalledWith('reset:gab@x.com')
+  })
+
+  it('responds 429 when the identity is over its limit', async () => {
+    checkAuthRateLimit.mockResolvedValue({
+      ok: false,
+      limit: 8,
+      remaining: 0,
+      reset: 1000,
+    })
+    const result = await enforceIdentityRateLimit('reset', 'gab@x.com')
+    expect((result as Response).status).toBe(429)
   })
 })

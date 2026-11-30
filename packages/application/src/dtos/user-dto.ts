@@ -31,6 +31,27 @@ export const verifyEmailSchema = z.object({
 
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>
 
+export const requestPasswordResetSchema = z.object({
+  email: z.string().trim().email(),
+})
+
+export type RequestPasswordResetInput = z.infer<
+  typeof requestPasswordResetSchema
+>
+
+export const confirmPasswordResetSchema = z.object({
+  email: z.string().trim().email(),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/),
+  newPassword: z.string().min(8).max(200),
+})
+
+export type ConfirmPasswordResetInput = z.infer<
+  typeof confirmPasswordResetSchema
+>
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(200),
   newPassword: z.string().min(8).max(200),

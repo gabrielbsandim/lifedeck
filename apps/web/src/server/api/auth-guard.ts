@@ -6,22 +6,32 @@ import {
   rateLimitHeaders,
 } from '@/server/api/rate-limit'
 
-export async function enforceAuthRateLimit(
+async function enforceKey(key: string): Promise<NextResponse | null> {
+  const result = await checkAuthRateLimit(key)
+  if (result.ok) {
+    return null
+  }
+  return fail(
+    'RATE_LIMITED',
+    'Too many attempts. Please try again later.',
+    429,
+    undefined,
+    { headers: rateLimitHeaders(result) },
+  )
+}
+
+export function enforceAuthRateLimit(
   request: Request,
   scope: string,
   identity: string,
 ): Promise<NextResponse | null> {
-  const result = await checkAuthRateLimit(
-    `${scope}:${identity}:${clientIp(request)}`,
-  )
-  if (!result.ok) {
-    return fail(
-      'RATE_LIMITED',
-      'Too many attempts. Please try again later.',
-      429,
-      undefined,
-      { headers: rateLimitHeaders(result) },
-    )
-  }
-  return null
+  return enforceKey(`${scope}:${identity}:${clientIp(request)}`)
+}
+
+// Counts the identity across every IP, so a botnet cannot multiply the budget.
+export function enforceIdentityRateLimit(
+  scope: string,
+  identity: string,
+): Promise<NextResponse | null> {
+  return enforceKey(`${scope}:${identity}`)
 }

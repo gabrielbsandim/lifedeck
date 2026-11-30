@@ -14,6 +14,16 @@ export class ConsoleEmailSender implements EmailSender {
     console.info(`[lifedeck] verification code for ${to} (${locale}): ${code}`)
   }
 
+  async sendPasswordResetCode(
+    to: string,
+    code: string,
+    locale: EmailLocale = 'en',
+  ): Promise<void> {
+    console.info(
+      `[lifedeck] password reset code for ${to} (${locale}): ${code}`,
+    )
+  }
+
   async sendListInvitation(
     to: string,
     listTitle: string,

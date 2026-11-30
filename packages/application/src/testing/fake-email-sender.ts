@@ -7,6 +7,7 @@ import type {
 
 export class FakeEmailSender implements EmailSender {
   readonly sent: Array<{ to: string; code: string; locale: EmailLocale }> = []
+  readonly resets: Array<{ to: string; code: string; locale: EmailLocale }> = []
   readonly invitations: Array<{
     to: string
     listTitle: string
@@ -20,6 +21,14 @@ export class FakeEmailSender implements EmailSender {
     locale: EmailLocale = 'en',
   ): Promise<void> {
     this.sent.push({ to, code, locale })
+  }
+
+  async sendPasswordResetCode(
+    to: string,
+    code: string,
+    locale: EmailLocale = 'en',
+  ): Promise<void> {
+    this.resets.push({ to, code, locale })
   }
 
   readonly assignments: Array<{

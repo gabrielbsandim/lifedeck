@@ -8,6 +8,7 @@ import { apiRequest } from '@/lib/api/client'
 import {
   appleSignInSession,
   exchangeNativeAuthCode,
+  resetPasswordSession,
   signInSession,
 } from '@/lib/api/sessions'
 import { sessionKey } from '@/lib/api/use-session'
@@ -48,6 +49,28 @@ export function useSignIn() {
   return useMutation({
     mutationFn: (input: { email: string; password: string }) =>
       signInSession(input),
+    onSuccess: (user: UserView) => {
+      queryClient.setQueryData(sessionKey, user)
+      void queryClient.invalidateQueries()
+    },
+  })
+}
+
+export function useRequestPasswordReset() {
+  return useMutation({
+    mutationFn: (input: { email: string }) =>
+      apiRequest<{ sent: boolean }>('/api/v1/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+  })
+}
+
+export function useResetPassword() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { email: string; code: string; newPassword: string }) =>
+      resetPasswordSession(input),
     onSuccess: (user: UserView) => {
       queryClient.setQueryData(sessionKey, user)
       void queryClient.invalidateQueries()

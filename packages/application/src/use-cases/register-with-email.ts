@@ -15,7 +15,7 @@ import type { PasswordHasher } from '@/ports/password-hasher'
 import type { UserRepository } from '@/ports/user-repository'
 import type { UnitOfWork } from '@/ports/unit-of-work'
 
-const VERIFICATION_TTL_MINUTES = 15
+export const VERIFICATION_TTL_MINUTES = 15
 
 type Dependencies = {
   users: UserRepository

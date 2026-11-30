@@ -858,6 +858,16 @@ export const de: Messages = {
     verify: 'Bestätigen',
     resend: 'Code erneut senden',
     resent: 'Code gesendet',
+    forgotPassword: 'Passwort vergessen?',
+    forgotTitle: 'Passwort zurücksetzen',
+    forgotSubtitle:
+      'Gib deine E-Mail ein und wir senden dir einen 6-stelligen Code.',
+    sendResetCode: 'Code senden',
+    resetTitle: 'Wähle ein neues Passwort',
+    resetSubtitle:
+      'Wir haben einen 6-stelligen Code an dein Postfach gesendet. Er läuft in 15 Minuten ab.',
+    resetPassword: 'Passwort zurücksetzen',
+    backToSignIn: 'Zurück zur Anmeldung',
     account: 'Konto',
     guestBadge: 'Gast',
     unverified: 'E-Mail nicht bestätigt',

@@ -67,6 +67,19 @@ guest's lists to the Google account. `ticket` is ignored without
 `platform=native` and when malformed. A successful claim revokes the sessions
 issued before it. See [auth.md](./auth.md#carrying-a-guest-over-on-native).
 
+### Password reset
+
+Both routes are unauthenticated, take JSON, and are rate limited per email plus
+IP and per email alone (8 requests per 5 minutes each).
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST /api/v1/auth/forgot-password` | `{ email }` | `200 { data: { sent: true } }`, identical for an unknown address. `422` only for a malformed email. |
+| `POST /api/v1/auth/reset-password` | `{ email, code, newPassword }` (`code` is 6 digits, `newPassword` 8 to 200 characters) | `200 { data: user, token }` and the session cookie, like `/auth/sign-in`. A wrong, used or expired code answers `422 VALIDATION_ERROR` with one generic message. |
+
+Native clients read `token` from the body and store it; every earlier session is
+revoked by the reset. See [auth.md](./auth.md#password-reset).
+
 ### Scopes
 
 Each key is restricted to an explicit set of scopes. A request to a resource

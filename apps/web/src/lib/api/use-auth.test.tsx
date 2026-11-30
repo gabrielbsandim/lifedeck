@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import {
   useRegister,
+  useRequestPasswordReset,
   useResendCode,
+  useResetPassword,
   useSignIn,
   useVerifyEmail,
 } from '@/lib/api/use-auth'
@@ -58,6 +60,36 @@ describe('auth hooks', () => {
     await result.current.mutateAsync()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/auth/resend-code',
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
+
+  it('requests a password reset via POST', async () => {
+    const fetchMock = mockFetchOnce({ data: { sent: true } })
+    const { Wrapper } = createWrapper()
+    const { result } = renderHook(() => useRequestPasswordReset(), {
+      wrapper: Wrapper,
+    })
+    await result.current.mutateAsync({ email: 'gab@example.com' })
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/auth/forgot-password',
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
+
+  it('confirms a password reset via POST', async () => {
+    const fetchMock = mockFetchOnce({ data: USER })
+    const { Wrapper } = createWrapper()
+    const { result } = renderHook(() => useResetPassword(), {
+      wrapper: Wrapper,
+    })
+    await result.current.mutateAsync({
+      email: 'gab@example.com',
+      code: '123456',
+      newPassword: 'brandnewpass',
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/auth/reset-password',
       expect.objectContaining({ method: 'POST' }),
     )
   })

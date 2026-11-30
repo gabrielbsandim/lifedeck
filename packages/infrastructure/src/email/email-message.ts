@@ -1,5 +1,6 @@
 export type EmailTemplate =
   | { type: 'verification-code'; data: { code: string; appName: string } }
+  | { type: 'password-reset-code'; data: { code: string; appName: string } }
   | { type: 'list-invitation'; data: { listTitle: string; url: string } }
   | {
       type: 'task-assignment'

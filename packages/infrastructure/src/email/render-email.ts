@@ -114,6 +114,47 @@ function codeBox(code: string): string {
   )}</div></td></tr></table>`
 }
 
+const RESET_COPY: Record<EmailLocale, VerificationCopy> = {
+  en: {
+    subject: appName => `Your ${appName} password reset code`,
+    title: 'Reset your password',
+    intro: 'Use this code to choose a new password. It expires in 15 minutes:',
+  },
+  pt: {
+    subject: appName => `Seu código para redefinir a senha do ${appName}`,
+    title: 'Redefina sua senha',
+    intro:
+      'Use este código para escolher uma nova senha. Ele expira em 15 minutos:',
+  },
+  es: {
+    subject: appName =>
+      `Tu código para restablecer la contraseña de ${appName}`,
+    title: 'Restablece tu contraseña',
+    intro:
+      'Usa este código para elegir una nueva contraseña. Caduca en 15 minutos:',
+  },
+  fr: {
+    subject: appName =>
+      `Ton code de réinitialisation du mot de passe ${appName}`,
+    title: 'Réinitialise ton mot de passe',
+    intro:
+      'Utilise ce code pour choisir un nouveau mot de passe. Il expire dans 15 minutes :',
+  },
+  de: {
+    subject: appName => `Dein ${appName}-Code zum Zurücksetzen des Passworts`,
+    title: 'Passwort zurücksetzen',
+    intro:
+      'Gib diesen Code ein, um ein neues Passwort zu wählen. Er läuft in 15 Minuten ab:',
+  },
+  it: {
+    subject: appName =>
+      `Il tuo codice per reimpostare la password di ${appName}`,
+    title: 'Reimposta la tua password',
+    intro:
+      'Usa questo codice per scegliere una nuova password. Scade tra 15 minuti:',
+  },
+}
+
 type VerificationCopy = {
   subject: (appName: string) => string
   title: string
@@ -369,6 +410,17 @@ export function renderEmail(
   switch (template.type) {
     case 'verification-code': {
       const copy = VERIFICATION_COPY[locale]
+      return {
+        subject: copy.subject(template.data.appName),
+        html: layout(
+          copy.title,
+          `${paragraph(copy.intro)}${codeBox(template.data.code)}`,
+          locale,
+        ),
+      }
+    }
+    case 'password-reset-code': {
+      const copy = RESET_COPY[locale]
       return {
         subject: copy.subject(template.data.appName),
         html: layout(

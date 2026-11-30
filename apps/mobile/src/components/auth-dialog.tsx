@@ -1,5 +1,5 @@
 // RN port of apps/web/src/components/auth-dialog.tsx. Same three states
-// (register / sign in / verify code) and the same Google entry point, which on
+// (register / sign in / verify code, plus forgot password) and the same Google entry point, which on
 // native opens a system auth session instead of navigating the page. iOS adds
 // Sign in with Apple, drawn with Apple's own button as its guidelines require.
 import { useEffect, useState } from 'react'
@@ -15,7 +15,9 @@ import {
 import { useI18n } from '@/lib/i18n/messages-provider'
 import {
   useRegister,
+  useRequestPasswordReset,
   useResendCode,
+  useResetPassword,
   useSignIn,
   useVerifyEmail,
 } from '@/lib/api/use-auth'
@@ -24,6 +26,7 @@ import { useAppleSignIn } from '@/lib/auth/use-apple-auth'
 import { useGoogleSignIn } from '@/lib/auth/use-google-auth'
 
 type Mode = 'register' | 'signin'
+type Step = 'credentials' | 'verify' | 'forgot' | 'reset'
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback
@@ -42,13 +45,15 @@ export function AuthDialog({
   const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [verifying, setVerifying] = useState(false)
+  const [step, setStep] = useState<Step>('credentials')
   const [code, setCode] = useState('')
 
   const register = useRegister()
   const signIn = useSignIn()
   const verify = useVerifyEmail()
   const resend = useResendCode()
+  const requestReset = useRequestPasswordReset()
+  const reset = useResetPassword()
   const google = useGoogleSignIn()
   const apple = useAppleSignIn()
   const scheme = useColorScheme()
@@ -65,7 +70,7 @@ export function AuthDialog({
   }, [open, registered, onClose])
 
   function close() {
-    setVerifying(false)
+    setStep('credentials')
     setPassword('')
     setCode('')
     onClose()
@@ -75,7 +80,7 @@ export function AuthDialog({
     if (mode === 'register') {
       register.mutate(
         { email: email.trim(), password },
-        { onSuccess: () => setVerifying(true) },
+        { onSuccess: () => setStep('verify') },
       )
     } else {
       signIn.mutate({ email: email.trim(), password }, { onSuccess: close })
@@ -86,15 +91,121 @@ export function AuthDialog({
     verify.mutate({ code: code.trim() }, { onSuccess: close })
   }
 
-  const title = verifying
-    ? messages.auth.verifyTitle
-    : mode === 'register'
-      ? messages.auth.createAccount
-      : messages.auth.signIn
+  function submitForgot() {
+    requestReset.mutate(
+      { email: email.trim() },
+      {
+        onSuccess: () => {
+          setPassword('')
+          setStep('reset')
+        },
+      },
+    )
+  }
+
+  function submitReset() {
+    reset.mutate(
+      { email: email.trim(), code: code.trim(), newPassword: password },
+      { onSuccess: close },
+    )
+  }
+
+  function titleFor(current: Step): string {
+    switch (current) {
+      case 'verify':
+        return messages.auth.verifyTitle
+      case 'forgot':
+        return messages.auth.forgotTitle
+      case 'reset':
+        return messages.auth.resetTitle
+      default:
+        return mode === 'register'
+          ? messages.auth.createAccount
+          : messages.auth.signIn
+    }
+  }
 
   return (
-    <Dialog open={open} onClose={close} title={title}>
-      {verifying ? (
+    <Dialog open={open} onClose={close} title={titleFor(step)}>
+      {step === 'forgot' ? (
+        <View className="gap-3">
+          <Text className="text-ink-500 text-sm">
+            {messages.auth.forgotSubtitle}
+          </Text>
+          <TextField
+            value={email}
+            onChangeText={setEmail}
+            label={messages.auth.email}
+            placeholder="you@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            autoFocus
+          />
+          {requestReset.isError ? (
+            <Text className="text-danger text-sm">
+              {errorText(requestReset.error, messages.common.error)}
+            </Text>
+          ) : null}
+          <Button
+            onPress={submitForgot}
+            isLoading={requestReset.isPending}
+            disabled={!email.trim()}
+          >
+            {messages.auth.sendResetCode}
+          </Button>
+          <Button variant="ghost" onPress={() => setStep('credentials')}>
+            {messages.auth.backToSignIn}
+          </Button>
+        </View>
+      ) : null}
+      {step === 'reset' ? (
+        <View className="gap-3">
+          <Text className="text-ink-500 text-sm">
+            {messages.auth.resetSubtitle}
+          </Text>
+          <TextField
+            value={code}
+            onChangeText={setCode}
+            label={messages.auth.code}
+            keyboardType="number-pad"
+            maxLength={6}
+            placeholder="123456"
+            autoFocus
+          />
+          <PasswordField
+            value={password}
+            onChangeText={setPassword}
+            label={messages.auth.newPassword}
+            showLabel={messages.auth.showPassword}
+            hideLabel={messages.auth.hidePassword}
+            autoCapitalize="none"
+            autoComplete="new-password"
+          />
+          {reset.isError ? (
+            <Text className="text-danger text-sm">
+              {errorText(reset.error, messages.common.error)}
+            </Text>
+          ) : null}
+          <Button
+            onPress={submitReset}
+            isLoading={reset.isPending}
+            disabled={code.trim().length !== 6 || !password}
+          >
+            {messages.auth.resetPassword}
+          </Button>
+          <Button
+            variant="ghost"
+            onPress={() => requestReset.mutate({ email: email.trim() })}
+            isLoading={requestReset.isPending}
+          >
+            {requestReset.isSuccess
+              ? messages.auth.resent
+              : messages.auth.resend}
+          </Button>
+        </View>
+      ) : null}
+      {step === 'verify' ? (
         <View className="gap-3">
           <Text className="text-ink-500 text-sm">
             {messages.auth.verifySubtitle}
@@ -128,7 +239,8 @@ export function AuthDialog({
             {resend.isSuccess ? messages.auth.resent : messages.auth.resend}
           </Button>
         </View>
-      ) : (
+      ) : null}
+      {step === 'credentials' ? (
         <View className="gap-3">
           <Text className="text-ink-500 text-sm">
             {mode === 'register'
@@ -160,6 +272,16 @@ export function AuthDialog({
             <Text className="text-danger text-sm">
               {errorText(register.error ?? signIn.error, messages.common.error)}
             </Text>
+          ) : null}
+          {mode === 'signin' ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setStep('forgot')}
+            >
+              <Text className="text-brand-accent text-sm font-medium">
+                {messages.auth.forgotPassword}
+              </Text>
+            </Pressable>
           ) : null}
           <Button
             onPress={submit}
@@ -217,7 +339,7 @@ export function AuthDialog({
             </Text>
           </Pressable>
         </View>
-      )}
+      ) : null}
     </Dialog>
   )
 }

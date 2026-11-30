@@ -53,6 +53,31 @@ adapter is `ResendEmailSender`; with no `RESEND_API_KEY` the container falls bac
 to `ConsoleEmailSender`, which logs the code to stdout (used for local dev and
 browser verification).
 
+## Password reset
+
+`POST /api/v1/auth/forgot-password` takes `{ email }` and always answers `200`.
+`requestPasswordReset` runs in `after()`, so response time does not reveal
+whether the account exists. For a registered (non guest) account it stores a
+hashed 6-digit code in `email_verifications` (the same row and 15 min TTL as
+email verification, so a new request replaces any pending code) and emails it
+through `EmailSender.sendPasswordResetCode`.
+
+`POST /api/v1/auth/reset-password` takes `{ email, code, newPassword }` (same
+password rule as register). `confirmPasswordReset` checks the code, hashes the
+new password, deletes the code (single use), marks the email verified if it was
+not (the code reached the inbox), and calls `SessionRevocationStore.revokeAll`.
+The route then issues a fresh token, as a cookie and in the `{ data, token }`
+body that the native app stores. A Google-only account (`passwordHash` null) can
+set a password this way. An unknown email, a missing, wrong or expired code all
+answer the same `422` message.
+
+Guessing the code is bounded by two rate limits on the confirm route: per email
+plus IP, and per email alone (8 attempts per 5 minutes), so spreading guesses
+across IPs does not help. Without Upstash configured both limits are no-ops, as
+for every auth route. The web and mobile `AuthDialog` reach it from "Forgot
+password?" in sign-in mode: email step, then code and new password, then the
+dialog closes signed in.
+
 ## Google OAuth
 
 `GET /api/v1/auth/google` redirects to Google with a random `state` stored in a

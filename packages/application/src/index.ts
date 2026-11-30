@@ -85,6 +85,8 @@ export {
   registerSchema,
   signInSchema,
   verifyEmailSchema,
+  requestPasswordResetSchema,
+  confirmPasswordResetSchema,
   changePasswordSchema,
   renameUserSchema,
   carryOverModeSchema,
@@ -96,6 +98,8 @@ export {
   type RegisterInput,
   type SignInInput,
   type VerifyEmailInput,
+  type RequestPasswordResetInput,
+  type ConfirmPasswordResetInput,
   type ChangePasswordInput,
   type RenameUserInput,
   type CarryOverModeInput,
@@ -483,6 +487,8 @@ export { makeGetUser } from '@/use-cases/get-user'
 export { makeRegisterWithEmail } from '@/use-cases/register-with-email'
 export { makeRequestEmailVerification } from '@/use-cases/request-email-verification'
 export { makeVerifyEmail } from '@/use-cases/verify-email'
+export { makeRequestPasswordReset } from '@/use-cases/request-password-reset'
+export { makeConfirmPasswordReset } from '@/use-cases/confirm-password-reset'
 export { makeSignInWithEmail } from '@/use-cases/sign-in-with-email'
 export { makeSignInWithGoogle } from '@/use-cases/sign-in-with-google'
 export {

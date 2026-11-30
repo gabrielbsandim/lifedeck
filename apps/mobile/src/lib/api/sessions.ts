@@ -59,6 +59,16 @@ export function signInSession(input: {
   return issueSession('/auth/sign-in', input)
 }
 
+// Confirming a reset revokes every session and answers with a fresh token, so
+// it is stored like a sign-in. No Bearer header: the emailed code is the proof.
+export function resetPasswordSession(input: {
+  email: string
+  code: string
+  newPassword: string
+}): Promise<UserView> {
+  return issueSession('/auth/reset-password', input)
+}
+
 // Redeems the single-use code the Google callback deep-linked back with. The
 // session token itself never travels through the custom-scheme URL.
 export function exchangeNativeAuthCode(code: string): Promise<UserView> {

@@ -854,6 +854,16 @@ export const fr: Messages = {
     verify: 'Vérifier',
     resend: 'Renvoyer le code',
     resent: 'Code envoyé',
+    forgotPassword: 'Mot de passe oublié ?',
+    forgotTitle: 'Réinitialise ton mot de passe',
+    forgotSubtitle:
+      'Saisis ton e-mail et nous t’enverrons un code à 6 chiffres.',
+    sendResetCode: 'Envoyer le code',
+    resetTitle: 'Choisis un nouveau mot de passe',
+    resetSubtitle:
+      'Nous avons envoyé un code à 6 chiffres à ta boîte mail. Il expire dans 15 minutes.',
+    resetPassword: 'Réinitialiser le mot de passe',
+    backToSignIn: 'Retour à la connexion',
     account: 'Compte',
     guestBadge: 'Invité',
     unverified: 'E-mail non vérifié',

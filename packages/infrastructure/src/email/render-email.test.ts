@@ -11,6 +11,21 @@ describe('renderEmail', () => {
     expect(email.html).toContain('123456')
   })
 
+  it.each(['en', 'pt', 'es', 'fr', 'de', 'it'] as const)(
+    'renders the password reset email in %s',
+    locale => {
+      const email = renderEmail(
+        {
+          type: 'password-reset-code',
+          data: { code: '654321', appName: 'Lifedeck' },
+        },
+        locale,
+      )
+      expect(email.subject).toContain('Lifedeck')
+      expect(email.html).toContain('654321')
+    },
+  )
+
   it('renders a list invitation email', () => {
     const email = renderEmail({
       type: 'list-invitation',

@@ -30,6 +30,8 @@ Security is a first-class requirement, not a later hardening pass.
   transparently re-hashed to Argon2id on the next successful login.
 - **Brute-force protection:** sign-in, register, verify, and resend-code are
   rate limited per IP + identity (Upstash, stricter than the API window).
+  Password reset (forgot-password, reset-password) is also limited per email
+  alone, so the 6-digit code cannot be guessed from many IPs.
 
 ## Authorization
 

@@ -59,6 +59,18 @@ export class ResendEmailSender implements EmailSender {
     await this.send(to, subject, html)
   }
 
+  async sendPasswordResetCode(
+    to: string,
+    code: string,
+    locale: EmailLocale = 'en',
+  ): Promise<void> {
+    const { subject, html } = renderEmail(
+      { type: 'password-reset-code', data: { code, appName: this.appName } },
+      locale,
+    )
+    await this.send(to, subject, html)
+  }
+
   async sendListInvitation(
     to: string,
     listTitle: string,

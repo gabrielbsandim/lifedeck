@@ -127,6 +127,8 @@ import {
   makeUpdateRecurringTask,
   makeUpdateTask,
   makeVerifyEmail,
+  makeRequestPasswordReset,
+  makeConfirmPasswordReset,
   type AnalyticsRepository,
   type ApiKeyRepository,
   type EmailSender,
@@ -273,6 +275,8 @@ type Container = {
   registerWithEmail: ReturnType<typeof makeRegisterWithEmail>
   requestEmailVerification: ReturnType<typeof makeRequestEmailVerification>
   verifyEmail: ReturnType<typeof makeVerifyEmail>
+  requestPasswordReset: ReturnType<typeof makeRequestPasswordReset>
+  confirmPasswordReset: ReturnType<typeof makeConfirmPasswordReset>
   signInWithEmail: ReturnType<typeof makeSignInWithEmail>
   signInWithGoogle: ReturnType<typeof makeSignInWithGoogle>
   signInWithApple: ReturnType<typeof makeSignInWithApple>
@@ -1000,6 +1004,23 @@ function build(
       unitOfWork,
     }),
     verifyEmail: makeVerifyEmail({ users, emailVerifications, hasher, clock }),
+    requestPasswordReset: makeRequestPasswordReset({
+      users,
+      emailVerifications,
+      hasher,
+      codes,
+      emailSender,
+      ids,
+      clock,
+      unitOfWork,
+    }),
+    confirmPasswordReset: makeConfirmPasswordReset({
+      users,
+      emailVerifications,
+      hasher,
+      sessions,
+      clock,
+    }),
     signInWithEmail: makeSignInWithEmail({ users, hasher }),
     signInWithGoogle: makeSignInWithGoogle({
       users,

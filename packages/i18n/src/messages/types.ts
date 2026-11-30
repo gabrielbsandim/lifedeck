@@ -775,6 +775,14 @@ export type Messages = {
     verify: string
     resend: string
     resent: string
+    forgotPassword: string
+    forgotTitle: string
+    forgotSubtitle: string
+    sendResetCode: string
+    resetTitle: string
+    resetSubtitle: string
+    resetPassword: string
+    backToSignIn: string
     account: string
     guestBadge: string
     unverified: string
