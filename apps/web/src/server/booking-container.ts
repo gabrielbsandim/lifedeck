@@ -4,6 +4,7 @@ import {
   makeArchiveBookingService,
   makeBookingLifecycle,
   makeBookingMailer,
+  makeBookingMeetings,
   makeCancelBooking,
   makeCancelBookingByToken,
   makeCheckBookingSlug,
@@ -17,6 +18,8 @@ import {
   makeGetBookingSetup,
   makeGetManagedBooking,
   makeGetPublicBookingPage,
+  makeHostBookingSeries,
+  makePreviewPublicSeries,
   makeListBookableSlots,
   makeListBookingClients,
   makeListBookings,
@@ -38,6 +41,7 @@ import {
   makeUpsertBookingClient,
   makeUpsertBookingClientForHost,
   makeUpsertBookingPage,
+  makeVideoAccounts,
   type CalendarEventRepository,
   type Clock,
   type EmailSender,
@@ -48,6 +52,7 @@ import {
   type Logger,
   type UnitOfWork,
   type UserRepository,
+  type VideoMeetingProviderRegistry,
   type makeCreateCalendarEvent,
   type makeDeleteCalendarEvent,
   type makeListCalendarEvents,
@@ -62,6 +67,7 @@ import {
   PrismaBookingPageRepository,
   PrismaBookingRepository,
   PrismaBookingServiceRepository,
+  PrismaVideoConnectionRepository,
   type createTransactionalClient,
 } from '@lifedeck/infrastructure'
 import { bookingLinkSecret } from '@/server/booking-link-secret'
@@ -87,6 +93,7 @@ export type BookingDependencies = {
   calendarEvents: CalendarEventRepository
   pushCalendarEvent: (ownerId: string, eventId: string) => Promise<unknown>
   publishNotification: ReturnType<typeof makePublishNotification>
+  videoProviders: VideoMeetingProviderRegistry
   appUrl: string
   env: Record<string, string | undefined>
 }
@@ -149,6 +156,16 @@ export function buildBooking(deps: BookingDependencies) {
     pages: repos.pages,
     clients: repos.clients,
   })
+  const videoConnections = new PrismaVideoConnectionRepository(db)
+  const meetings = makeBookingMeetings({
+    bookings: repos.bookings,
+    videoConnections,
+    videoProviders: deps.videoProviders,
+    clock,
+    logger,
+    setEventLocation: (ownerId, eventId, location) =>
+      deps.updateCalendarEvent(ownerId, eventId, { location }),
+  })
   const mailer = makeBookingMailer({
     pages: repos.pages,
     services: repos.services,
@@ -159,6 +176,8 @@ export function buildBooking(deps: BookingDependencies) {
     clock,
     calendarEvents: deps.calendarEvents,
     pushCalendarEvent: deps.pushCalendarEvent,
+    meetings,
+    bookings: repos.bookings,
   })
   const shared = {
     ...repos,
@@ -213,6 +232,8 @@ export function buildBooking(deps: BookingDependencies) {
     reschedule: makeRescheduleBooking(shared),
     markOutcome: makeMarkBookingOutcome(shared),
     createForClient: makeCreateBookingForClient(shared),
+    series: makeHostBookingSeries(shared),
+    previewPublicSeries: makePreviewPublicSeries(shared),
     getPublicPage: makeGetPublicBookingPage(shared),
     listSlots: makeListBookableSlots(shared),
     listHostSlots: makeListHostBookingSlots(shared),
@@ -222,6 +243,12 @@ export function buildBooking(deps: BookingDependencies) {
     getManaged: makeGetManagedBooking(shared),
     cancelByToken: makeCancelBookingByToken(shared),
     rescheduleByToken: makeRescheduleBookingByToken(shared),
+    video: makeVideoAccounts({
+      videoConnections,
+      videoProviders: deps.videoProviders,
+      ids: deps.ids,
+      clock,
+    }),
   }
 }
 

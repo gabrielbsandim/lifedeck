@@ -4,7 +4,9 @@ import type {
   BookingReasonInput,
   BookingRequestResult,
   ManagedBookingView,
+  PublicSeriesPreviewInput,
   RequestBookingInput,
+  SeriesPreviewView,
 } from '@lifedeck/application'
 import { apiRequest } from '@/lib/api/client'
 
@@ -42,6 +44,16 @@ export function useRequestBooking(slug: string) {
       ),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ['public-booking-slots'] }),
+  })
+}
+
+export function usePreviewPublicSeries(slug: string) {
+  return useMutation({
+    mutationFn: (input: PublicSeriesPreviewInput) =>
+      apiRequest<SeriesPreviewView>(
+        `${BASE}/${encodeURIComponent(slug)}/series-preview`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
   })
 }
 

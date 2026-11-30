@@ -150,6 +150,7 @@ export function bookingFixture(
     tokens,
     appUrl: APP_URL,
     clock,
+    bookings,
   })
   const publishNotification = testPublishNotification(notifications)
 

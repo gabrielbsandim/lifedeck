@@ -220,3 +220,17 @@ export {
 } from '@/messaging/gemini-multimodal'
 export { HmacBookingTokenSigner } from '@/security/hmac-booking-token-signer'
 export { renderBookingEmail } from '@/email/render-booking-email'
+export { PrismaVideoConnectionRepository } from '@/database/prisma-video-connection-repository'
+export {
+  ZoomMeetingProvider,
+  type ZoomConfig,
+} from '@/video/zoom-meeting-provider'
+export {
+  TeamsMeetingProvider,
+  type TeamsConfig,
+} from '@/video/teams-meeting-provider'
+export {
+  MeetMeetingProvider,
+  type MeetConfig,
+} from '@/video/meet-meeting-provider'
+export { verifyZoomSignature, zoomUrlValidation } from '@/video/zoom-webhook'

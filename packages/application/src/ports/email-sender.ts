@@ -34,6 +34,15 @@ export type BookingNotice = {
   reason: string | null
   // Grows with every change so calendar apps replace the earlier invite.
   sequence: number
+  // Every session this notice covers when it speaks for a weekly series, this
+  // one first; empty for a single booking.
+  sessions?: BookingNoticeSession[]
+}
+
+export type BookingNoticeSession = {
+  bookingId: string
+  startsAt: Date
+  endsAt: Date
 }
 
 export type DailyDigestSummary = {

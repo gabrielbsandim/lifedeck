@@ -904,6 +904,20 @@ export const pt: Messages = {
     tooLate:
       'Este agendamento não pode mais ser alterado online. Fale direto com {name}.',
     linkInvalid: 'Este link não é válido.',
+    series: {
+      repeat: 'Repetir toda semana',
+      repeatHint:
+        'Mesmo horário nos dias que você escolher, até {max} sessões.',
+      weekdays: 'Nos dias',
+      count: 'Sessões',
+      checkDates: 'Ver datas',
+      allFree: 'As {n} datas estão livres.',
+      someTaken:
+        'Algumas datas estão ocupadas. Escolha outro horário ou menos sessões.',
+      bookedCount: '{n} sessões agendadas.',
+      manageInfo: 'Faz parte de uma série semanal: {n} sessões a partir desta.',
+      cancelAll: 'Cancelar esta e as próximas sessões',
+    },
     status: {
       pending: 'Aguardando confirmação',
       confirmed: 'Confirmado',
@@ -914,6 +928,8 @@ export const pt: Messages = {
     },
     places: {
       'online-meet': 'Reunião online',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'Online',
       'in-person': 'Presencial',
       phone: 'Por telefone',
@@ -974,6 +990,20 @@ export const pt: Messages = {
       pause: 'Pausar agendamentos',
       resume: 'Retomar agendamentos',
     },
+    video: {
+      title: 'Chamadas de vídeo',
+      hint: 'Conecte uma conta e cada agendamento confirmado ganha o próprio link do Zoom, do Teams ou do Google Meet.',
+      connect: 'Conectar',
+      disconnect: 'Desconectar',
+      connectedAs: 'Conectado como {email}',
+      connectedPlain: 'Conectado',
+      outcome: {
+        connected: 'Conta conectada.',
+        unsupported:
+          'Esta conta Microsoft é pessoal. Chamadas pelo Teams exigem uma conta corporativa ou de escola.',
+        error: 'Não foi possível conectar a conta. Tente de novo.',
+      },
+    },
     services: {
       add: 'Adicionar serviço',
       empty: 'Nenhum serviço ainda. Adicione um para receber agendamentos.',
@@ -983,9 +1013,25 @@ export const pt: Messages = {
       location: 'Onde',
       url: 'Link da reunião',
       address: 'Endereço',
+      meetNoCalendar:
+        'Conecte o Google Agenda para cada agendamento ganhar um link do Meet.',
+      meetNotGoogle:
+        'Deixe o Google como agenda padrão para os agendamentos ganharem link do Meet.',
+      meetConnect: 'Abrir configurações da agenda',
+      videoNotConnected:
+        'Conecte sua conta do {provider} para cada agendamento ganhar o próprio link da chamada.',
+      videoUnavailable: 'Chamadas pelo {provider} ainda não estão disponíveis.',
+      videoConnect: 'Conectar {provider}',
+      zoomHint: 'Contas gratuitas do Zoom encerram a chamada aos 40 minutos.',
+      teamsHint:
+        'O Teams exige uma conta Microsoft 365 corporativa ou de escola.',
       price: 'Preço exibido (opcional)',
       approval: 'Eu aprovo cada pedido',
       approvalHint: 'Os pedidos esperam sua aprovação antes de confirmar.',
+      recurring: 'Clientes podem agendar uma série semanal',
+      recurringHint:
+        'Escolhem os dias da semana e até 12 sessões no mesmo horário.',
+      meetApiConnect: 'Ou conecte o Google Meet direto',
       minNotice: 'Antecedência mínima',
       bufferAfter: 'Intervalo depois',
       archive: 'Remover',
@@ -1024,6 +1070,27 @@ export const pt: Messages = {
       completed: 'Aconteceu',
       noShow: 'Não compareceu',
       outcomeAsk: 'Como foi?',
+      seriesBadge: 'Semanal',
+      wholeSeries: 'Também as próximas sessões desta série',
+      create: {
+        open: 'Novo agendamento',
+        title: 'Agendar para um cliente',
+        client: 'Cliente',
+        noClients: 'Cadastre um cliente na aba Clientes antes.',
+        service: 'Serviço',
+        date: 'Data',
+        time: 'Horário',
+        repeat: 'Repetir toda semana',
+        weekdays: 'Nos dias',
+        count: 'Sessões',
+        anyTime: 'Agendar fora do meu horário',
+        checkDates: 'Ver datas',
+        taken: 'ocupado, será pulado',
+        book: 'Agendar',
+        booked: '{n} sessões agendadas.',
+        skipped: '{n} puladas porque o horário estava ocupado.',
+        done: 'Concluir',
+      },
       fromSource: {
         public: 'Agendado online',
         host: 'Agendado por você',

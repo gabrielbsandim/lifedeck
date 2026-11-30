@@ -8,6 +8,7 @@ import {
   partitionBookings,
   weeklyByDay,
   whatsappShareUrl,
+  serviceInput,
 } from '@/lib/booking/host'
 
 const NOW = new Date('2026-06-22T12:00:00.000Z')
@@ -28,6 +29,8 @@ function booking(
     status,
     source: 'public',
     calendarEventId: null,
+    meetingUrl: null,
+    seriesId: null,
     clientTimezone: null,
     note: null,
     cancelReason: null,
@@ -121,5 +124,43 @@ describe('booking host helpers', () => {
     expect(
       needsOutcome({ ...ended, endsAt: '2026-06-23T11:00:00.000Z' }, NOW),
     ).toBe(false)
+  })
+})
+
+describe('serviceInput', () => {
+  it('sends the whole service back with the one change', () => {
+    const service = {
+      id: 's1',
+      name: 'Class',
+      description: null,
+      durationMin: 30,
+      slotStepMin: 30,
+      bufferBeforeMin: 0,
+      bufferAfterMin: 5,
+      minNoticeMin: 120,
+      maxHorizonDays: 30,
+      maxPerDay: null,
+      location: { kind: 'online-meet' },
+      priceLabel: null,
+      requiresApproval: true,
+      allowRecurring: false,
+      active: true,
+      position: 0,
+    }
+    expect(serviceInput(service, { allowRecurring: true })).toEqual({
+      name: 'Class',
+      description: null,
+      durationMin: 30,
+      slotStepMin: 30,
+      bufferBeforeMin: 0,
+      bufferAfterMin: 5,
+      minNoticeMin: 120,
+      maxHorizonDays: 30,
+      maxPerDay: null,
+      location: { kind: 'online-meet' },
+      priceLabel: null,
+      requiresApproval: true,
+      allowRecurring: true,
+    })
   })
 })

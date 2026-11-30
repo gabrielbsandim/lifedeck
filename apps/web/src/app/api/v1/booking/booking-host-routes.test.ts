@@ -24,12 +24,19 @@ const booking = {
   getTrial: vi.fn(),
   startTrial: vi.fn(),
 }
+const bookingSeries = {
+  create: vi.fn(async () => ({})),
+  preview: vi.fn(async () => ({})),
+}
 const entitlementsFor = vi.fn()
 const getUserIdFromRequest = vi.fn()
 const revalidateTag = vi.fn()
 
 vi.mock('@/server/container', () => ({
-  getContainer: () => ({ booking, entitlements: { for: entitlementsFor } }),
+  getContainer: () => ({
+    booking: { ...booking, series: bookingSeries },
+    entitlements: { for: entitlementsFor },
+  }),
 }))
 
 vi.mock('@/server/session/session', () => ({
@@ -58,6 +65,8 @@ const client = await import('@/app/api/v1/booking/clients/[id]/route')
 const bookings = await import('@/app/api/v1/booking/bookings/route')
 const action = await import('@/app/api/v1/booking/bookings/[id]/[action]/route')
 const trial = await import('@/app/api/v1/booking/trial/route')
+const series = await import('@/app/api/v1/booking/series/route')
+const seriesPreview = await import('@/app/api/v1/booking/series/preview/route')
 
 const BASE = 'https://app.test/api/v1/booking'
 
@@ -193,7 +202,7 @@ describe('host booking records routes', () => {
   })
 
   it.each([
-    ['confirm', 'confirm', undefined, []],
+    ['confirm', 'confirm', { scope: 'series' }, [{ scope: 'series' }]],
     ['decline', 'decline', { reason: 'No' }, [{ reason: 'No' }]],
     ['cancel', 'cancel', undefined, [{}]],
     ['reschedule', 'reschedule', { startsAt: 's' }, [{ startsAt: 's' }]],
@@ -210,6 +219,18 @@ describe('host booking records routes', () => {
     )
     expect(response.status).toBe(200)
     expect(booking[method]).toHaveBeenCalledWith('user-1', 'b1', ...rest)
+  })
+
+  it('previews and books a weekly series', async () => {
+    const plan = { serviceId: 's', startsAt: 'x', repeat: { weekdays: [1] } }
+    const preview = await seriesPreview.POST(
+      call('POST', '/series/preview', plan),
+    )
+    expect(preview.status).toBe(200)
+    expect(bookingSeries.preview).toHaveBeenCalledWith('user-1', plan)
+    const made = await series.POST(call('POST', '/series', plan))
+    expect(made.status).toBe(201)
+    expect(bookingSeries.create).toHaveBeenCalledWith('user-1', plan)
   })
 
   it('answers 404 for an unknown or inherited action name', async () => {

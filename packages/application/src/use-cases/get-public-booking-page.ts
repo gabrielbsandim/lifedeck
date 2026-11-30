@@ -29,6 +29,7 @@ export function makeGetPublicBookingPage({ loader }: Dependencies) {
           locationKind: settings.location.kind,
           priceLabel: settings.priceLabel,
           requiresApproval: settings.requiresApproval,
+          allowRecurring: settings.allowRecurring,
         }
       }),
     }

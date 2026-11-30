@@ -9,8 +9,13 @@ import type {
   BookingServiceView,
   BookingSetupView,
   BookingTrialView,
+  BookingScope,
+  BookingSeriesResult,
   BookingView,
   CreateBookingForClientInput,
+  CreateBookingSeriesInput,
+  PreviewBookingSeriesInput,
+  SeriesPreviewView,
   RescheduleBookingInput,
   SetAvailabilityInput,
   SlugAvailabilityView,
@@ -35,9 +40,9 @@ export type BookingListQuery = {
 }
 
 export type BookingAction =
-  | { kind: 'confirm' }
-  | { kind: 'decline'; reason?: string | null }
-  | { kind: 'cancel'; reason?: string | null }
+  | { kind: 'confirm'; scope?: BookingScope }
+  | { kind: 'decline'; reason?: string | null; scope?: BookingScope }
+  | { kind: 'cancel'; reason?: string | null; scope?: BookingScope }
   | { kind: 'reschedule'; input: RescheduleBookingInput }
   | { kind: 'outcome'; outcome: 'completed' | 'no_show' }
 
@@ -48,10 +53,13 @@ function json(method: string, body: unknown): RequestInit {
 function actionBody(action: BookingAction): unknown {
   switch (action.kind) {
     case 'confirm':
-      return {}
+      return { scope: action.scope }
     case 'decline':
     case 'cancel':
-      return { reason: action.reason ?? null } satisfies BookingReasonInput
+      return {
+        reason: action.reason ?? null,
+        scope: action.scope,
+      } satisfies BookingReasonInput
     case 'reschedule':
       return action.input
     case 'outcome':
@@ -260,6 +268,28 @@ export function useCreateBookingForClient() {
     meta: INLINE_ERROR,
     mutationFn: (input: CreateBookingForClientInput) =>
       apiRequest<BookingView>(`${BASE}/bookings`, json('POST', input)),
+    onSuccess: invalidate,
+  })
+}
+
+// A mutation, not a query: the plan is a body and the host asks for it on demand.
+export function usePreviewBookingSeries() {
+  return useMutation({
+    meta: INLINE_ERROR,
+    mutationFn: (input: PreviewBookingSeriesInput) =>
+      apiRequest<SeriesPreviewView>(
+        `${BASE}/series/preview`,
+        json('POST', input),
+      ),
+  })
+}
+
+export function useCreateBookingSeries() {
+  const invalidate = useInvalidate(bookingListKey)
+  return useMutation({
+    meta: INLINE_ERROR,
+    mutationFn: (input: CreateBookingSeriesInput) =>
+      apiRequest<BookingSeriesResult>(`${BASE}/series`, json('POST', input)),
     onSuccess: invalidate,
   })
 }

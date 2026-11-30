@@ -167,7 +167,12 @@ export function BookingHostScreen() {
         onChange={value => setPanel(value as Panel)}
         tabs={PANELS.map(value => ({ value, label: t.tabs[value] }))}
       />
-      {panel === 'bookings' && <BookingsPanel timeZone={page.timezone} />}
+      {panel === 'bookings' && (
+        <BookingsPanel
+          timeZone={page.timezone}
+          services={setup.data.services}
+        />
+      )}
       {panel === 'services' && <ServicesPanel services={setup.data.services} />}
       {panel === 'hours' && (
         <HoursPanel setup={setup.data} timeZone={page.timezone} />

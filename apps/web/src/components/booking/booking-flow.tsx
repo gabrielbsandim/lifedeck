@@ -8,10 +8,19 @@ import type {
   BookableSlotView,
   BookingRequestResult,
   PublicBookingPageView,
+  SeriesPreviewView,
 } from '@lifedeck/application'
 import { useI18n } from '@/lib/i18n/messages-provider'
 import { ApiError } from '@/lib/api/client'
-import { useRequestBooking } from '@/lib/api/use-public-booking'
+import {
+  usePreviewPublicSeries,
+  useRequestBooking,
+} from '@/lib/api/use-public-booking'
+import {
+  CLIENT_MAX_SESSIONS,
+  repeatInput,
+  weekdayIn,
+} from '@/lib/booking/series'
 import { formatSlotMoment } from '@/lib/booking/slot-days'
 import { useViewerTimeZone } from '@/lib/booking/use-viewer-time-zone'
 import {
@@ -20,6 +29,11 @@ import {
   placeLabel,
 } from '@/components/booking/booking-page-view'
 import { SlotPicker } from '@/components/booking/slot-picker'
+import {
+  RepeatFields,
+  SeriesDates,
+  type RepeatDraft,
+} from '@/components/booking/repeat-fields'
 
 type Service = PublicBookingPageView['services'][number]
 
@@ -39,6 +53,17 @@ export function BookingFlow({
   const [booked, setBooked] = useState<Booked | null>(null)
   const [error, setError] = useState<string | null>(null)
   const request = useRequestBooking(page.slug)
+  const plan = usePreviewPublicSeries(page.slug)
+  const [repeating, setRepeating] = useState(false)
+  const [repeat, setRepeat] = useState<RepeatDraft>({ weekdays: [], count: 4 })
+  const [preview, setPreview] = useState<SeriesPreviewView | null>(null)
+  const changeRepeat = (next: RepeatDraft) => {
+    setRepeat(next)
+    setPreview(null)
+  }
+  // Weekdays are read in the page zone, the one the host's hours live in.
+  const repeatOf = (startsAt: string) =>
+    repeatInput(startsAt, page.timezone, repeat.weekdays, repeat.count)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -59,13 +84,15 @@ export function BookingFlow({
         note: field('note') || null,
         timezone: timeZone,
         website: field('website'),
+        repeat: repeating ? repeatOf(slot.startsAt) : undefined,
       },
       {
         onSuccess: result => setBooked({ result, email }),
         onError: failure => {
           const taken =
             failure instanceof ApiError && failure.code === 'SLOT_TAKEN'
-          setError(taken ? t.slotTaken : t.failed)
+          const takenCopy = repeating ? t.series.someTaken : t.slotTaken
+          setError(taken ? takenCopy : t.failed)
           if (taken) {
             setSlot(null)
           }
@@ -91,6 +118,14 @@ export function BookingFlow({
           <p className="text-ink-600">
             {formatSlotMoment(booked.result.startsAt, locale, timeZone)}
           </p>
+          {booked.result.sessions > 1 && (
+            <p className="text-ink-600">
+              {t.series.bookedCount.replace(
+                '{n}',
+                String(booked.result.sessions),
+              )}
+            </p>
+          )}
           <p className="text-ink-500 text-sm">
             {body
               .replace('{name}', page.displayName)
@@ -180,6 +215,83 @@ export function BookingFlow({
             autoComplete="tel"
           />
           <TextField name="note" label={t.note} maxLength={1000} />
+          {service.allowRecurring && (
+            <div className="flex flex-col gap-3">
+              <label className="flex items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="accent-brand-600 mt-0.5 h-4 w-4 flex-none"
+                  checked={repeating}
+                  onChange={event => {
+                    setRepeating(event.target.checked)
+                    setPreview(null)
+                  }}
+                />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-ink-800 font-medium">
+                    {t.series.repeat}
+                  </span>
+                  <span className="text-ink-500 text-xs">
+                    {t.series.repeatHint.replace(
+                      '{max}',
+                      String(CLIENT_MAX_SESSIONS),
+                    )}
+                  </span>
+                </span>
+              </label>
+              {repeating && (
+                <>
+                  <RepeatFields
+                    value={repeat}
+                    onChange={changeRepeat}
+                    max={CLIENT_MAX_SESSIONS}
+                    locale={locale}
+                    labels={t.series}
+                    fixedWeekday={weekdayIn(slot.startsAt, page.timezone)}
+                  />
+                  {preview ? (
+                    <>
+                      <SeriesDates
+                        preview={preview}
+                        locale={locale}
+                        timeZone={timeZone}
+                      />
+                      <p className="text-ink-600 text-sm" role="status">
+                        {preview.occurrences.every(item => item.open)
+                          ? t.series.allFree.replace(
+                              '{n}',
+                              String(preview.occurrences.length),
+                            )
+                          : t.series.someTaken}
+                      </p>
+                    </>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="self-start"
+                      isLoading={plan.isPending}
+                      onClick={() =>
+                        plan.mutate(
+                          {
+                            serviceId: service.id,
+                            startsAt: slot.startsAt,
+                            repeat: repeatOf(slot.startsAt),
+                          },
+                          {
+                            onSuccess: setPreview,
+                            onError: () => setError(t.failed),
+                          },
+                        )
+                      }
+                    >
+                      {t.series.checkDates}
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
           <div
             aria-hidden="true"
             className="absolute -left-[9999px] h-0 overflow-hidden"

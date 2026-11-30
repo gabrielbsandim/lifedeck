@@ -1,0 +1,38 @@
+import { NextResponse } from 'next/server'
+import {
+  verifyZoomSignature,
+  zoomUrlValidation,
+} from '@lifedeck/infrastructure'
+import { getContainer } from '@/server/container'
+import { fail } from '@/server/api/respond'
+
+type ZoomEvent = {
+  event?: string
+  payload?: { plainToken?: string; user_id?: string }
+}
+
+// Zoom calls this when a host removes the app, and Marketplace review
+// requires that the tokens are dropped right then.
+export async function POST(request: Request) {
+  const secret = process.env.ZOOM_WEBHOOK_SECRET?.trim() ?? ''
+  const body = await request.text()
+  const signed = verifyZoomSignature({
+    secret,
+    timestamp: request.headers.get('x-zm-request-timestamp'),
+    signature: request.headers.get('x-zm-signature'),
+    body,
+  })
+  if (!signed) {
+    return fail('UNAUTHORIZED', 'Bad signature.', 401)
+  }
+  const event = JSON.parse(body) as ZoomEvent
+  const plainToken = event.payload?.plainToken
+  if (event.event === 'endpoint.url_validation' && plainToken) {
+    return NextResponse.json(zoomUrlValidation(secret, plainToken))
+  }
+  const userId = event.payload?.user_id
+  if (event.event === 'app_deauthorized' && userId) {
+    await getContainer().booking.video.revoke('zoom', userId)
+  }
+  return NextResponse.json({ received: true })
+}

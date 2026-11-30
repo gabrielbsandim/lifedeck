@@ -135,6 +135,8 @@ describe('BookingService', () => {
     ])
     expect(created.location).toEqual({ kind: 'online-meet' })
     expect(created.requiresApproval).toBe(false)
+    expect(created.allowRecurring).toBe(false)
+    expect(service({ allowRecurring: true }).allowRecurring).toBe(true)
     expect(created.isOwnedBy(OTHER)).toBe(false)
   })
 
@@ -346,5 +348,44 @@ describe('Booking', () => {
     linked.linkCalendarEvent(id(9), LATER)
     expect(linked.calendarEventId).toBe(id(9))
     expect(Booking.restore(linked.toJSON()).toJSON()).toEqual(linked.toJSON())
+  })
+
+  it('belongs to a series only when created in one', () => {
+    expect(booking().seriesId).toBeNull()
+    const linked = Booking.create({
+      id: id(5),
+      ownerId: OWNER,
+      serviceId: id(2),
+      clientId: id(3),
+      startsAt: START,
+      endsAt: END,
+      requiresApproval: false,
+      source: 'host',
+      seriesId: id(8),
+      now: NOW,
+    })
+    expect(linked.seriesId).toBe(id(8))
+  })
+
+  it('attaches a video meeting and drops it again', () => {
+    const held = booking()
+    expect(held.meeting).toBeNull()
+    held.attachMeeting(
+      { provider: 'zoom', externalId: '881', joinUrl: 'https://zoom.us/j/881' },
+      LATER,
+    )
+    expect(held.meeting).toEqual({
+      provider: 'zoom',
+      externalId: '881',
+      joinUrl: 'https://zoom.us/j/881',
+    })
+    expect(() =>
+      held.attachMeeting(
+        { provider: 'teams', externalId: ' ', joinUrl: 'https://t' },
+        LATER,
+      ),
+    ).toThrow(ValidationError)
+    held.attachMeeting(null, LATER)
+    expect(held.meeting).toBeNull()
   })
 })

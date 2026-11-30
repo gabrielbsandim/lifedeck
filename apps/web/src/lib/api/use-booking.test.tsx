@@ -11,6 +11,8 @@ import {
   useBookingTrial,
   useStartBookingTrial,
   useCreateBookingForClient,
+  useCreateBookingSeries,
+  usePreviewBookingSeries,
   useCreateBookingService,
   useDeleteAvailabilityOverride,
   useReorderBookingServices,
@@ -201,7 +203,12 @@ describe('booking host mutations', () => {
   it('sends each booking action with its body', async () => {
     const cases: [BookingAction, unknown][] = [
       [{ kind: 'confirm' }, {}],
+      [{ kind: 'confirm', scope: 'series' }, { scope: 'series' }],
       [{ kind: 'decline' }, { reason: null }],
+      [
+        { kind: 'cancel', reason: null, scope: 'series' },
+        { reason: null, scope: 'series' },
+      ],
       [{ kind: 'cancel', reason: 'Sick' }, { reason: 'Sick' }],
       [
         {
@@ -232,6 +239,26 @@ describe('booking host mutations', () => {
     expect(
       await runMutation(() => useCreateBookingForClient(), input),
     ).toMatchObject({ url: '/api/v1/booking/bookings', body: input })
+  })
+
+  it('previews and books a weekly series', async () => {
+    const input = {
+      serviceId: 's1',
+      startsAt: '2026-06-22T10:00:00.000Z',
+      repeat: { weekdays: [1, 5], count: 8 },
+    }
+    expect(
+      await runMutation(() => usePreviewBookingSeries(), input),
+    ).toMatchObject({ url: '/api/v1/booking/series/preview', body: input })
+    const created = await runMutation(() => useCreateBookingSeries(), {
+      ...input,
+      clientId: 'c1',
+    })
+    expect(created).toMatchObject({
+      url: '/api/v1/booking/series',
+      body: { ...input, clientId: 'c1' },
+    })
+    expect(created.invalidate).toHaveBeenCalled()
   })
 
   it('reads the trial and, once started, refreshes the session', async () => {

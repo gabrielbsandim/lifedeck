@@ -1,4 +1,10 @@
-import type { BookingView, SetAvailabilityInput } from '@lifedeck/application'
+import type {
+  BookingView,
+  CalendarConnectionView,
+  SetAvailabilityInput,
+  VideoConnectionView,
+} from '@lifedeck/application'
+import type { VideoProviderName } from '@lifedeck/domain'
 
 export type WeeklyWindowInput = SetAvailabilityInput['weekly'][number]
 export type DayWindowDraft = { start: string; end: string }
@@ -162,4 +168,60 @@ export function bookedEventIds(
         booking.calendarEventId ? [booking.calendarEventId] : [],
       ),
   )
+}
+
+export type MeetReadiness = 'ready' | 'no-calendar' | 'not-google'
+
+// Mirrors findDefaultByOwner: the marked default wins, else the oldest
+// connection, because that is the calendar a booking's event is pushed to.
+export function meetReadiness(
+  connections: readonly CalendarConnectionView[] | undefined,
+): MeetReadiness {
+  if (!connections?.length) {
+    return 'no-calendar'
+  }
+  const target =
+    connections.find(connection => connection.isDefault) ??
+    [...connections].sort((a, b) =>
+      a.connectedAt.localeCompare(b.connectedAt),
+    )[0]
+  return target?.provider === 'google' ? 'ready' : 'not-google'
+}
+
+export type VideoReadiness = 'ready' | 'not-connected' | 'unavailable'
+
+export function videoReadiness(
+  provider: VideoProviderName,
+  views: readonly VideoConnectionView[] | undefined,
+): VideoReadiness {
+  const view = views?.find(item => item.provider === provider)
+  if (!view?.available) {
+    return 'unavailable'
+  }
+  return view.connection ? 'ready' : 'not-connected'
+}
+
+const BASE_KINDS = ['online-meet', 'online-link', 'in-person', 'phone'] as const
+const VIDEO_KINDS: Record<string, VideoProviderName> = {
+  'online-zoom': 'zoom',
+  'online-teams': 'teams',
+}
+
+export function videoProviderOfKind(kind: string): VideoProviderName | null {
+  return Object.hasOwn(VIDEO_KINDS, kind) ? VIDEO_KINDS[kind]! : null
+}
+
+// A video kind shows only once the app has its credentials, but a service that
+// already uses it keeps it, so editing never silently swaps the location.
+export function serviceKinds(
+  views: readonly VideoConnectionView[] | undefined,
+  current: string,
+): string[] {
+  const video = Object.entries(VIDEO_KINDS)
+    .filter(
+      ([kind, provider]) =>
+        kind === current || videoReadiness(provider, views) !== 'unavailable',
+    )
+    .map(([kind]) => kind)
+  return [BASE_KINDS[0], ...video, ...BASE_KINDS.slice(1)]
 }

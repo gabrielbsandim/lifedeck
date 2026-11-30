@@ -51,6 +51,7 @@ const SERVICE_ROW: BookingServiceRow = {
   location: { kind: 'online-link', url: 'https://zoom.us/j/1' },
   priceLabel: 'R$ 80',
   requiresApproval: false,
+  allowRecurring: false,
   active: true,
   position: 0,
   createdAt: NOW,
@@ -78,6 +79,10 @@ const BOOKING_RECORD: BookingRecord = {
   status: 'confirmed',
   source: 'public',
   calendarEventId: null,
+  meetingProvider: null,
+  meetingExternalId: null,
+  meetingUrl: null,
+  seriesId: null,
   clientTimezone: 'Europe/Lisbon',
   note: null,
   cancelReason: null,
@@ -96,11 +101,34 @@ describe('booking records', () => {
     expect(toBookingClientRecord(toDomainBookingClient(CLIENT_RECORD))).toEqual(
       CLIENT_RECORD,
     )
+    const inSeries = {
+      ...BOOKING_RECORD,
+      seriesId: '99999999-9999-4999-8999-999999999999',
+    }
+    expect(toBookingRecord(toDomainBooking(inSeries))).toEqual(inSeries)
     expect(toBookingRecord(toDomainBooking(BOOKING_RECORD))).toEqual(
       BOOKING_RECORD,
     )
     const linked = { ...BOOKING_RECORD, calendarEventId: PAGE }
     expect(toDomainBooking(linked).calendarEventId).toBe(PAGE)
+    const withCall = {
+      ...BOOKING_RECORD,
+      meetingProvider: 'zoom',
+      meetingExternalId: '881',
+      meetingUrl: 'https://zoom.us/j/881',
+    }
+    expect(toDomainBooking(withCall).meeting).toEqual({
+      provider: 'zoom',
+      externalId: '881',
+      joinUrl: 'https://zoom.us/j/881',
+    })
+    expect(toBookingRecord(toDomainBooking(withCall))).toEqual(withCall)
+    expect(
+      toDomainBooking({ ...withCall, meetingProvider: 'webex' }).meeting,
+    ).toBeNull()
+    expect(
+      toDomainBooking({ ...withCall, meetingUrl: null }).meeting,
+    ).toBeNull()
   })
 
   it('refuses a service row whose location JSON is broken', () => {

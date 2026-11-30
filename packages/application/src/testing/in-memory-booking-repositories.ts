@@ -163,6 +163,12 @@ export class InMemoryBookingRepository implements BookingRepository {
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
   }
 
+  async listBySeries(seriesId: EntityId): Promise<Booking[]> {
+    return [...this.items.values()]
+      .filter(b => b.seriesId === seriesId)
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+  }
+
   async findByCalendarEventId(
     calendarEventId: EntityId,
   ): Promise<Booking | null> {

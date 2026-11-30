@@ -10,7 +10,7 @@ type Action = (
 ) => Promise<unknown>
 
 const ACTIONS: Record<string, Action> = {
-  confirm: (booking, userId, id) => booking.confirm(userId, id),
+  confirm: (booking, userId, id, body) => booking.confirm(userId, id, body),
   decline: (booking, userId, id, body) => booking.decline(userId, id, body),
   cancel: (booking, userId, id, body) => booking.cancel(userId, id, body),
   reschedule: (booking, userId, id, body) =>

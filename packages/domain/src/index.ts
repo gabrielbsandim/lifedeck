@@ -139,6 +139,7 @@ export {
 export {
   BOOKING_LOCATION_KINDS,
   validateBookingLocation,
+  videoProviderOf,
   type BookingLocation,
   type BookingLocationKind,
 } from '@/value-objects/booking-location'
@@ -166,7 +167,11 @@ export {
   BookingClient,
   type BookingClientProps,
 } from '@/entities/booking-client'
-export { Booking, type BookingProps } from '@/entities/booking'
+export {
+  Booking,
+  type BookingMeeting,
+  type BookingProps,
+} from '@/entities/booking'
 export { Task, type TaskProps } from '@/entities/task'
 export {
   Subtask,
@@ -232,6 +237,15 @@ export {
   type CalendarConnectionProps,
 } from '@/entities/calendar-connection'
 export {
+  VIDEO_PROVIDERS,
+  isVideoProvider,
+  type VideoProviderName,
+} from '@/value-objects/video-provider'
+export {
+  VideoConnection,
+  type VideoConnectionProps,
+} from '@/entities/video-connection'
+export {
   MESSAGE_CHANNELS,
   isMessageChannel,
   type MessageChannel,
@@ -251,3 +265,10 @@ export {
   API_KEY_NAME_MAX_LENGTH,
   type ApiKeyProps,
 } from '@/entities/api-key'
+export {
+  MAX_SERIES_SESSIONS,
+  expandBookingSeries,
+  validateBookingRepeat,
+  type BookingRepeat,
+  type BookingRepeatInput,
+} from '@/value-objects/booking-repeat'

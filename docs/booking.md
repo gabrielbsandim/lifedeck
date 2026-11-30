@@ -13,7 +13,7 @@ scope.
   `cancelNoticeMin`, `active` (a paused page refuses new bookings).
 - `BookingService`: name, `durationMin`, `slotStepMin`, buffers before and after,
   `minNoticeMin`, `maxHorizonDays`, `maxPerDay`, `location` (`online-meet`,
-  `online-link`, `in-person`, `phone`), `priceLabel` (text only),
+  `online-zoom`, `online-teams`, `online-link`, `in-person`, `phone`), `priceLabel` (text only),
   `requiresApproval`, `active`, `position`.
 - `WeeklyWindow` and `AvailabilityOverride`: minutes from midnight in the page
   zone. An override replaces the weekly hours of one civil date; no windows means
@@ -63,6 +63,68 @@ event cancels the booking (declines it when still pending), moving it
 reschedules the booking, and both email the client. A move on top of another
 booking is refused and logged as `booking_calendar_move_rejected`.
 
+## Zoom and Teams calls
+
+`online-zoom` and `online-teams` give each booking its own call, created through
+the host's own account. Zoom and Teams are not calendars, so they sit behind a
+smaller port (`VideoMeetingProvider`, one adapter per provider in
+`packages/infrastructure/src/video`) and a `VideoConnection` per owner and
+provider, with tokens encrypted like calendar tokens. Both providers rotate the
+refresh token, so every refresh stores the new one.
+
+The meeting belongs to the booking (`meeting_provider`, `meeting_external_id`,
+`meeting_url` on `bookings`), not to the calendar event, so it exists without a
+connected calendar. `makeBookingMeetings` runs inside the notice jobs: it
+creates the call once the booking is `confirmed` (never while pending, so a
+declined request costs nothing), moves it on a reschedule, deletes it once the
+booking stops holding its slot, and writes the join URL into the calendar event
+location. Every step is best effort: a failure logs `booking_meeting_failed`,
+the email still goes out, and the reminder job tries again.
+
+Hosts connect under Services (`GET /booking/video`, `DELETE
+/booking/video/{provider}`, consent at `/booking/video/{provider}/connect` and
+`/callback`, with the provider bound into the state cookie). A provider without
+app credentials is reported `available: false` and its kind is hidden from the
+service form. Limits the UI states: a free Zoom account ends calls at 40
+minutes; Teams works only for work or school Microsoft 365 accounts, and a
+personal account is refused at consent (`video=unsupported`). Zoom calls
+`POST /booking/video-webhooks/zoom` when a host removes the app; the route checks
+`x-zm-signature`, answers `endpoint.url_validation`, and drops the tokens.
+
+Outside the code: other Zoom users can connect only once the Marketplace app is
+published, and Microsoft consent in most tenants needs publisher verification.
+
+## Google Meet without a Google calendar
+
+`online-meet` keeps the calendar path above when the host's default calendar is
+Google. When it yields no link (no calendar, or another provider), the mailer
+falls back to a `meet` video connection: `MeetMeetingProvider` creates a space
+with the Meet REST API (`spaces.create`, scope `meetings.space.created`). A
+space has no start time, so a move keeps the link and a cancel only drops it.
+The provider registers only with `GOOGLE_MEET_API=on`, because the scope needs
+Google OAuth verification before anyone outside the test users can consent.
+
+## Weekly series
+
+A series is a set of real bookings sharing a `seriesId`, created up front
+(`expandBookingSeries`: weekdays in the page zone, the first session's weekday
+always included, `count` or `until`, span at most 366 days). Each session holds
+its own slot, call, calendar event and reminder.
+
+- Host (`POST /booking/series`, preview at `/booking/series/preview`, the
+  assistant's `bookSeriesForClient`): up to 52 sessions. Taken times are skipped
+  and reported; `overrideAvailability` skips the hours check but never books on
+  top of another booking.
+- Client (public page, only when the service has `allowRecurring`): up to 12
+  sessions, all or nothing. The first session follows the service rules; later
+  ones ignore the horizon. `POST /public/booking/{slug}/series-preview` lists
+  the dates first.
+- Notices: the first session sends one email listing every session, with one
+  `VEVENT` per session in the `.ics`; the others only arm their reminder.
+- `scope: "series"` on confirm, decline and cancel (host) or on the manage link
+  cancel (client) acts on this session and the later ones of the same series.
+
+
 ## Notifications
 
 - Client: email with an `.ics` for each notice kind (`requested`, `confirmed`,
@@ -85,17 +147,21 @@ in the prompt: `bookForClient` takes a client uuid, `addClient` refuses a name
 that already matches a client until the host confirms a new person, and
 `bookForClient` refuses a second booking of the same service for the same client
 inside 7 days (a move the model mistook for a booking) unless the host asked for
-an extra session.
+an extra session. A recurring ask goes to `bookSeriesForClient`, which previews
+the dates without `confirmed` and books only once the host confirms;
+`cancelBooking` takes `scope: "series"` for "from now on".
 
 ## Surfaces
 
 - Web, public: `/b/[slug]`, `/b/[slug]/[serviceId]`, `/b/manage/[token]`
   (`noindex`). The page data is cached and revalidated on edit; slots load from
   the API.
-- Web, host: `/booking` with the setup wizard, then Bookings, Services, Hours,
-  Clients and Page tabs. Bookings also show in `/calendar` with a badge.
-- Mobile: `/booking` lists bookings (approve, decline, cancel, outcome), shares
-  the link and shows services and hours read only; editing stays on the web.
+- Web, host: `/booking` with the setup wizard, then Bookings (with New booking,
+  once or weekly), Services, Hours, Clients and Page tabs. Bookings also show in
+  `/calendar` with a badge.
+- Mobile: `/booking` lists bookings (approve, decline, cancel, outcome, series
+  scope), books a client once or weekly, switches `allowRecurring` per service,
+  shares the link and shows hours read only; other editing stays on the web.
 
 ## REST
 
@@ -127,3 +193,7 @@ and Lifedeck the operator under the LGPD; the privacy policy says so.
 | `FEATURE_BOOKING` | Turns the feature on (with `FEATURES_V2`). |
 | `BOOKING_LINK_SECRET` | Signs manage links. Falls back to a key derived from `AUTH_SECRET`. |
 | `NEXT_PUBLIC_BOTID_ENABLED` | Enables Vercel BotID on the booking POST. |
+| `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET` | Zoom Marketplace OAuth app. Redirect URI `{site}/api/v1/booking/video/zoom/callback`. |
+| `ZOOM_WEBHOOK_SECRET` | Secret token that signs the Zoom deauthorization webhook. |
+| `GOOGLE_MEET_API` | `on` registers the Meet API provider (uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`). Redirect URI `{site}/api/v1/booking/video/meet/callback`. Needs Google verification of `meetings.space.created`. |
+| `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Multi-tenant Entra app with `OnlineMeetings.ReadWrite`, `User.Read`, `offline_access`. Redirect URI `{site}/api/v1/booking/video/teams/callback`. |

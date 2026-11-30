@@ -838,6 +838,18 @@ export type Messages = {
     changed: string
     tooLate: string
     linkInvalid: string
+    series: {
+      repeat: string
+      repeatHint: string
+      weekdays: string
+      count: string
+      checkDates: string
+      allFree: string
+      someTaken: string
+      bookedCount: string
+      manageInfo: string
+      cancelAll: string
+    }
     status: Record<
       | 'pending'
       | 'confirmed'
@@ -848,7 +860,12 @@ export type Messages = {
       string
     >
     places: Record<
-      'online-meet' | 'online-link' | 'in-person' | 'phone',
+      | 'online-meet'
+      | 'online-zoom'
+      | 'online-teams'
+      | 'online-link'
+      | 'in-person'
+      | 'phone',
       string
     >
   }
@@ -896,6 +913,15 @@ export type Messages = {
       pause: string
       resume: string
     }
+    video: {
+      title: string
+      hint: string
+      connect: string
+      disconnect: string
+      connectedAs: string
+      connectedPlain: string
+      outcome: Record<'connected' | 'unsupported' | 'error', string>
+    }
     services: {
       add: string
       empty: string
@@ -905,9 +931,20 @@ export type Messages = {
       location: string
       url: string
       address: string
+      meetNoCalendar: string
+      meetNotGoogle: string
+      meetConnect: string
+      videoNotConnected: string
+      videoUnavailable: string
+      videoConnect: string
+      zoomHint: string
+      teamsHint: string
       price: string
       approval: string
       approvalHint: string
+      recurring: string
+      recurringHint: string
+      meetApiConnect: string
       minNotice: string
       bufferAfter: string
       archive: string
@@ -944,6 +981,27 @@ export type Messages = {
       completed: string
       noShow: string
       outcomeAsk: string
+      seriesBadge: string
+      wholeSeries: string
+      create: {
+        open: string
+        title: string
+        client: string
+        noClients: string
+        service: string
+        date: string
+        time: string
+        repeat: string
+        weekdays: string
+        count: string
+        anyTime: string
+        checkDates: string
+        taken: string
+        book: string
+        booked: string
+        skipped: string
+        done: string
+      }
       fromSource: Record<'public' | 'host' | 'assistant', string>
     }
     clients: {

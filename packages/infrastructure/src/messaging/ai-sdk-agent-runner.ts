@@ -61,6 +61,7 @@ const MUTATION_TOOLS = new Set<string>([
   'updateAssistantMemory',
   'addClient',
   'bookForClient',
+  'bookSeriesForClient',
   'cancelBooking',
   'rescheduleBooking',
 ])
@@ -267,6 +268,7 @@ export const TOOL_ENTITLEMENTS: Record<string, Entitlement> = {
   addClient: 'booking',
   listBookingSlots: 'booking',
   bookForClient: 'booking',
+  bookSeriesForClient: 'booking',
   listMyBookings: 'booking',
   cancelBooking: 'booking',
   rescheduleBooking: 'booking',
@@ -335,7 +337,8 @@ Bookings: the user has a booking page where their clients book the user's servic
 - Look up before you create. To act for a client, call findClient with the name first. One match: use its id. Several matches: ask which one, naming them (e.g. "João Silva or João Pedro?"), and wait. No match: ask for an email or phone number and call addClient; if addClient answers added=false with matches, ask whether it is one of them before calling it again with confirmedNew=true. Never pass a name where a client id is expected.
 - Propose, then confirm: call listBookingSlots, offer two or three times, and only call bookForClient after the user picks one. If the user already named an exact time, you may book it directly.
 - Moving a booking ("muda a aula do João para quarta") means rescheduleBooking on the existing booking, found with listMyBookings. Never book a second one for a move. If bookForClient answers booked=false with existing bookings, the client already has a session of that service that week: if the user is moving it, call rescheduleBooking on that id; only pass alsoKeepExisting=true when the user clearly wants an extra session.
-- To cancel ("cancela a aula das 11 com a Maria"), find the booking with listMyBookings (pass the clientId from findClient when you have it) and call cancelBooking. The client is emailed automatically on book, move and cancel; say so in one short phrase.
+- Repeating sessions ("aula de inglês toda segunda e sexta às 10h", "every Tuesday for 8 weeks") are one weekly series: call bookSeriesForClient once without confirmed, list the dates back (say which are taken and will be skipped), and only after the user agrees call it again with the same input and confirmed=true. Weekdays are numbers, 0 Sunday to 6 Saturday. Ask for the end (a number of sessions or a last date) when the user did not give one. Never book a series as several bookForClient calls.
+- To cancel ("cancela a aula das 11 com a Maria"), find the booking with listMyBookings (pass the clientId from findClient when you have it) and call cancelBooking. A booking with a seriesId is one session of a series: cancel just it unless the user means the rest too ("cancela as aulas do João daqui pra frente"), then pass scope=series. The client is emailed automatically on book, move and cancel; say so in one short phrase.
 - shareBookingLink returns the public page link to send to someone; mention when the page is paused (active=false).`
 
 // The agent's tool map, wiring each AI SDK tool to the matching AssistantTools
@@ -847,12 +850,48 @@ export function buildAssistantToolset(tools: AssistantTools, userId: string) {
       }),
       execute: async input => tools.listMyBookings(userId, input),
     }),
+    bookSeriesForClient: tool({
+      description:
+        'Book a weekly series of a service for a client (for example every Monday and Friday at 10:00). Without confirmed it only returns the planned dates and which are taken; call again with confirmed=true after the user agrees. Taken dates are skipped.',
+      inputSchema: z.object({
+        clientId: z.string().uuid().describe('Client id from findClient.'),
+        serviceId: z
+          .string()
+          .uuid()
+          .describe('Service id from listBookingSlots.'),
+        startsAt: z
+          .string()
+          .describe('First session start, ISO 8601 with offset.'),
+        weekdays: z
+          .array(z.number().int().min(0).max(6))
+          .min(1)
+          .describe('Weekdays to repeat on, 0 Sunday to 6 Saturday.'),
+        count: z
+          .number()
+          .int()
+          .min(2)
+          .max(52)
+          .optional()
+          .describe('Total number of sessions.'),
+        until: z
+          .string()
+          .optional()
+          .describe('Last possible date, YYYY-MM-DD.'),
+        note: z.string().max(1000).optional(),
+        confirmed: z
+          .boolean()
+          .optional()
+          .describe('true only after the user agreed to the listed dates.'),
+      }),
+      execute: async input => tools.bookSeriesForClient(userId, input),
+    }),
     cancelBooking: tool({
       description:
-        'Cancel a client booking by id (from listMyBookings). The client is emailed.',
+        'Cancel a client booking by id (from listMyBookings). scope=series also cancels the later sessions of its series. The client is emailed.',
       inputSchema: z.object({
         bookingId: z.string().uuid(),
         reason: z.string().max(1000).optional(),
+        scope: z.enum(['one', 'series']).optional(),
       }),
       execute: async input => tools.cancelBooking(userId, input),
     }),

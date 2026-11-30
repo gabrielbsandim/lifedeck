@@ -15,6 +15,7 @@ import {
   bookingFixture,
   type BookingFixture,
 } from '@/testing/booking-fixture'
+import { makeHostBookingSeries } from '@/use-cases/booking-series'
 import { makeCancelBooking } from '@/use-cases/cancel-booking'
 import { makeCreateBookingForClient } from '@/use-cases/create-booking-for-client'
 import { makeGetBookingSetup } from '@/use-cases/get-booking-setup'
@@ -40,6 +41,7 @@ function toolsFor(fx: BookingFixture) {
     createBookingForClient: makeCreateBookingForClient(fx),
     cancelBooking: makeCancelBooking(fx),
     rescheduleBooking: makeRescheduleBooking(fx),
+    bookingSeries: makeHostBookingSeries(fx),
   })
 }
 
@@ -335,5 +337,68 @@ describe('host slots use case', () => {
         to: '2026-06-23T12:00:00.000Z',
       }),
     ).rejects.toBeInstanceOf(NotFoundError)
+  })
+})
+
+describe('booking assistant: weekly series', () => {
+  const plan = {
+    clientId: CLIENT_ID as string,
+    serviceId: SERVICE_ID as string,
+    startsAt: '2026-06-22T10:00:00Z',
+    weekdays: [1, 2],
+    count: 4,
+  }
+
+  it('shows the dates first and books only once confirmed', async () => {
+    const { fx, tools } = await seeded()
+    await fx.seedEvent('2026-06-23T10:00:00.000Z', '2026-06-23T11:00:00.000Z')
+    const preview = await tools.bookSeriesForClient(HOST, plan)
+    expect(preview).toEqual({
+      booked: false,
+      sessions: [
+        { startsAt: '2026-06-22T10:00:00+00:00', open: true },
+        { startsAt: '2026-06-23T10:00:00+00:00', open: false },
+        { startsAt: '2026-06-29T10:00:00+00:00', open: true },
+        { startsAt: '2026-06-30T10:00:00+00:00', open: true },
+      ],
+    })
+    expect(
+      await fx.bookings.listByOwnerInRange(
+        OWNER,
+        at('2026-01-01T00:00:00Z'),
+        at('2027-01-01T00:00:00Z'),
+      ),
+    ).toEqual([])
+
+    const done = await tools.bookSeriesForClient(HOST, {
+      ...plan,
+      note: 'inglês',
+      confirmed: true,
+    })
+    if (!done.booked) {
+      throw new Error('expected a booked series')
+    }
+    expect(done.sessions).toHaveLength(3)
+    expect(done.skipped).toEqual(['2026-06-23T10:00:00+00:00'])
+    expect(done.sessions.every(item => item.seriesId === done.seriesId)).toBe(
+      true,
+    )
+
+    await tools.cancelBooking(HOST, {
+      bookingId: done.sessions[1]!.id,
+      scope: 'series',
+    })
+    const left = await tools.listMyBookings(HOST, {})
+    expect(left.bookings.map(item => item.id)).toEqual([done.sessions[0]!.id])
+  })
+
+  it('passes an end date through', async () => {
+    const { tools } = await seeded()
+    const preview = await tools.bookSeriesForClient(HOST, {
+      ...plan,
+      count: undefined,
+      until: '2026-06-29',
+    })
+    expect(preview.sessions).toHaveLength(3)
   })
 })

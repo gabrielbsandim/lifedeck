@@ -36,6 +36,7 @@ export type {
   DailyDigestSummary,
   BookingNotice,
   BookingNoticeKind,
+  BookingNoticeSession,
 } from '@/ports/email-sender'
 export { toEmailLocale } from '@/ports/email-sender'
 export { formatEventTime } from '@/shared/format-event-time'
@@ -54,6 +55,7 @@ export {
   QuotaExceededError,
   MediaUnderstandingUnavailableError,
   SlotTakenError,
+  UnsupportedVideoAccountError,
   InvalidIdentityTokenError,
 } from '@/errors/use-case-error'
 export {
@@ -671,6 +673,33 @@ export {
 } from '@/shared/booking-records'
 export { makeBookingMailer, type BookingMailer } from '@/shared/booking-notice'
 export {
+  makeBookingMeetings,
+  type BookingMeetings,
+} from '@/shared/booking-meetings'
+export type { VideoConnectionRepository } from '@/ports/video-connection-repository'
+export type {
+  VideoAccountTokens,
+  VideoMeeting,
+  VideoMeetingInput,
+  VideoMeetingProvider,
+  VideoMeetingProviderRegistry,
+  VideoTokens,
+} from '@/ports/video-meeting-provider'
+export {
+  makeVideoAccounts,
+  type VideoAccounts,
+} from '@/use-cases/video-accounts'
+export {
+  videoConnectionViewSchema,
+  videoProviderSchema,
+  type VideoConnectionView,
+} from '@/dtos/video-connection-dto'
+export { InMemoryVideoConnectionRepository } from '@/testing/in-memory-video-connection-repository'
+export {
+  FakeVideoMeetingProvider,
+  fakeVideoRegistry,
+} from '@/testing/fake-video-meeting-provider'
+export {
   makeBookingCalendarSync,
   type BookingCalendarSync,
 } from '@/shared/booking-calendar-sync'
@@ -701,6 +730,11 @@ export { makeCreateBookingForClient } from '@/use-cases/create-booking-for-clien
 export { makeGetPublicBookingPage } from '@/use-cases/get-public-booking-page'
 export { makeListBookableSlots } from '@/use-cases/list-bookable-slots'
 export { makeRequestBooking } from '@/use-cases/request-booking'
+export {
+  makeHostBookingSeries,
+  makePreviewPublicSeries,
+  type HostBookingSeries,
+} from '@/use-cases/booking-series'
 export { makeGetManagedBooking } from '@/use-cases/get-managed-booking'
 export { makeCancelBookingByToken } from '@/use-cases/cancel-booking-by-token'
 export { makeRescheduleBookingByToken } from '@/use-cases/reschedule-booking-by-token'

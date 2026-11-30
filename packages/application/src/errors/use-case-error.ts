@@ -64,3 +64,14 @@ export class InvalidIdentityTokenError extends Error {
     this.name = 'InvalidIdentityTokenError'
   }
 }
+
+// The provider account cannot host calls through its API: a personal
+// Microsoft account has no Graph online meetings, only work or school ones.
+export class UnsupportedVideoAccountError extends Error {
+  readonly code = 'UNSUPPORTED_ACCOUNT'
+
+  constructor(message = 'This account cannot create calls.') {
+    super(message)
+    this.name = 'UnsupportedVideoAccountError'
+  }
+}

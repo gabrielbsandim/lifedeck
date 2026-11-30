@@ -1,4 +1,4 @@
-import { asEntityId } from '@lifedeck/domain'
+import { asEntityId, type VideoProviderName } from '@lifedeck/domain'
 import {
   makeAssistantTools,
   makeBookingAssistantTools,
@@ -173,6 +173,7 @@ import {
   type UserRepository,
   type FileStorage,
   type EntitlementService,
+  type VideoMeetingProviderRegistry,
 } from '@lifedeck/application'
 import {
   AiSdkListGenerator,
@@ -243,6 +244,9 @@ import {
   VercelBlobStorage,
   createTransactionalClient,
   prisma,
+  TeamsMeetingProvider,
+  MeetMeetingProvider,
+  ZoomMeetingProvider,
 } from '@lifedeck/infrastructure'
 import { createRedisHealthProbe } from '@/server/api/redis-health-probe'
 import {
@@ -851,6 +855,7 @@ function build(
     calendarEvents,
     pushCalendarEvent,
     publishNotification,
+    videoProviders: buildVideoProviders(),
     appUrl: siteUrl(),
     env: process.env,
   })
@@ -924,6 +929,7 @@ function build(
     createBookingForClient: booking.createForClient,
     cancelBooking: booking.cancel,
     rescheduleBooking: booking.reschedule,
+    bookingSeries: booking.series,
   })
   const assistantTools = makeAssistantTools({
     users,
@@ -1332,6 +1338,50 @@ function buildGoogleCalendarProvider(): GoogleCalendarProvider {
     clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
     redirectUri: googleCalendarRedirectUri(),
   })
+}
+
+export function videoRedirectUri(provider: VideoProviderName): string {
+  return `${siteUrl()}/api/v1/booking/video/${provider}/callback`
+}
+
+// A provider without app credentials stays off, so the host never sees a
+// button that leads to a broken consent screen.
+function buildVideoProviders(): VideoMeetingProviderRegistry {
+  const zoomId = process.env.ZOOM_CLIENT_ID?.trim()
+  const zoomSecret = process.env.ZOOM_CLIENT_SECRET?.trim()
+  const teamsId = process.env.MICROSOFT_CLIENT_ID?.trim()
+  const teamsSecret = process.env.MICROSOFT_CLIENT_SECRET?.trim()
+  const googleId = process.env.GOOGLE_CLIENT_ID?.trim()
+  const googleSecret = process.env.GOOGLE_CLIENT_SECRET?.trim()
+  // Off until Google verifies the Meet scope for this OAuth client.
+  const meetOn = process.env.GOOGLE_MEET_API === 'on'
+  const providers = {
+    zoom:
+      zoomId && zoomSecret
+        ? new ZoomMeetingProvider({
+            clientId: zoomId,
+            clientSecret: zoomSecret,
+            redirectUri: videoRedirectUri('zoom'),
+          })
+        : null,
+    teams:
+      teamsId && teamsSecret
+        ? new TeamsMeetingProvider({
+            clientId: teamsId,
+            clientSecret: teamsSecret,
+            redirectUri: videoRedirectUri('teams'),
+          })
+        : null,
+    meet:
+      meetOn && googleId && googleSecret
+        ? new MeetMeetingProvider({
+            clientId: googleId,
+            clientSecret: googleSecret,
+            redirectUri: videoRedirectUri('meet'),
+          })
+        : null,
+  }
+  return { get: provider => providers[provider] }
 }
 
 let container: Container | null = null

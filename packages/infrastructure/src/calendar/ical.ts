@@ -268,29 +268,37 @@ export type BookingInviteInput = {
   startsAt: Date
   endsAt: Date
   dtstamp: Date
+  occurrences?: { uid: string; startsAt: Date; endsAt: Date }[]
 }
 
 // The `.ics` attached to a booking email. Same UID across every email for one
 // booking, and a growing SEQUENCE, so calendar apps update instead of duplicate.
 export function buildBookingInvite(input: BookingInviteInput): string {
+  // A series invite carries one event per session, each with its own uid, so a
+  // later change to one session replaces only that event in the calendar.
+  const events = input.occurrences ?? [
+    { uid: input.uid, startsAt: input.startsAt, endsAt: input.endsAt },
+  ]
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Lifedeck//Booking//EN',
     `METHOD:${input.method}`,
-    'BEGIN:VEVENT',
-    `UID:${input.uid}`,
-    `SEQUENCE:${input.sequence}`,
-    `DTSTAMP:${stamp(input.dtstamp, false)}`,
-    `DTSTART:${stamp(input.startsAt, false)}`,
-    `DTEND:${stamp(input.endsAt, false)}`,
-    `SUMMARY:${escapeText(input.summary)}`,
-    ...(input.description
-      ? [`DESCRIPTION:${escapeText(input.description)}`]
-      : []),
-    ...(input.location ? [`LOCATION:${escapeText(input.location)}`] : []),
-    `STATUS:${input.method === 'CANCEL' ? 'CANCELLED' : 'CONFIRMED'}`,
-    'END:VEVENT',
+    ...events.flatMap(event => [
+      'BEGIN:VEVENT',
+      `UID:${event.uid}`,
+      `SEQUENCE:${input.sequence}`,
+      `DTSTAMP:${stamp(input.dtstamp, false)}`,
+      `DTSTART:${stamp(event.startsAt, false)}`,
+      `DTEND:${stamp(event.endsAt, false)}`,
+      `SUMMARY:${escapeText(input.summary)}`,
+      ...(input.description
+        ? [`DESCRIPTION:${escapeText(input.description)}`]
+        : []),
+      ...(input.location ? [`LOCATION:${escapeText(input.location)}`] : []),
+      `STATUS:${input.method === 'CANCEL' ? 'CANCELLED' : 'CONFIRMED'}`,
+      'END:VEVENT',
+    ]),
     'END:VCALENDAR',
   ]
   return lines.map(foldLine).join('\r\n')

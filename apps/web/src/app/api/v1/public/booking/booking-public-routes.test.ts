@@ -9,6 +9,7 @@ const booking = {
   getManaged: vi.fn(),
   cancelByToken: vi.fn(),
   rescheduleByToken: vi.fn(),
+  previewPublicSeries: vi.fn(),
 }
 const rejectBot = vi.fn()
 const enforceBookingSlotsLimit = vi.fn()
@@ -35,6 +36,9 @@ const { GET: getSlots } = await import(
 )
 const { POST: postRequest } = await import(
   '@/app/api/v1/public/booking/[slug]/requests/route'
+)
+const { POST: postSeriesPreview } = await import(
+  '@/app/api/v1/public/booking/[slug]/series-preview/route'
 )
 const { GET: getManaged } = await import(
   '@/app/api/v1/public/booking/manage/[token]/route'
@@ -157,6 +161,27 @@ describe('public booking request', () => {
       expect.any(Request),
       '',
     )
+  })
+})
+
+describe('client series preview', () => {
+  it('previews a series under the slot limit', async () => {
+    booking.previewPublicSeries.mockResolvedValue({ occurrences: [] })
+    const plan = { serviceId: 's', startsAt: 'x', repeat: { weekdays: [1] } }
+    const response = await postSeriesPreview(
+      post('/ana/series-preview', plan),
+      slug,
+    )
+    expect(response.status).toBe(200)
+    expect(booking.previewPublicSeries).toHaveBeenCalledWith('ana', plan)
+    enforceBookingSlotsLimit.mockResolvedValueOnce(
+      new Response(null, { status: 429 }),
+    )
+    const limited = await postSeriesPreview(
+      post('/ana/series-preview', plan),
+      slug,
+    )
+    expect(limited.status).toBe(429)
   })
 })
 

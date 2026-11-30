@@ -71,6 +71,7 @@ model User {
   usageEvents         UsageEvent[]
   calendarEvents      CalendarEvent[]
   calendarConnections CalendarConnection[]
+  videoConnections    VideoConnection[]
   channelIdentities   ChannelIdentity[]
   nudgeLogs           NudgeLog[]
   pushDevices         PushDevice[]
@@ -447,6 +448,27 @@ model CalendarConnection {
   @@map("calendar_connections")
 }
 
+// A Zoom or Teams account a host links so bookings get their own call. Tokens
+// are encrypted with CALENDAR_TOKEN_KEY like the calendar ones.
+model VideoConnection {
+  id                String   @id @default(uuid())
+  ownerId           String   @map("owner_id")
+  provider          String
+  externalAccountId String   @map("external_account_id")
+  accountEmail      String?  @map("account_email")
+  accessToken       String   @map("access_token")
+  refreshToken      String   @map("refresh_token")
+  tokenExpiresAt    DateTime @map("token_expires_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @default(now()) @map("updated_at")
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, provider])
+  @@index([provider, externalAccountId])
+  @@map("video_connections")
+}
+
 model ChannelIdentity {
   id          String    @id @default(uuid())
   userId      String    @map("user_id")
@@ -506,6 +528,7 @@ model BookingService {
   location         Json
   priceLabel       String?  @map("price_label")
   requiresApproval Boolean  @default(false) @map("requires_approval")
+  allowRecurring   Boolean  @default(false) @map("allow_recurring")
   active           Boolean  @default(true)
   position         Int      @default(0)
   createdAt        DateTime @default(now()) @map("created_at")
@@ -577,6 +600,10 @@ model Booking {
   status          String
   source          String
   calendarEventId String?  @map("calendar_event_id")
+  meetingProvider String?  @map("meeting_provider")
+  meetingExternalId String? @map("meeting_external_id")
+  meetingUrl      String?  @map("meeting_url")
+  seriesId        String?  @map("series_id")
   clientTimezone  String?  @map("client_timezone")
   note            String?
   cancelReason    String?  @map("cancel_reason")
@@ -591,5 +618,6 @@ model Booking {
   @@index([ownerId, startsAt])
   @@index([clientId])
   @@index([calendarEventId])
+  @@index([seriesId])
   @@map("bookings")
 }

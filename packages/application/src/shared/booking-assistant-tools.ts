@@ -9,6 +9,7 @@ import type {
 import type { Clock } from '@/ports/clock'
 import type { UserRepository } from '@/ports/user-repository'
 import { normalizeTitle } from '@/shared/activity-match'
+import type { HostBookingSeries } from '@/use-cases/booking-series'
 import type { makeCancelBooking } from '@/use-cases/cancel-booking'
 import type { makeCreateBookingForClient } from '@/use-cases/create-booking-for-client'
 import type { makeGetBookingSetup } from '@/use-cases/get-booking-setup'
@@ -40,6 +41,7 @@ export type BookingAssistantToolsDeps = {
   createBookingForClient: ReturnType<typeof makeCreateBookingForClient>
   cancelBooking: ReturnType<typeof makeCancelBooking>
   rescheduleBooking: ReturnType<typeof makeRescheduleBooking>
+  bookingSeries: HostBookingSeries
 }
 
 function toClient(view: BookingClientView): AssistantBookingClient {
@@ -85,6 +87,7 @@ export function makeBookingAssistantTools(
     startsAt: zonedIso(new Date(view.startsAt), timezone),
     endsAt: zonedIso(new Date(view.endsAt), timezone),
     status: view.status,
+    seriesId: view.seriesId,
   })
 
   const matchingClients = async (userId: string, query: string) => {
@@ -202,6 +205,44 @@ export function makeBookingAssistantTools(
       return { booked: true, existing: [], ...summarize(view, timezone) }
     },
 
+    async bookSeriesForClient(userId, input) {
+      const timezone = await timezoneOf(userId)
+      const plan = {
+        serviceId: input.serviceId,
+        startsAt: toUtcIso(input.startsAt),
+        repeat: {
+          weekdays: input.weekdays,
+          count: input.count ?? null,
+          until: input.until ?? null,
+        },
+      }
+      if (!input.confirmed) {
+        const preview = await deps.bookingSeries.preview(userId, plan)
+        return {
+          booked: false,
+          sessions: preview.occurrences.map(item => ({
+            startsAt: zonedIso(new Date(item.startsAt), timezone),
+            open: item.open,
+          })),
+        }
+      }
+      const result = await deps.bookingSeries.create(
+        userId,
+        {
+          ...plan,
+          clientId: input.clientId,
+          note: input.note ?? undefined,
+        },
+        'assistant',
+      )
+      return {
+        booked: true,
+        seriesId: result.seriesId,
+        sessions: result.booked.map(view => summarize(view, timezone)),
+        skipped: result.skipped.map(iso => zonedIso(new Date(iso), timezone)),
+      }
+    },
+
     async listMyBookings(userId, query) {
       const now = deps.clock.now().getTime()
       const from = query.from
@@ -228,6 +269,7 @@ export function makeBookingAssistantTools(
     async cancelBooking(userId, input) {
       await deps.cancelBooking(userId, input.bookingId, {
         reason: input.reason ?? undefined,
+        scope: input.scope ?? undefined,
       })
       return { ok: true }
     },

@@ -908,6 +908,19 @@ export const es: Messages = {
     tooLate:
       'Esta reserva ya no se puede cambiar en línea. Contacta a {name} directamente.',
     linkInvalid: 'Este enlace no es válido.',
+    series: {
+      repeat: 'Repetir cada semana',
+      repeatHint: 'Misma hora los días que elijas, hasta {max} sesiones.',
+      weekdays: 'Los días',
+      count: 'Sesiones',
+      checkDates: 'Ver fechas',
+      allFree: 'Las {n} fechas están libres.',
+      someTaken:
+        'Algunas fechas están ocupadas. Elige otra hora o menos sesiones.',
+      bookedCount: '{n} sesiones reservadas.',
+      manageInfo: 'Parte de una serie semanal: {n} sesiones desde esta.',
+      cancelAll: 'Cancelar esta y las siguientes sesiones',
+    },
     status: {
       pending: 'Esperando confirmación',
       confirmed: 'Confirmada',
@@ -918,6 +931,8 @@ export const es: Messages = {
     },
     places: {
       'online-meet': 'Reunión en línea',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'En línea',
       'in-person': 'Presencial',
       phone: 'Por teléfono',
@@ -980,6 +995,20 @@ export const es: Messages = {
       pause: 'Pausar reservas',
       resume: 'Reanudar reservas',
     },
+    video: {
+      title: 'Videollamadas',
+      hint: 'Conecta una cuenta y cada reserva confirmada tendrá su propio enlace de Zoom, Teams o Google Meet.',
+      connect: 'Conectar',
+      disconnect: 'Desconectar',
+      connectedAs: 'Conectado como {email}',
+      connectedPlain: 'Conectado',
+      outcome: {
+        connected: 'Cuenta conectada.',
+        unsupported:
+          'Esta cuenta de Microsoft es personal. Las llamadas de Teams requieren una cuenta de trabajo o escuela.',
+        error: 'No se pudo conectar la cuenta. Inténtalo de nuevo.',
+      },
+    },
     services: {
       add: 'Añadir servicio',
       empty: 'Aún no hay servicios. Añade uno para recibir reservas.',
@@ -989,10 +1018,26 @@ export const es: Messages = {
       location: 'Dónde',
       url: 'Enlace de la reunión',
       address: 'Dirección',
+      meetNoCalendar:
+        'Conecta Google Calendar para que cada reserva tenga un enlace de Meet.',
+      meetNotGoogle:
+        'Haz que Google sea tu calendario predeterminado para que las reservas tengan enlace de Meet.',
+      meetConnect: 'Abrir ajustes del calendario',
+      videoNotConnected:
+        'Conecta tu cuenta de {provider} para que cada reserva tenga su propio enlace de llamada.',
+      videoUnavailable: 'Las llamadas por {provider} aún no están disponibles.',
+      videoConnect: 'Conectar {provider}',
+      zoomHint:
+        'Las cuentas gratuitas de Zoom cortan la llamada a los 40 minutos.',
+      teamsHint:
+        'Teams requiere una cuenta de Microsoft 365 de trabajo o escuela.',
       price: 'Precio mostrado (opcional)',
       approval: 'Apruebo cada solicitud',
       approvalHint:
         'Las solicitudes esperan tu aprobación antes de confirmarse.',
+      recurring: 'Los clientes pueden reservar una serie semanal',
+      recurringHint: 'Eligen los días y hasta 12 sesiones a la misma hora.',
+      meetApiConnect: 'O conecta Google Meet directamente',
       minNotice: 'Antelación mínima',
       bufferAfter: 'Pausa después',
       archive: 'Quitar',
@@ -1031,6 +1076,27 @@ export const es: Messages = {
       completed: 'Se realizó',
       noShow: 'No asistió',
       outcomeAsk: '¿Cómo fue?',
+      seriesBadge: 'Semanal',
+      wholeSeries: 'También las siguientes sesiones de esta serie',
+      create: {
+        open: 'Nueva reserva',
+        title: 'Reservar para un cliente',
+        client: 'Cliente',
+        noClients: 'Primero añade un cliente en la pestaña Clientes.',
+        service: 'Servicio',
+        date: 'Fecha',
+        time: 'Hora',
+        repeat: 'Repetir cada semana',
+        weekdays: 'Los días',
+        count: 'Sesiones',
+        anyTime: 'Reservar fuera de mi horario',
+        checkDates: 'Ver fechas',
+        taken: 'ocupada, se omite',
+        book: 'Reservar',
+        booked: '{n} sesiones reservadas.',
+        skipped: '{n} omitidas porque la hora estaba ocupada.',
+        done: 'Listo',
+      },
       fromSource: {
         public: 'Reservada en línea',
         host: 'Reservada por ti',

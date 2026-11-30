@@ -1,6 +1,11 @@
 // Ported from apps/web/src/lib/booking/host.ts and slot-days.ts: the pure parts
 // the phone's read-only host screen needs. Keep the two in sync.
-import type { BookingSetupView, BookingView } from '@lifedeck/application'
+import type {
+  BookingServiceInput,
+  BookingServiceView,
+  BookingSetupView,
+  BookingView,
+} from '@lifedeck/application'
 
 type WeeklyWindow = BookingSetupView['weekly'][number]
 
@@ -86,4 +91,28 @@ export function partitionBookings(
 /** A past confirmed booking still needs the host to say how it went. */
 export function needsOutcome(booking: BookingView, now: Date): boolean {
   return booking.status === 'confirmed' && booking.endsAt <= now.toISOString()
+}
+
+// The update route replaces every setting, so a one-switch change from the
+// phone sends the rest of the service back as it is.
+export function serviceInput(
+  service: BookingServiceView,
+  patch: Partial<BookingServiceInput>,
+): BookingServiceInput {
+  return {
+    name: service.name,
+    description: service.description,
+    durationMin: service.durationMin,
+    slotStepMin: service.slotStepMin,
+    bufferBeforeMin: service.bufferBeforeMin,
+    bufferAfterMin: service.bufferAfterMin,
+    minNoticeMin: service.minNoticeMin,
+    maxHorizonDays: service.maxHorizonDays,
+    maxPerDay: service.maxPerDay,
+    location: service.location,
+    priceLabel: service.priceLabel,
+    requiresApproval: service.requiresApproval,
+    allowRecurring: service.allowRecurring,
+    ...patch,
+  }
 }

@@ -6,10 +6,12 @@ import {
   asEntityId,
   isBookingSource,
   isBookingStatus,
+  isVideoProvider,
   validateAvailabilityOverride,
   validateBookingLocation,
   type AvailabilityOverride,
   type BookingLocation,
+  type BookingMeeting,
   type DayWindow,
 } from '@lifedeck/domain'
 
@@ -54,6 +56,7 @@ type ServiceColumns = {
   maxPerDay: number | null
   priceLabel: string | null
   requiresApproval: boolean
+  allowRecurring: boolean
   active: boolean
   position: number
   createdAt: Date
@@ -129,6 +132,10 @@ export type BookingRecord = {
   status: string
   source: string
   calendarEventId: string | null
+  meetingProvider: string | null
+  meetingExternalId: string | null
+  meetingUrl: string | null
+  seriesId: string | null
   clientTimezone: string | null
   note: string | null
   cancelReason: string | null
@@ -136,13 +143,35 @@ export type BookingRecord = {
   updatedAt: Date
 }
 
+function readMeeting(record: BookingRecord): BookingMeeting | null {
+  const { meetingProvider, meetingExternalId, meetingUrl } = record
+  if (!meetingProvider || !meetingExternalId || !meetingUrl) {
+    return null
+  }
+  if (!isVideoProvider(meetingProvider)) {
+    return null
+  }
+  return {
+    provider: meetingProvider,
+    externalId: meetingExternalId,
+    joinUrl: meetingUrl,
+  }
+}
+
 export function toDomainBooking(record: BookingRecord): Booking {
   const { status, source } = record
   if (!isBookingStatus(status) || !isBookingSource(source)) {
     throw new Error(`Booking ${record.id} has status ${status}/${source}.`)
   }
+  const {
+    meetingProvider: _provider,
+    meetingExternalId: _externalId,
+    meetingUrl: _url,
+    ...columns
+  } = record
   return Booking.restore({
-    ...record,
+    ...columns,
+    meeting: readMeeting(record),
     id: asEntityId(record.id),
     ownerId: asEntityId(record.ownerId),
     serviceId: asEntityId(record.serviceId),
@@ -151,13 +180,20 @@ export function toDomainBooking(record: BookingRecord): Booking {
       record.calendarEventId === null
         ? null
         : asEntityId(record.calendarEventId),
+    seriesId: record.seriesId === null ? null : asEntityId(record.seriesId),
     status,
     source,
   })
 }
 
 export function toBookingRecord(booking: Booking): BookingRecord {
-  return { ...booking.toJSON() }
+  const { meeting, ...props } = booking.toJSON()
+  return {
+    ...props,
+    meetingProvider: meeting?.provider ?? null,
+    meetingExternalId: meeting?.externalId ?? null,
+    meetingUrl: meeting?.joinUrl ?? null,
+  }
 }
 
 export type AvailabilityOverrideRow = { date: Date; windows: unknown }

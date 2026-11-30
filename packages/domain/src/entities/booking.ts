@@ -8,8 +8,17 @@ import {
   type BookingStatus,
 } from '@/value-objects/booking-status'
 import { isTimeZone } from '@/value-objects/time-zone'
+import type { VideoProviderName } from '@/value-objects/video-provider'
 
 const MAX_TEXT_LENGTH = 1000
+
+// A Zoom or Teams call made for this booking, kept so it can be moved or
+// deleted with the booking and shown to the client.
+export type BookingMeeting = {
+  provider: VideoProviderName
+  externalId: string
+  joinUrl: string
+}
 
 export type BookingProps = {
   id: EntityId
@@ -21,6 +30,9 @@ export type BookingProps = {
   status: BookingStatus
   source: BookingSource
   calendarEventId: EntityId | null
+  meeting: BookingMeeting | null
+  // Shared by every session booked together as one weekly series.
+  seriesId: EntityId | null
   // Only for showing times back to the client; the slot itself is absolute.
   clientTimezone: string | null
   note: string | null
@@ -57,6 +69,7 @@ export class Booking {
     source: BookingSource
     clientTimezone?: string | null
     note?: string | null
+    seriesId?: EntityId | null
     now: Date
   }): Booking {
     validateWindow(input.startsAt, input.endsAt)
@@ -71,6 +84,8 @@ export class Booking {
       status: input.requiresApproval ? 'pending' : 'confirmed',
       source: input.source,
       calendarEventId: null,
+      meeting: null,
+      seriesId: input.seriesId ?? null,
       clientTimezone: zone !== null && isTimeZone(zone) ? zone : null,
       note: optionalText(input.note),
       cancelReason: null,
@@ -113,6 +128,14 @@ export class Booking {
 
   get calendarEventId(): EntityId | null {
     return this.props.calendarEventId
+  }
+
+  get meeting(): BookingMeeting | null {
+    return this.props.meeting
+  }
+
+  get seriesId(): EntityId | null {
+    return this.props.seriesId
   }
 
   get holdsSlot(): boolean {
@@ -160,6 +183,15 @@ export class Booking {
 
   linkCalendarEvent(calendarEventId: EntityId | null, now: Date): void {
     this.props.calendarEventId = calendarEventId
+    this.props.updatedAt = now
+  }
+
+  attachMeeting(meeting: BookingMeeting | null, now: Date): void {
+    this.props.meeting = meeting && {
+      provider: meeting.provider,
+      externalId: guard.notEmpty(meeting.externalId, 'Meeting id'),
+      joinUrl: guard.notEmpty(meeting.joinUrl, 'Meeting link'),
+    }
     this.props.updatedAt = now
   }
 

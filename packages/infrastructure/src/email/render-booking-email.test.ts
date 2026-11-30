@@ -66,6 +66,35 @@ describe('renderBookingEmail', () => {
     expect(email.ics).toContain('STATUS:CANCELLED')
   })
 
+  it('lists every session of a series and invites to each one', () => {
+    const at = (iso: string) => new Date(iso)
+    const email = renderBookingEmail(
+      notice({
+        sessions: [
+          {
+            bookingId: 'b-1',
+            startsAt: at('2026-06-23T13:00:00.000Z'),
+            endsAt: at('2026-06-23T14:00:00.000Z'),
+          },
+          {
+            bookingId: 'b-2',
+            startsAt: at('2026-06-26T13:00:00.000Z'),
+            endsAt: at('2026-06-26T14:00:00.000Z'),
+          },
+        ],
+      }),
+      'en',
+    )
+    expect(email.html).toContain('Sessions (2):')
+    expect(email.html.match(/<li>/g)).toHaveLength(2)
+    expect(email.ics).toContain('UID:booking-b-1@lifedeck')
+    expect(email.ics).toContain('UID:booking-b-2@lifedeck')
+    expect(email.ics?.match(/BEGIN:VEVENT/g)).toHaveLength(2)
+    const single = renderBookingEmail(notice({ sessions: [] }), 'pt')
+    expect(single.html).not.toContain('Sessões')
+    expect(single.ics?.match(/BEGIN:VEVENT/g)).toHaveLength(1)
+  })
+
   it('sends no invite for a pending request', () => {
     const email = renderBookingEmail(
       notice({ kind: 'requested', location: { kind: 'phone' } }),

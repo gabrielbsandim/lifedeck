@@ -30,6 +30,7 @@ type KindCopy = {
 type LocaleCopy = {
   kinds: Record<BookingNoticeKind, KindCopy>
   when: string
+  sessions: string
   where: string
   reason: string
   manage: string
@@ -77,11 +78,14 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
       },
     },
     when: 'When',
+    sessions: 'Sessions',
     where: 'Where',
     reason: 'Note',
     manage: 'Reschedule or cancel',
     places: {
       'online-meet': 'Online meeting',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'Online',
       'in-person': 'In person',
       phone: 'By phone',
@@ -127,11 +131,14 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
       },
     },
     when: 'Quando',
+    sessions: 'Sessões',
     where: 'Onde',
     reason: 'Observação',
     manage: 'Remarcar ou cancelar',
     places: {
       'online-meet': 'Reunião online',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'Online',
       'in-person': 'Presencial',
       phone: 'Por telefone',
@@ -177,11 +184,14 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
       },
     },
     when: 'Cuándo',
+    sessions: 'Sesiones',
     where: 'Dónde',
     reason: 'Nota',
     manage: 'Cambiar o cancelar',
     places: {
       'online-meet': 'Reunión en línea',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'En línea',
       'in-person': 'Presencial',
       phone: 'Por teléfono',
@@ -227,11 +237,14 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
       },
     },
     when: 'Quand',
+    sessions: 'Séances',
     where: 'Où',
     reason: 'Note',
     manage: 'Replanifier ou annuler',
     places: {
       'online-meet': 'Réunion en ligne',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'En ligne',
       'in-person': 'En personne',
       phone: 'Par téléphone',
@@ -277,11 +290,14 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
       },
     },
     when: 'Wann',
+    sessions: 'Termine',
     where: 'Wo',
     reason: 'Notiz',
     manage: 'Verschieben oder stornieren',
     places: {
       'online-meet': 'Online-Meeting',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'Online',
       'in-person': 'Vor Ort',
       phone: 'Telefonisch',
@@ -327,11 +343,14 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
       },
     },
     when: 'Quando',
+    sessions: 'Sessioni',
     where: 'Dove',
     reason: 'Nota',
     manage: 'Sposta o annulla',
     places: {
       'online-meet': 'Riunione online',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'Online',
       'in-person': 'Di persona',
       phone: 'Per telefono',
@@ -356,6 +375,8 @@ function placeDetail(
     'online-link': location.kind === 'online-link' ? location.url : null,
     'in-person': location.kind === 'in-person' ? location.address : null,
     'online-meet': meetingUrl,
+    'online-zoom': meetingUrl,
+    'online-teams': meetingUrl,
     phone: null,
   }
   return details[location.kind]
@@ -363,6 +384,24 @@ function placeDetail(
 
 function row(label: string, value: string): string {
   return paragraph(`<strong>${escapeHtml(label)}:</strong> ${value}`)
+}
+
+function sessionList(
+  notice: BookingNotice,
+  locale: EmailLocale,
+  label: string,
+): string {
+  const sessions = notice.sessions ?? []
+  if (sessions.length < 2) {
+    return ''
+  }
+  const items = sessions
+    .map(
+      session =>
+        `<li>${escapeHtml(formatEventTime(session.startsAt.toISOString(), locale, notice.timeZone))}</li>`,
+    )
+    .join('')
+  return `${paragraph(`<strong>${escapeHtml(label)} (${sessions.length}):</strong>`)}<ul>${items}</ul>`
 }
 
 export function renderBookingEmail(
@@ -381,6 +420,7 @@ export function renderBookingEmail(
   const body = [
     paragraph(kind.intro(service, host)),
     row(copy.when, escapeHtml(when)),
+    sessionList(notice, locale, copy.sessions),
     row(copy.where, where),
     notice.reason ? row(copy.reason, escapeHtml(notice.reason)) : '',
     notice.manageUrl
@@ -400,6 +440,13 @@ export function renderBookingEmail(
         startsAt: notice.startsAt,
         endsAt: notice.endsAt,
         dtstamp: new Date(notice.sequence * 1000),
+        occurrences: notice.sessions?.length
+          ? notice.sessions.map(session => ({
+              uid: `booking-${session.bookingId}@lifedeck`,
+              startsAt: session.startsAt,
+              endsAt: session.endsAt,
+            }))
+          : undefined,
       })
     : null
 

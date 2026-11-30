@@ -11,4 +11,6 @@ export interface BookingRepository {
     to: Date,
   ): Promise<Booking[]>
   findByCalendarEventId(calendarEventId: EntityId): Promise<Booking | null>
+  /** Every booking of one weekly series, ordered by start. */
+  listBySeries(seriesId: EntityId): Promise<Booking[]>
 }

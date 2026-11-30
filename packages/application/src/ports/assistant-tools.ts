@@ -162,6 +162,8 @@ export type AssistantBookingSummary = {
   startsAt: string
   endsAt: string
   status: string
+  // Set when the booking is one session of a weekly series.
+  seriesId: string | null
 }
 
 export type AssistantClientInput = {
@@ -193,6 +195,31 @@ export type AssistantBookForClientInput = {
 export type AssistantBookForClientResult =
   | ({ booked: true; existing: [] } & AssistantBookingSummary)
   | { booked: false; existing: AssistantBookingSummary[] }
+
+export type AssistantBookSeriesInput = {
+  clientId: string
+  serviceId: string
+  // The first session; later ones repeat its time on the given weekdays.
+  startsAt: string
+  // 0 is Sunday.
+  weekdays: number[]
+  count?: number | null
+  until?: string | null
+  note?: string | null
+  // False returns the plan only, so the user sees the dates before booking.
+  confirmed?: boolean
+}
+
+export type AssistantSeriesSession = { startsAt: string; open: boolean }
+
+export type AssistantBookSeriesResult =
+  | { booked: false; sessions: AssistantSeriesSession[] }
+  | {
+      booked: true
+      seriesId: string
+      sessions: AssistantBookingSummary[]
+      skipped: string[]
+    }
 
 export type AssistantBookingSlots = {
   services: AssistantBookingService[]
@@ -231,9 +258,18 @@ export interface BookingAssistantTools {
     userId: string,
     query: AssistantBookingsQuery,
   ): Promise<{ bookings: AssistantBookingSummary[] }>
+  bookSeriesForClient(
+    userId: string,
+    input: AssistantBookSeriesInput,
+  ): Promise<AssistantBookSeriesResult>
   cancelBooking(
     userId: string,
-    input: { bookingId: string; reason?: string | null },
+    input: {
+      bookingId: string
+      reason?: string | null
+      // `series` also cancels the later sessions of its weekly series.
+      scope?: 'one' | 'series' | null
+    },
   ): Promise<{ ok: boolean }>
   rescheduleBooking(
     userId: string,

@@ -1,12 +1,22 @@
 // The host half of apps/web/src/lib/api/use-booking.ts that the phone needs:
-// reading the setup and the bookings, and answering a booking. Editing the page,
-// services and hours stays on the web in V5. Keep the shared parts in sync.
+// reading the setup and the bookings, answering one, and booking a client once
+// or weekly. Editing the page, services and hours stays on the web. Keep the
+// shared parts in sync.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
+  BookingClientView,
   BookingReasonInput,
+  BookingScope,
+  BookingServiceInput,
+  BookingServiceView,
+  BookingSeriesResult,
   BookingSetupView,
   BookingTrialView,
   BookingView,
+  CreateBookingForClientInput,
+  CreateBookingSeriesInput,
+  PreviewBookingSeriesInput,
+  SeriesPreviewView,
 } from '@lifedeck/application'
 import { apiRequest } from '@/lib/api/client'
 import { sessionKey } from '@/lib/api/use-session'
@@ -17,6 +27,7 @@ export const bookingKey = ['booking'] as const
 export const bookingSetupKey = [...bookingKey, 'setup'] as const
 export const bookingListKey = [...bookingKey, 'bookings'] as const
 export const bookingTrialKey = [...bookingKey, 'trial'] as const
+export const bookingClientsKey = [...bookingKey, 'clients'] as const
 
 export type BookingListQuery = {
   from: string
@@ -24,18 +35,21 @@ export type BookingListQuery = {
 }
 
 export type BookingAction =
-  | { kind: 'confirm' }
-  | { kind: 'decline'; reason?: string | null }
-  | { kind: 'cancel'; reason?: string | null }
+  | { kind: 'confirm'; scope?: BookingScope }
+  | { kind: 'decline'; reason?: string | null; scope?: BookingScope }
+  | { kind: 'cancel'; reason?: string | null; scope?: BookingScope }
   | { kind: 'outcome'; outcome: 'completed' | 'no_show' }
 
 function actionBody(action: BookingAction): unknown {
   switch (action.kind) {
     case 'confirm':
-      return {}
+      return { scope: action.scope }
     case 'decline':
     case 'cancel':
-      return { reason: action.reason ?? null } satisfies BookingReasonInput
+      return {
+        reason: action.reason ?? null,
+        scope: action.scope,
+      } satisfies BookingReasonInput
     case 'outcome':
       return { outcome: action.outcome }
   }
@@ -92,5 +106,60 @@ export function useBookingAction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bookingListKey })
     },
+  })
+}
+
+function post(body: unknown): RequestInit {
+  return { method: 'POST', body: JSON.stringify(body) }
+}
+
+function useInvalidateBookings() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: bookingListKey })
+}
+
+export function useBookingClients(enabled = true) {
+  return useQuery({
+    queryKey: bookingClientsKey,
+    queryFn: () => apiRequest<BookingClientView[]>(`${BASE}/clients`),
+    enabled,
+  })
+}
+
+export function useCreateBookingForClient() {
+  const invalidate = useInvalidateBookings()
+  return useMutation({
+    mutationFn: (input: CreateBookingForClientInput) =>
+      apiRequest<BookingView>(`${BASE}/bookings`, post(input)),
+    onSuccess: invalidate,
+  })
+}
+
+export function usePreviewBookingSeries() {
+  return useMutation({
+    mutationFn: (input: PreviewBookingSeriesInput) =>
+      apiRequest<SeriesPreviewView>(`${BASE}/series/preview`, post(input)),
+  })
+}
+
+export function useCreateBookingSeries() {
+  const invalidate = useInvalidateBookings()
+  return useMutation({
+    mutationFn: (input: CreateBookingSeriesInput) =>
+      apiRequest<BookingSeriesResult>(`${BASE}/series`, post(input)),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUpdateBookingService() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: BookingServiceInput }) =>
+      apiRequest<BookingServiceView>(`${BASE}/services/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: bookingSetupKey }),
   })
 }

@@ -31,6 +31,7 @@ export function ManagedBookingView({ token }: { token: string }) {
   const [mode, setMode] = useState<Mode>('view')
   const [slot, setSlot] = useState<BookableSlotView | null>(null)
   const [reason, setReason] = useState('')
+  const [wholeSeries, setWholeSeries] = useState(false)
   const [changed, setChanged] = useState(false)
   const cancel = useCancelManagedBooking(token)
   const reschedule = useRescheduleManagedBooking(token)
@@ -83,6 +84,11 @@ export function ManagedBookingView({ token }: { token: string }) {
         <p className="font-medium">
           {formatSlotMoment(view.startsAt, locale, timeZone)}
         </p>
+        {view.seriesSessions > 1 && (
+          <p className="text-ink-500 mt-1 text-sm">
+            {t.series.manageInfo.replace('{n}', String(view.seriesSessions))}
+          </p>
+        )}
       </Card>
 
       {changed && (
@@ -119,12 +125,26 @@ export function ManagedBookingView({ token }: { token: string }) {
             maxLength={1000}
             onChange={event => setReason(event.target.value)}
           />
+          {view.seriesSessions > 1 && (
+            <label className="flex items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                className="accent-brand-600 h-4 w-4"
+                checked={wholeSeries}
+                onChange={event => setWholeSeries(event.target.checked)}
+              />
+              {t.series.cancelAll}
+            </label>
+          )}
           <div className="flex gap-2">
             <Button
               isLoading={cancel.isPending}
               onClick={() =>
                 cancel.mutate(
-                  { reason: reason.trim() || null },
+                  {
+                    reason: reason.trim() || null,
+                    scope: wholeSeries ? 'series' : 'one',
+                  },
                   { onSuccess: done },
                 )
               }

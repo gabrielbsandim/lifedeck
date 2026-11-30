@@ -924,6 +924,20 @@ export const de: Messages = {
     tooLate:
       'Diese Buchung kann online nicht mehr geändert werden. Wende dich direkt an {name}.',
     linkInvalid: 'Dieser Link ist ungültig.',
+    series: {
+      repeat: 'Jede Woche wiederholen',
+      repeatHint:
+        'Gleiche Uhrzeit an den gewählten Tagen, bis zu {max} Termine.',
+      weekdays: 'An',
+      count: 'Termine',
+      checkDates: 'Termine prüfen',
+      allFree: 'Alle {n} Termine sind frei.',
+      someTaken:
+        'Einige Termine sind belegt. Wähle eine andere Uhrzeit oder weniger Termine.',
+      bookedCount: '{n} Termine gebucht.',
+      manageInfo: 'Teil einer wöchentlichen Serie: {n} Termine ab diesem.',
+      cancelAll: 'Diesen und alle folgenden Termine absagen',
+    },
     status: {
       pending: 'Wartet auf Bestätigung',
       confirmed: 'Bestätigt',
@@ -934,6 +948,8 @@ export const de: Messages = {
     },
     places: {
       'online-meet': 'Online-Meeting',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'Online',
       'in-person': 'Vor Ort',
       phone: 'Telefonisch',
@@ -995,6 +1011,21 @@ export const de: Messages = {
       pause: 'Buchungen pausieren',
       resume: 'Buchungen fortsetzen',
     },
+    video: {
+      title: 'Videoanrufe',
+      hint: 'Verbinde ein Konto, und jede bestätigte Buchung bekommt ihren eigenen Zoom-, Teams- oder Google-Meet-Link.',
+      connect: 'Verbinden',
+      disconnect: 'Trennen',
+      connectedAs: 'Verbunden als {email}',
+      connectedPlain: 'Verbunden',
+      outcome: {
+        connected: 'Konto verbunden.',
+        unsupported:
+          'Dieses Microsoft-Konto ist privat. Teams-Anrufe brauchen ein Geschäfts- oder Schulkonto.',
+        error:
+          'Das Konto konnte nicht verbunden werden. Versuch es noch einmal.',
+      },
+    },
     services: {
       add: 'Leistung hinzufügen',
       empty:
@@ -1005,9 +1036,24 @@ export const de: Messages = {
       location: 'Ort',
       url: 'Meeting-Link',
       address: 'Adresse',
+      meetNoCalendar:
+        'Verbinde Google Kalender, damit jede Buchung einen Meet-Link bekommt.',
+      meetNotGoogle:
+        'Lege Google als Standardkalender fest, damit Buchungen einen Meet-Link bekommen.',
+      meetConnect: 'Kalendereinstellungen öffnen',
+      videoNotConnected:
+        'Verbinde dein {provider}-Konto, damit jede Buchung ihren eigenen Anruflink bekommt.',
+      videoUnavailable: '{provider}-Anrufe sind noch nicht verfügbar.',
+      videoConnect: '{provider} verbinden',
+      zoomHint: 'Kostenlose Zoom-Konten beenden Anrufe nach 40 Minuten.',
+      teamsHint: 'Teams braucht ein Microsoft 365 Geschäfts- oder Schulkonto.',
       price: 'Preisangabe (optional)',
       approval: 'Ich bestätige jede Anfrage',
       approvalHint: 'Anfragen warten auf dich, bevor sie bestätigt werden.',
+      recurring: 'Kunden können eine wöchentliche Serie buchen',
+      recurringHint:
+        'Sie wählen Wochentage und bis zu 12 Termine zur gleichen Uhrzeit.',
+      meetApiConnect: 'Oder Google Meet direkt verbinden',
       minNotice: 'Mindestvorlauf',
       bufferAfter: 'Pause danach',
       archive: 'Entfernen',
@@ -1046,6 +1092,27 @@ export const de: Messages = {
       completed: 'Fand statt',
       noShow: 'Nicht erschienen',
       outcomeAsk: 'Wie lief es?',
+      seriesBadge: 'Wöchentlich',
+      wholeSeries: 'Auch die folgenden Termine dieser Serie',
+      create: {
+        open: 'Neue Buchung',
+        title: 'Für einen Kunden buchen',
+        client: 'Kunde',
+        noClients: 'Lege zuerst einen Kunden im Tab Kunden an.',
+        service: 'Leistung',
+        date: 'Datum',
+        time: 'Uhrzeit',
+        repeat: 'Jede Woche wiederholen',
+        weekdays: 'An',
+        count: 'Termine',
+        anyTime: 'Außerhalb meiner Zeiten buchen',
+        checkDates: 'Termine prüfen',
+        taken: 'belegt, wird übersprungen',
+        book: 'Buchen',
+        booked: '{n} Termine gebucht.',
+        skipped: '{n} übersprungen, weil die Zeit belegt war.',
+        done: 'Fertig',
+      },
       fromSource: {
         public: 'Online gebucht',
         host: 'Von dir gebucht',

@@ -27,6 +27,8 @@ export type BookingServiceProps = {
   // Display text only; Life Deck never charges for a booking.
   priceLabel: string | null
   requiresApproval: boolean
+  // Clients may book a weekly series from the public page.
+  allowRecurring: boolean
   active: boolean
   position: number
   createdAt: Date
@@ -46,6 +48,7 @@ export type BookingServiceSettings = {
   location: { kind: string; url?: string | null; address?: string | null }
   priceLabel?: string | null
   requiresApproval?: boolean
+  allowRecurring?: boolean
 }
 
 type Range = { min: number; max: number; label: string }
@@ -133,6 +136,7 @@ function validateSettings(settings: BookingServiceSettings) {
       'Price label',
     ),
     requiresApproval: settings.requiresApproval ?? false,
+    allowRecurring: settings.allowRecurring ?? false,
   }
 }
 
@@ -190,6 +194,10 @@ export class BookingService {
 
   get requiresApproval(): boolean {
     return this.props.requiresApproval
+  }
+
+  get allowRecurring(): boolean {
+    return this.props.allowRecurring
   }
 
   get active(): boolean {

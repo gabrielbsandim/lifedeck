@@ -4,7 +4,11 @@ import {
   validateAvailabilityOverride,
   validateWeeklyAvailability,
 } from '@/value-objects/availability'
-import { validateBookingLocation } from '@/value-objects/booking-location'
+import {
+  validateBookingLocation,
+  videoProviderOf,
+} from '@/value-objects/booking-location'
+import { isVideoProvider } from '@/value-objects/video-provider'
 import {
   isReservedBookingSlug,
   validateBookingSlug,
@@ -67,6 +71,21 @@ describe('validateBookingLocation', () => {
     expect(() => validateBookingLocation({ kind: 'teleport' })).toThrow(
       ValidationError,
     )
+  })
+
+  it('names the video provider behind the Zoom and Teams kinds only', () => {
+    expect(validateBookingLocation({ kind: 'online-zoom' })).toEqual({
+      kind: 'online-zoom',
+    })
+    expect(validateBookingLocation({ kind: 'online-teams' })).toEqual({
+      kind: 'online-teams',
+    })
+    expect(videoProviderOf('online-zoom')).toBe('zoom')
+    expect(videoProviderOf('online-teams')).toBe('teams')
+    expect(videoProviderOf('online-meet')).toBeNull()
+    expect(isVideoProvider('teams')).toBe(true)
+    expect(isVideoProvider('meet')).toBe(true)
+    expect(isVideoProvider('webex')).toBe(false)
   })
 })
 

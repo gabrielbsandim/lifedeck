@@ -21,6 +21,7 @@ const payloadSchema = z.object({
   ]),
   byClient: z.boolean(),
   calendarStale: z.boolean().optional(),
+  series: z.boolean().optional(),
 })
 
 type HostKind = 'requested' | 'confirmed' | 'cancelled' | 'rescheduled'
@@ -100,7 +101,9 @@ export function makeDeliverBookingNotice({
     if (!booking || !parts) {
       return
     }
-    await mailer.sendToClient(booking, payload.kind, parts)
+    await mailer.sendToClient(booking, payload.kind, parts, {
+      series: payload.series === true,
+    })
     if (!payload.byClient || !isHostKind(payload.kind)) {
       return
     }

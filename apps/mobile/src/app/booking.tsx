@@ -8,17 +8,27 @@ import * as Clipboard from 'expo-clipboard'
 import type { BookingSetupView } from '@lifedeck/application'
 import type { Messages } from '@lifedeck/i18n'
 import { BookingsList } from '@/components/booking/bookings-list'
-import { Badge, Button, Card, Screen, Skeleton, Tabs } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  Screen,
+  Skeleton,
+  Switch,
+  Tabs,
+} from '@/components/ui'
 import { API_BASE_URL } from '@/lib/api/config'
 import {
   useBookingSetup,
   useBookingTrial,
   useStartBookingTrial,
+  useUpdateBookingService,
 } from '@/lib/api/use-booking'
 import { useSession } from '@/lib/api/use-session'
 import { useWebCheckout } from '@/lib/billing/use-web-checkout'
 import {
   bookingPageUrl,
+  serviceInput,
   weeklyByDay,
   whatsappShareUrl,
 } from '@/lib/booking/host'
@@ -102,6 +112,7 @@ function ServicesView({
 }) {
   const t = messages.bookingHost
   const active = setup.services.filter(service => service.active)
+  const update = useUpdateBookingService()
   return (
     <View className="gap-3">
       {active.length === 0 ? (
@@ -125,6 +136,27 @@ function ServicesView({
           {service.requiresApproval ? (
             <Text className="text-ink-400 text-xs">{t.services.approval}</Text>
           ) : null}
+          <View className="mt-2 flex-row items-center justify-between gap-3">
+            <View className="flex-1">
+              <Text className="text-ink-800 text-sm font-medium">
+                {t.services.recurring}
+              </Text>
+              <Text className="text-ink-500 text-xs">
+                {t.services.recurringHint}
+              </Text>
+            </View>
+            <Switch
+              value={service.allowRecurring}
+              disabled={update.isPending}
+              accessibilityLabel={t.services.recurring}
+              onValueChange={allowRecurring =>
+                update.mutate({
+                  id: service.id,
+                  input: serviceInput(service, { allowRecurring }),
+                })
+              }
+            />
+          </View>
         </Card>
       ))}
       <WebHint t={t} />
@@ -307,7 +339,10 @@ export default function BookingScreen() {
           ]}
         />
         {panel === 'bookings' ? (
-          <BookingsList timeZone={page.timezone} />
+          <BookingsList
+            timeZone={page.timezone}
+            services={setup.data.services}
+          />
         ) : null}
         {panel === 'services' ? (
           <ServicesView setup={setup.data} messages={messages} />

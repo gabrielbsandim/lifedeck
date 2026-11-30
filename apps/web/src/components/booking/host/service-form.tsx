@@ -5,8 +5,21 @@ import { Button, TextField } from '@lifedeck/ui'
 import type {
   BookingServiceInput,
   BookingServiceView,
+  VideoConnectionView,
 } from '@lifedeck/application'
 import { useI18n } from '@/lib/i18n/messages-provider'
+import { useCalendarConnections } from '@/lib/api/use-calendar-connections'
+import {
+  meetReadiness,
+  serviceKinds,
+  videoProviderOfKind,
+  videoReadiness,
+} from '@/lib/booking/host'
+import {
+  useVideoConnections,
+  videoConnectPath,
+} from '@/lib/api/use-video-connections'
+import { VideoNotice } from '@/components/booking/host/video-calls-card'
 import { placeLabel } from '@/components/booking/booking-page-view'
 import {
   CheckField,
@@ -17,7 +30,40 @@ import {
 const DURATIONS = [15, 20, 30, 45, 60, 90, 120]
 const NOTICES = [0, 60, 120, 240, 720, 1440, 2880]
 const BREAKS = [0, 5, 10, 15, 30]
-const KINDS = ['online-meet', 'online-link', 'in-person', 'phone'] as const
+
+function MeetNotice({
+  video,
+}: {
+  video: readonly VideoConnectionView[] | undefined
+}) {
+  const { messages } = useI18n()
+  const t = messages.bookingHost.services
+  const connections = useCalendarConnections()
+  if (connections.isPending) {
+    return null
+  }
+  const readiness = meetReadiness(connections.data)
+  const meetApi = videoReadiness('meet', video)
+  if (readiness === 'ready' || meetApi === 'ready') {
+    return null
+  }
+  return (
+    <p className="text-ink-600 text-sm" role="status">
+      {readiness === 'no-calendar' ? t.meetNoCalendar : t.meetNotGoogle}{' '}
+      <a href="/calendar" className="font-medium underline">
+        {t.meetConnect}
+      </a>
+      {meetApi === 'not-connected' && (
+        <>
+          {' · '}
+          <a href={videoConnectPath('meet')} className="font-medium underline">
+            {t.meetApiConnect}
+          </a>
+        </>
+      )}
+    </p>
+  )
+}
 
 type Draft = {
   name: string
@@ -28,6 +74,7 @@ type Draft = {
   address: string
   priceLabel: string
   requiresApproval: boolean
+  allowRecurring: boolean
   minNoticeMin: number
   bufferAfterMin: number
 }
@@ -42,6 +89,7 @@ function toDraft(service?: BookingServiceView): Draft {
     address: service?.location.address ?? '',
     priceLabel: service?.priceLabel ?? '',
     requiresApproval: service?.requiresApproval ?? false,
+    allowRecurring: service?.allowRecurring ?? false,
     minNoticeMin: service?.minNoticeMin ?? 120,
     bufferAfterMin: service?.bufferAfterMin ?? 0,
   }
@@ -59,6 +107,7 @@ function toInput(draft: Draft): BookingServiceInput {
     },
     priceLabel: draft.priceLabel.trim() || null,
     requiresApproval: draft.requiresApproval,
+    allowRecurring: draft.allowRecurring,
     minNoticeMin: draft.minNoticeMin,
     bufferAfterMin: draft.bufferAfterMin,
   }
@@ -82,6 +131,9 @@ export function ServiceForm({
   const { messages } = useI18n()
   const t = messages.bookingHost
   const [draft, setDraft] = useState(() => toDraft(service))
+  const video = useVideoConnections()
+  const kinds = serviceKinds(video.data, service?.location.kind ?? '')
+  const videoProvider = videoProviderOfKind(draft.kind)
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch })
   const minutes = (n: number) =>
     messages.booking.minutes.replace('{n}', String(n))
@@ -125,13 +177,17 @@ export function ServiceForm({
           value={draft.kind}
           onChange={event => set({ kind: event.target.value })}
         >
-          {KINDS.map(kind => (
+          {kinds.map(kind => (
             <option key={kind} value={kind}>
               {placeLabel(messages.booking, kind)}
             </option>
           ))}
         </SelectField>
       </div>
+      {draft.kind === 'online-meet' && <MeetNotice video={video.data} />}
+      {videoProvider && (
+        <VideoNotice provider={videoProvider} views={video.data} />
+      )}
       {draft.kind === 'online-link' && (
         <TextField
           label={t.services.url}
@@ -190,6 +246,12 @@ export function ServiceForm({
         hint={t.services.approvalHint}
         checked={draft.requiresApproval}
         onChange={requiresApproval => set({ requiresApproval })}
+      />
+      <CheckField
+        label={t.services.recurring}
+        hint={t.services.recurringHint}
+        checked={draft.allowRecurring}
+        onChange={allowRecurring => set({ allowRecurring })}
       />
       <FormError message={error} />
       <div className="flex gap-2">

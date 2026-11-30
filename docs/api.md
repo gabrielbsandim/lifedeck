@@ -67,8 +67,8 @@ endpoint that the key is not scoped for returns `403 FORBIDDEN`.
 | `lists:read`     | Read lists.                                          |
 | `lists:write`    | Create, rename, delete lists; invite; share.        |
 | `analytics:read` | Read completion analytics.                          |
-| `booking:read`   | Read the booking setup, clients and bookings.       |
-| `booking:write`  | Edit the booking page, services, hours, clients; book, approve, cancel, move. |
+| `booking:read`   | Read the booking setup, clients, bookings and video call accounts. |
+| `booking:write`  | Edit the booking page, services, hours, clients; book, approve, cancel, move; book a weekly series; disconnect a Zoom, Teams or Meet account. |
 
 The session cookie is implicitly granted every scope.
 

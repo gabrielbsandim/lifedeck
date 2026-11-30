@@ -10,7 +10,7 @@ import {
   Skeleton,
   Tabs,
 } from '@lifedeck/ui'
-import type { BookingView } from '@lifedeck/application'
+import type { BookingServiceView, BookingView } from '@lifedeck/application'
 import { useI18n } from '@/lib/i18n/messages-provider'
 import {
   useBookingAction,
@@ -20,10 +20,12 @@ import {
 import { formatSlotMoment } from '@/lib/booking/slot-days'
 import { needsOutcome, partitionBookings } from '@/lib/booking/host'
 import {
+  CheckField,
   FormError,
   errorMessage,
   type HostCopy,
 } from '@/components/booking/host/fields'
+import { NewBookingDialog } from '@/components/booking/host/new-booking-dialog'
 
 type Bucket = 'pending' | 'upcoming' | 'past'
 type Asking = { booking: BookingView; kind: 'decline' | 'cancel' } | null
@@ -77,9 +79,12 @@ function BookingCard({
             </p>
           )}
         </div>
-        <Badge tone={STATUS_TONE[booking.status]}>
-          {messages.booking.status[booking.status]}
-        </Badge>
+        <div className="flex flex-none flex-col items-end gap-1">
+          <Badge tone={STATUS_TONE[booking.status]}>
+            {messages.booking.status[booking.status]}
+          </Badge>
+          {booking.seriesId && <Badge>{t.bookings.seriesBadge}</Badge>}
+        </div>
       </div>
       {booking.note && (
         <p className="text-ink-600 bg-bg rounded-lg p-2 text-sm">
@@ -98,7 +103,12 @@ function BookingCard({
         <div className="flex flex-wrap gap-2">
           <Button
             isLoading={busy}
-            onClick={() => onAction({ kind: 'confirm' })}
+            onClick={() =>
+              onAction({
+                kind: 'confirm',
+                scope: booking.seriesId ? 'series' : 'one',
+              })
+            }
           >
             {t.bookings.confirm}
           </Button>
@@ -137,7 +147,13 @@ function BookingCard({
   )
 }
 
-export function BookingsPanel({ timeZone }: { timeZone: string }) {
+export function BookingsPanel({
+  timeZone,
+  services,
+}: {
+  timeZone: string
+  services: readonly BookingServiceView[]
+}) {
   const { messages } = useI18n()
   const t = messages.bookingHost
   const [now] = useState(() => new Date())
@@ -152,6 +168,7 @@ export function BookingsPanel({ timeZone }: { timeZone: string }) {
   const action = useBookingAction()
   const [asking, setAsking] = useState<Asking>(null)
   const [reason, setReason] = useState('')
+  const [wholeSeries, setWholeSeries] = useState(false)
   const buckets = useMemo(
     () => partitionBookings(bookings.data ?? [], now),
     [bookings.data, now],
@@ -171,12 +188,14 @@ export function BookingsPanel({ timeZone }: { timeZone: string }) {
         onSuccess: () => {
           setAsking(null)
           setReason('')
+          setWholeSeries(false)
         },
       },
     )
 
   return (
     <div className="flex flex-col gap-3">
+      <NewBookingDialog services={services} timeZone={timeZone} />
       <Tabs
         value={bucket}
         onChange={value => setChosen(value as Bucket)}
@@ -229,6 +248,13 @@ export function BookingsPanel({ timeZone }: { timeZone: string }) {
                 onChange={event => setReason(event.target.value)}
               />
             </label>
+            {asking.booking.seriesId && (
+              <CheckField
+                label={t.bookings.wholeSeries}
+                checked={wholeSeries}
+                onChange={setWholeSeries}
+              />
+            )}
             <FormError message={errorMessage(action.error, t.failed)} />
             <div className="flex gap-2">
               <Button
@@ -237,6 +263,7 @@ export function BookingsPanel({ timeZone }: { timeZone: string }) {
                   run(asking.booking, {
                     kind: asking.kind,
                     reason: reason.trim() || null,
+                    scope: wholeSeries ? 'series' : 'one',
                   })
                 }
               >

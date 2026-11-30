@@ -920,6 +920,20 @@ export const it: Messages = {
     tooLate:
       'Questa prenotazione non può più essere modificata online. Contatta direttamente {name}.',
     linkInvalid: 'Questo link non è valido.',
+    series: {
+      repeat: 'Ripeti ogni settimana',
+      repeatHint: 'Stessa ora nei giorni scelti, fino a {max} sessioni.',
+      weekdays: 'Nei giorni',
+      count: 'Sessioni',
+      checkDates: 'Vedi le date',
+      allFree: 'Tutte le {n} date sono libere.',
+      someTaken:
+        'Alcune date sono occupate. Scegli un altro orario o meno sessioni.',
+      bookedCount: '{n} sessioni prenotate.',
+      manageInfo:
+        'Fa parte di una serie settimanale: {n} sessioni da questa in poi.',
+      cancelAll: 'Annulla questa e le successive',
+    },
     status: {
       pending: 'In attesa di conferma',
       confirmed: 'Confermata',
@@ -930,6 +944,8 @@ export const it: Messages = {
     },
     places: {
       'online-meet': 'Riunione online',
+      'online-zoom': 'Zoom',
+      'online-teams': 'Microsoft Teams',
       'online-link': 'Online',
       'in-person': 'Di persona',
       phone: 'Per telefono',
@@ -993,6 +1009,20 @@ export const it: Messages = {
       pause: 'Sospendi prenotazioni',
       resume: 'Riattiva prenotazioni',
     },
+    video: {
+      title: 'Videochiamate',
+      hint: 'Collega un account e ogni prenotazione confermata riceve il proprio link Zoom, Teams o Google Meet.',
+      connect: 'Collega',
+      disconnect: 'Scollega',
+      connectedAs: 'Collegato come {email}',
+      connectedPlain: 'Collegato',
+      outcome: {
+        connected: 'Account collegato.',
+        unsupported:
+          'Questo account Microsoft è personale. Le chiamate Teams richiedono un account di lavoro o scuola.',
+        error: 'Impossibile collegare l’account. Riprova.',
+      },
+    },
     services: {
       add: 'Aggiungi servizio',
       empty:
@@ -1003,10 +1033,25 @@ export const it: Messages = {
       location: 'Dove',
       url: 'Link della riunione',
       address: 'Indirizzo',
+      meetNoCalendar:
+        'Collega Google Calendar perché ogni prenotazione abbia un link Meet.',
+      meetNotGoogle:
+        'Imposta Google come calendario predefinito perché le prenotazioni abbiano un link Meet.',
+      meetConnect: 'Apri le impostazioni del calendario',
+      videoNotConnected:
+        'Collega il tuo account {provider} così ogni prenotazione ha il proprio link di chiamata.',
+      videoUnavailable: 'Le chiamate {provider} non sono ancora disponibili.',
+      videoConnect: 'Collega {provider}',
+      zoomHint:
+        'Gli account Zoom gratuiti chiudono la chiamata dopo 40 minuti.',
+      teamsHint: 'Teams richiede un account Microsoft 365 di lavoro o scuola.',
       price: 'Etichetta del prezzo (facoltativa)',
       approval: 'Approvo ogni richiesta',
       approvalHint:
         'Le richieste attendono la tua approvazione prima di essere confermate.',
+      recurring: 'I clienti possono prenotare una serie settimanale',
+      recurringHint: 'Scelgono i giorni e fino a 12 sessioni alla stessa ora.',
+      meetApiConnect: 'Oppure collega Google Meet direttamente',
       minNotice: 'Preavviso minimo',
       bufferAfter: 'Pausa dopo',
       archive: 'Rimuovi',
@@ -1045,6 +1090,27 @@ export const it: Messages = {
       completed: 'Avvenuta',
       noShow: 'Assente',
       outcomeAsk: 'Com’è andata?',
+      seriesBadge: 'Settimanale',
+      wholeSeries: 'Anche le sessioni successive di questa serie',
+      create: {
+        open: 'Nuova prenotazione',
+        title: 'Prenota per un cliente',
+        client: 'Cliente',
+        noClients: 'Aggiungi prima un cliente nella scheda Clienti.',
+        service: 'Servizio',
+        date: 'Data',
+        time: 'Orario',
+        repeat: 'Ripeti ogni settimana',
+        weekdays: 'Nei giorni',
+        count: 'Sessioni',
+        anyTime: 'Prenota fuori dal mio orario',
+        checkDates: 'Vedi le date',
+        taken: 'occupata, saltata',
+        book: 'Prenota',
+        booked: '{n} sessioni prenotate.',
+        skipped: '{n} saltate perché l’orario era occupato.',
+        done: 'Fatto',
+      },
       fromSource: {
         public: 'Prenotata online',
         host: 'Prenotata da te',

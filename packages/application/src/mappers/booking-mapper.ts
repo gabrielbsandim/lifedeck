@@ -43,6 +43,7 @@ export function toBookingServiceView(
     location: props.location,
     priceLabel: props.priceLabel,
     requiresApproval: props.requiresApproval,
+    allowRecurring: props.allowRecurring,
     active: props.active,
     position: props.position,
   }
@@ -76,6 +77,8 @@ export function toBookingView(
     status: props.status,
     source: props.source,
     calendarEventId: props.calendarEventId as string | null,
+    meetingUrl: props.meeting?.joinUrl ?? null,
+    seriesId: props.seriesId as string | null,
     clientTimezone: props.clientTimezone,
     note: props.note,
     cancelReason: props.cancelReason,

@@ -4,6 +4,7 @@ import {
   managedBookingKey,
   useCancelManagedBooking,
   useManagedBooking,
+  usePreviewPublicSeries,
   usePublicSlots,
   useRequestBooking,
   useRescheduleManagedBooking,
@@ -55,6 +56,25 @@ describe('public booking hooks', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(fetchMock.mock.calls[0]![0]).toBe(
       '/api/v1/public/booking/ana/requests',
+    )
+    expect(bodyOf(fetchMock)).toEqual(input)
+  })
+
+  it('previews a weekly series before booking it', async () => {
+    const fetchMock = mockFetchOnce({ data: { occurrences: [] } })
+    const { Wrapper } = createWrapper()
+    const { result } = renderHook(() => usePreviewPublicSeries('ana'), {
+      wrapper: Wrapper,
+    })
+    const input = {
+      serviceId: 's1',
+      startsAt: QUERY.from,
+      repeat: { weekdays: [1], count: 4 },
+    }
+    result.current.mutate(input)
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(fetchMock.mock.calls[0]![0]).toBe(
+      '/api/v1/public/booking/ana/series-preview',
     )
     expect(bodyOf(fetchMock)).toEqual(input)
   })

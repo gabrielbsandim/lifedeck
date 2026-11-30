@@ -95,6 +95,15 @@ export type OpenBookingInput = {
   note?: string | null
   byClient: boolean
   calendarStale?: boolean
+  seriesId?: EntityId | null
+  notice?: NoticeMode
+}
+
+// `lead` sends the one notice of a series, `quiet` arms only the reminder.
+export type NoticeMode = 'single' | 'lead' | 'quiet'
+
+function noticeFlags(mode: NoticeMode = 'single') {
+  return { quiet: mode === 'quiet', series: mode === 'lead' }
 }
 
 function eventDetails(
@@ -173,6 +182,7 @@ export function makeBookingLifecycle({
         source: input.source,
         clientTimezone: input.clientTimezone,
         note: input.note,
+        seriesId: input.seriesId,
         now,
       })
       await bookings.save(booking)
@@ -191,13 +201,17 @@ export function makeBookingLifecycle({
           byClient: input.byClient,
           now,
           calendarStale: input.calendarStale,
+          ...noticeFlags(input.notice),
         }),
       )
       return booking
     })
   }
 
-  async function confirm(booking: Booking): Promise<void> {
+  async function confirm(
+    booking: Booking,
+    notice: NoticeMode = 'single',
+  ): Promise<void> {
     await unitOfWork.run(async () => {
       booking.confirm(clock.now())
       await bookings.save(booking)
@@ -205,6 +219,7 @@ export function makeBookingLifecycle({
         bookingNoticeJobs(booking, 'confirmed', {
           byClient: false,
           now: clock.now(),
+          ...noticeFlags(notice),
         }),
       )
     })
@@ -215,6 +230,7 @@ export function makeBookingLifecycle({
     outcome: 'cancelled' | 'declined',
     reason: string | null,
     byClient: boolean,
+    notice: NoticeMode = 'single',
   ): Promise<void> {
     await unitOfWork.run(async () => {
       const now = clock.now()
@@ -225,7 +241,13 @@ export function makeBookingLifecycle({
       }
       await dropEvent(booking)
       await bookings.save(booking)
-      await enqueueAll(bookingNoticeJobs(booking, outcome, { byClient, now }))
+      await enqueueAll(
+        bookingNoticeJobs(booking, outcome, {
+          byClient,
+          now,
+          ...noticeFlags(notice),
+        }),
+      )
     })
   }
 

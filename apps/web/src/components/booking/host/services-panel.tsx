@@ -13,6 +13,7 @@ import {
 import { placeLabel } from '@/components/booking/booking-page-view'
 import { errorMessage } from '@/components/booking/host/fields'
 import { ServiceForm } from '@/components/booking/host/service-form'
+import { VideoCallsCard } from '@/components/booking/host/video-calls-card'
 
 type Editing = { service: BookingServiceView | null } | null
 
@@ -48,6 +49,7 @@ export function ServicesPanel({
 
   return (
     <div className="flex flex-col gap-3">
+      <VideoCallsCard />
       {active.length === 0 && <EmptyState title={t.services.empty} />}
       {active.map((service, index) => (
         <Card key={service.id} className="flex flex-col gap-3 p-4">

@@ -13,6 +13,11 @@ export type BookingNoticeOptions = {
   now: Date
   // The host's calendar could not be refreshed before this booking was taken.
   calendarStale?: boolean
+  // One session of a series whose lead session carries the notice: only its
+  // own reminder is armed, so a client never gets one email per session.
+  quiet?: boolean
+  // The notice speaks for every session of the series from this one on.
+  series?: boolean
 }
 
 export function bookingNoticeJobs(
@@ -27,18 +32,20 @@ export function bookingNoticeJobs(
       kind,
       byClient: options.byClient,
       calendarStale: options.calendarStale === true,
+      series: options.series === true,
     },
     runAt: options.now,
   }
+  const notices = options.quiet ? [] : [notice]
   const reminderAt = new Date(
     booking.startsAt.getTime() - BOOKING_REMINDER_LEAD_MIN * MINUTE_MS,
   )
   if (booking.status !== 'confirmed' || reminderAt <= options.now) {
-    return [notice]
+    return notices
   }
   const startsAt = booking.startsAt.toISOString()
   return [
-    notice,
+    ...notices,
     {
       type: BOOKING_REMINDER_JOB,
       payload: { bookingId: booking.id as string, startsAt },

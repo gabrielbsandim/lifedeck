@@ -224,6 +224,14 @@ export class PrismaBookingRepository implements BookingRepository {
     return rows.map(toDomainBooking)
   }
 
+  async listBySeries(seriesId: EntityId): Promise<Booking[]> {
+    const rows = await this.prisma.booking.findMany({
+      where: { seriesId },
+      orderBy: { startsAt: 'asc' },
+    })
+    return rows.map(toDomainBooking)
+  }
+
   async findByCalendarEventId(
     calendarEventId: EntityId,
   ): Promise<Booking | null> {

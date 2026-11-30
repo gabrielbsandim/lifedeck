@@ -1,9 +1,9 @@
 // RN port of apps/web/src/components/booking/host/bookings-panel.tsx: requests
-// to approve, upcoming and past bookings, with approve, decline, cancel and the
-// "how did it go" outcome. Keep the two in sync.
+// to approve, upcoming and past bookings, with approve, decline, cancel, the
+// "how did it go" outcome and a new booking. Keep the two in sync.
 import { useMemo, useState } from 'react'
 import { Text, View } from 'react-native'
-import type { BookingView } from '@lifedeck/application'
+import type { BookingServiceView, BookingView } from '@lifedeck/application'
 import type { Messages } from '@lifedeck/i18n'
 import {
   Badge,
@@ -12,9 +12,11 @@ import {
   Dialog,
   EmptyState,
   Skeleton,
+  Switch,
   Tabs,
   TextField,
 } from '@/components/ui'
+import { NewBookingSheet } from '@/components/booking/new-booking-sheet'
 import {
   useBookingAction,
   useBookings,
@@ -84,9 +86,12 @@ function BookingCard({
             </Text>
           ) : null}
         </View>
-        <Badge tone={STATUS_TONE[booking.status]}>
-          {messages.booking.status[booking.status]}
-        </Badge>
+        <View className="items-end gap-1">
+          <Badge tone={STATUS_TONE[booking.status]}>
+            {messages.booking.status[booking.status]}
+          </Badge>
+          {booking.seriesId ? <Badge>{t.bookings.seriesBadge}</Badge> : null}
+        </View>
       </View>
       {booking.note ? (
         <Text className="text-ink-600 bg-bg rounded-lg p-2 text-sm">
@@ -101,7 +106,12 @@ function BookingCard({
         <View className="flex-row flex-wrap gap-2">
           <Button
             isLoading={busy}
-            onPress={() => onAction({ kind: 'confirm' })}
+            onPress={() =>
+              onAction({
+                kind: 'confirm',
+                scope: booking.seriesId ? 'series' : 'one',
+              })
+            }
           >
             {t.bookings.confirm}
           </Button>
@@ -144,7 +154,13 @@ function BookingCard({
   )
 }
 
-export function BookingsList({ timeZone }: { timeZone: string }) {
+export function BookingsList({
+  timeZone,
+  services,
+}: {
+  timeZone: string
+  services: readonly BookingServiceView[]
+}) {
   const { messages } = useI18n()
   const t = messages.bookingHost
   const [now] = useState(() => new Date())
@@ -159,6 +175,7 @@ export function BookingsList({ timeZone }: { timeZone: string }) {
   const action = useBookingAction()
   const [asking, setAsking] = useState<Asking>(null)
   const [reason, setReason] = useState('')
+  const [wholeSeries, setWholeSeries] = useState(false)
   const buckets = useMemo(
     () => partitionBookings(bookings.data ?? [], now),
     [bookings.data, now],
@@ -187,6 +204,7 @@ export function BookingsList({ timeZone }: { timeZone: string }) {
         onSuccess: () => {
           setAsking(null)
           setReason('')
+          setWholeSeries(false)
         },
       },
     )
@@ -195,6 +213,7 @@ export function BookingsList({ timeZone }: { timeZone: string }) {
 
   return (
     <View className="gap-3">
+      <NewBookingSheet services={services} timeZone={timeZone} />
       <Tabs
         value={bucket}
         onChange={value => setChosen(value as Bucket)}
@@ -246,6 +265,18 @@ export function BookingsList({ timeZone }: { timeZone: string }) {
               onChangeText={setReason}
               className="min-h-24"
             />
+            {asking.booking.seriesId ? (
+              <View className="flex-row items-center justify-between gap-3">
+                <Text className="text-ink-800 flex-1 text-sm">
+                  {t.bookings.wholeSeries}
+                </Text>
+                <Switch
+                  value={wholeSeries}
+                  onValueChange={setWholeSeries}
+                  accessibilityLabel={t.bookings.wholeSeries}
+                />
+              </View>
+            ) : null}
             {failed ? (
               <Text className="text-danger text-sm">{failed}</Text>
             ) : null}
@@ -256,6 +287,7 @@ export function BookingsList({ timeZone }: { timeZone: string }) {
                   run(asking.booking, {
                     kind: asking.kind,
                     reason: reason.trim() || null,
+                    scope: wholeSeries ? 'series' : 'one',
                   })
                 }
               >

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import type { BookingView } from '@lifedeck/application'
+import type { BookingView, CalendarConnectionView } from '@lifedeck/application'
 import {
   DEFAULT_WEEKLY,
   bookedEventIds,
   bookingPageUrl,
   draftToWeekly,
   draftToWindows,
+  meetReadiness,
+  serviceKinds,
+  videoProviderOfKind,
+  videoReadiness,
   minutesToTime,
   needsOutcome,
   partitionBookings,
@@ -28,6 +32,8 @@ function booking(overrides: Partial<BookingView>): BookingView {
     status: 'confirmed',
     source: 'public',
     calendarEventId: null,
+    meetingUrl: null,
+    seriesId: null,
     clientTimezone: null,
     note: null,
     cancelReason: null,
@@ -146,5 +152,105 @@ describe('booking buckets', () => {
       booking({ calendarEventId: 'e3', status: 'completed' }),
     ])
     expect([...ids]).toEqual(['e1', 'e3'])
+  })
+})
+
+describe('meetReadiness', () => {
+  function connection(
+    overrides: Partial<CalendarConnectionView>,
+  ): CalendarConnectionView {
+    return {
+      id: crypto.randomUUID(),
+      provider: 'google',
+      accountEmail: 'host@example.com',
+      isDefault: false,
+      connectedAt: '2026-06-01T10:00:00.000Z',
+      ...overrides,
+    }
+  }
+
+  it('needs a calendar when none is connected or the list is unknown', () => {
+    expect(meetReadiness(undefined)).toBe('no-calendar')
+    expect(meetReadiness([])).toBe('no-calendar')
+  })
+
+  it('is ready when the default connection is Google', () => {
+    expect(
+      meetReadiness([
+        connection({ provider: 'apple' }),
+        connection({ provider: 'google', isDefault: true }),
+      ]),
+    ).toBe('ready')
+  })
+
+  it('flags a default calendar that cannot create Meet links', () => {
+    expect(
+      meetReadiness([
+        connection({ provider: 'google' }),
+        connection({ provider: 'apple', isDefault: true }),
+      ]),
+    ).toBe('not-google')
+  })
+
+  it('falls back to the oldest connection when none is marked default', () => {
+    expect(
+      meetReadiness([
+        connection({
+          provider: 'google',
+          connectedAt: '2026-06-02T10:00:00.000Z',
+        }),
+        connection({
+          provider: 'calcom',
+          connectedAt: '2026-06-01T10:00:00.000Z',
+        }),
+      ]),
+    ).toBe('not-google')
+  })
+})
+
+describe('video readiness', () => {
+  const views = [
+    {
+      provider: 'zoom' as const,
+      available: true,
+      connection: {
+        id: 'c1',
+        accountEmail: null,
+        connectedAt: '2026-11-29T00:00:00.000Z',
+      },
+    },
+    { provider: 'teams' as const, available: true, connection: null },
+  ]
+
+  it('tells a connected, a missing and an unconfigured provider apart', () => {
+    expect(videoReadiness('zoom', views)).toBe('ready')
+    expect(videoReadiness('teams', views)).toBe('not-connected')
+    expect(videoReadiness('zoom', undefined)).toBe('unavailable')
+    expect(videoReadiness('teams', [{ ...views[1]!, available: false }])).toBe(
+      'unavailable',
+    )
+  })
+
+  it('maps only the Zoom and Teams kinds to a provider', () => {
+    expect(videoProviderOfKind('online-zoom')).toBe('zoom')
+    expect(videoProviderOfKind('online-meet')).toBeNull()
+  })
+
+  it('offers a video kind only when available or already in use', () => {
+    expect(serviceKinds(views, 'online-meet')).toEqual([
+      'online-meet',
+      'online-zoom',
+      'online-teams',
+      'online-link',
+      'in-person',
+      'phone',
+    ])
+    expect(serviceKinds(undefined, 'online-teams')).toEqual([
+      'online-meet',
+      'online-teams',
+      'online-link',
+      'in-person',
+      'phone',
+    ])
   })
 })

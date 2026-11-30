@@ -36,6 +36,7 @@ export const bookingServiceInputSchema = z.object({
   location: bookingLocationInputSchema,
   priceLabel: optionalText(60),
   requiresApproval: z.boolean().optional(),
+  allowRecurring: z.boolean().optional(),
 })
 
 export type BookingServiceInput = z.infer<typeof bookingServiceInputSchema>
@@ -86,9 +87,23 @@ export const listBookingsQuerySchema = z.object({
 
 export type ListBookingsQuery = z.infer<typeof listBookingsQuerySchema>
 
+// `series` acts on this session and every later one of its weekly series.
+export const bookingScopeSchema = z.enum(['one', 'series'])
+
+export type BookingScope = z.infer<typeof bookingScopeSchema>
+
 export const bookingReasonSchema = z.object({
   reason: optionalText(1000),
+  scope: bookingScopeSchema.optional(),
 })
+
+export const bookingRepeatSchema = z.object({
+  weekdays: z.array(z.number().int()).min(1).max(7),
+  count: z.number().int().nullable().optional(),
+  until: isoDate.nullable().optional(),
+})
+
+export type BookingRepeatInputDto = z.infer<typeof bookingRepeatSchema>
 
 export type BookingReasonInput = z.infer<typeof bookingReasonSchema>
 
@@ -116,6 +131,23 @@ export type CreateBookingForClientInput = z.infer<
   typeof createBookingForClientSchema
 >
 
+export const createBookingSeriesSchema = createBookingForClientSchema.extend({
+  repeat: bookingRepeatSchema,
+})
+
+export type CreateBookingSeriesInput = z.infer<typeof createBookingSeriesSchema>
+
+export const previewBookingSeriesSchema = z.object({
+  serviceId: z.string().uuid(),
+  startsAt: z.string().datetime(),
+  repeat: bookingRepeatSchema,
+  overrideAvailability: z.boolean().optional(),
+})
+
+export type PreviewBookingSeriesInput = z.infer<
+  typeof previewBookingSeriesSchema
+>
+
 export const listBookableSlotsQuerySchema = z.object({
   serviceId: z.string().uuid(),
   from: z.string().datetime(),
@@ -135,9 +167,19 @@ export const requestBookingSchema = z.object({
   phone: z.string().max(32).nullable().optional(),
   note: optionalText(1000),
   timezone: z.string().max(64).nullable().optional(),
+  // Only on a service that allows recurring bookings.
+  repeat: bookingRepeatSchema.optional(),
 })
 
 export type RequestBookingInput = z.infer<typeof requestBookingSchema>
+
+export const publicSeriesPreviewSchema = z.object({
+  serviceId: z.string().uuid(),
+  startsAt: z.string().datetime(),
+  repeat: bookingRepeatSchema,
+})
+
+export type PublicSeriesPreviewInput = z.infer<typeof publicSeriesPreviewSchema>
 
 export const rescheduleByTokenSchema = z.object({
   startsAt: z.string().datetime(),
@@ -176,6 +218,7 @@ export const bookingServiceViewSchema = z.object({
   location: locationViewSchema,
   priceLabel: z.string().nullable(),
   requiresApproval: z.boolean(),
+  allowRecurring: z.boolean(),
   active: z.boolean(),
   position: z.number().int(),
 })
@@ -242,6 +285,8 @@ export const bookingViewSchema = z.object({
   status: z.enum(BOOKING_STATUSES),
   source: z.string(),
   calendarEventId: z.string().uuid().nullable(),
+  meetingUrl: z.string().nullable(),
+  seriesId: z.string().uuid().nullable(),
   clientTimezone: z.string().nullable(),
   note: z.string().nullable(),
   cancelReason: z.string().nullable(),
@@ -265,6 +310,7 @@ export const publicBookingServiceViewSchema = z.object({
   locationKind: z.string(),
   priceLabel: z.string().nullable(),
   requiresApproval: z.boolean(),
+  allowRecurring: z.boolean(),
 })
 
 export const publicBookingPageViewSchema = z.object({
@@ -284,7 +330,21 @@ export const bookingRequestResultSchema = z.object({
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime(),
   manageToken: z.string(),
+  // How many sessions were booked; 1 for a single booking.
+  sessions: z.number().int(),
 })
+
+export const seriesOccurrenceViewSchema = z.object({
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime(),
+  open: z.boolean(),
+})
+
+export const seriesPreviewViewSchema = z.object({
+  occurrences: z.array(seriesOccurrenceViewSchema),
+})
+
+export type SeriesPreviewView = z.infer<typeof seriesPreviewViewSchema>
 
 export type BookingRequestResult = z.infer<typeof bookingRequestResultSchema>
 
@@ -303,6 +363,17 @@ export const managedBookingViewSchema = z.object({
   location: locationViewSchema,
   // False once the booking no longer holds its slot or the notice has passed.
   canChange: z.boolean(),
+  // Sessions of its series from this one on, this one included; 0 when single.
+  seriesSessions: z.number().int(),
 })
 
 export type ManagedBookingView = z.infer<typeof managedBookingViewSchema>
+
+export const bookingSeriesResultSchema = z.object({
+  seriesId: z.string().uuid(),
+  booked: z.array(bookingViewSchema),
+  // Starts left out because the time was taken.
+  skipped: z.array(z.string().datetime()),
+})
+
+export type BookingSeriesResult = z.infer<typeof bookingSeriesResultSchema>

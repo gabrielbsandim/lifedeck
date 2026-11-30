@@ -57,6 +57,7 @@ describe('getPublicBookingPage', () => {
         locationKind: 'online-link',
         priceLabel: 'R$ 80',
         requiresApproval: false,
+        allowRecurring: false,
       },
     ])
   })
@@ -192,6 +193,7 @@ describe('requestBooking', () => {
       kind: 'confirmed',
       byClient: true,
       calendarStale: false,
+      series: false,
     })
     expect(types).toContain(BOOKING_REMINDER_JOB)
     expect(await hours(TUESDAY)).not.toContain('10:00')

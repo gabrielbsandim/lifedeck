@@ -179,6 +179,30 @@ describe('bookings (integration)', () => {
     ])
   })
 
+  it('lists the sessions of one series in start order', async () => {
+    const SERIES = id(90)
+    const session = (n: number, day: string) =>
+      Booking.create({
+        id: id(n),
+        ownerId: USER,
+        serviceId: SERVICE,
+        clientId: CLIENT,
+        startsAt: new Date(`${day}T13:00:00.000Z`),
+        endsAt: new Date(`${day}T13:30:00.000Z`),
+        requiresApproval: false,
+        source: 'host',
+        seriesId: SERIES,
+        now: NOW,
+      })
+    await bookings.save(session(21, '2026-07-03'))
+    await bookings.save(session(20, '2026-06-29'))
+    await bookings.save(booking(22, '16:00', '17:00'))
+    const listed = await bookings.listBySeries(SERIES)
+    expect(listed.map(b => b.id)).toEqual([id(20), id(21)])
+    expect(listed.every(b => b.seriesId === SERIES)).toBe(true)
+    expect(await bookings.listBySeries(id(91))).toEqual([])
+  })
+
   it('removes every booking row when the host is deleted', async () => {
     await prisma.user.delete({ where: { id: USER } })
     expect(await prisma.booking.count({ where: { ownerId: USER } })).toBe(0)

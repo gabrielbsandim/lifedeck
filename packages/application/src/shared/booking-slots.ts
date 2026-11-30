@@ -25,6 +25,9 @@ export type SlotOptions = {
   exclude?: Booking | null
   // Hosts book on a client's behalf without the notice or horizon limits.
   asHost?: boolean
+  // Later sessions of a client series may run past the booking horizon; the
+  // first one, which the client picked, never does.
+  ignoreHorizon?: boolean
 }
 
 type Dependencies = {
@@ -98,9 +101,10 @@ export function makeServiceSlots({
       bufferBeforeMin: settings.bufferBeforeMin,
       bufferAfterMin: settings.bufferAfterMin,
       minNoticeMin: options.asHost ? 0 : settings.minNoticeMin,
-      maxHorizonDays: options.asHost
-        ? HOST_HORIZON_DAYS
-        : settings.maxHorizonDays,
+      maxHorizonDays:
+        options.asHost || options.ignoreHorizon
+          ? HOST_HORIZON_DAYS
+          : settings.maxHorizonDays,
       maxPerDay: settings.maxPerDay,
       busy,
       bookedStarts: holding

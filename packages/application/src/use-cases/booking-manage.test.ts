@@ -50,6 +50,7 @@ describe('managing a booking by its link', () => {
       hostName: 'Ana Lima',
       slug: 'ana',
       pageTimezone: 'UTC',
+      seriesSessions: 0,
       clientName: 'João',
       clientTimezone: 'Europe/Lisbon',
       location: { kind: 'online-link', url: 'https://meet.test/ana' },
