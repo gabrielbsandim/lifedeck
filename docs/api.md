@@ -55,6 +55,18 @@ SHA-256 hash is stored. Manage keys (create, list, revoke) under
 `/api/v1/api-keys*`; those management endpoints require a session, so a key
 cannot mint another key.
 
+### Guest claim ticket
+
+`POST /api/v1/auth/guest-claim` (session, Bearer or cookie) returns
+`{ "data": { "ticket": "<uuid>" } }`, a single-use ticket valid for 10 minutes
+that maps to the caller's guest id. Only a guest without an email gets one (422
+`VALIDATION_ERROR` otherwise; 401 without a session; 429 rate limited; 503 when
+Redis is down). The native app passes it as `ticket` to
+`GET /api/v1/auth/google?platform=native` so the Google callback carries the
+guest's lists to the Google account. `ticket` is ignored without
+`platform=native` and when malformed. A successful claim revokes the sessions
+issued before it. See [auth.md](./auth.md#carrying-a-guest-over-on-native).
+
 ### Scopes
 
 Each key is restricted to an explicit set of scopes. A request to a resource

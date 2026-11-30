@@ -14,6 +14,7 @@ import {
 } from '@/testing/fake-identity-token-verifier'
 import { InvalidIdentityTokenError } from '@/errors/use-case-error'
 import { InMemoryUserRepository } from '@/testing/in-memory-user-repository'
+import { InMemorySessionRevocationStore } from '@/testing/in-memory-session-revocation-store'
 import { FakePasswordHasher } from '@/testing/fake-password-hasher'
 import { FakeOAuthProvider } from '@/testing/fake-oauth-provider'
 import { FixedClock, ID, SequentialIdGenerator } from '@/testing/fakes'
@@ -128,11 +129,14 @@ describe('signInWithEmail', () => {
 describe('signInWithGoogle', () => {
   function setup(provider = new FakeOAuthProvider()) {
     const users = new InMemoryUserRepository()
+    const sessions = new InMemorySessionRevocationStore()
     return {
       users,
+      sessions,
       signIn: makeSignInWithGoogle({
         users,
         oauth: provider,
+        sessions,
         ids: new SequentialIdGenerator([ID.user]),
         clock: new FixedClock(NOW),
       }),
@@ -225,6 +229,34 @@ describe('signInWithGoogle', () => {
     expect(view.avatarUrl).toBe('https://lh3.googleusercontent.com/a/guest')
   })
 
+  it('revokes the sessions issued before the claim', async () => {
+    const ctx = setup()
+    await ctx.users.save(
+      User.createGuest({
+        id: ID.otherUser,
+        displayName: 'Guest Name',
+        locale: 'en',
+        createdAt: NOW,
+      }),
+    )
+
+    await ctx.signIn('auth-code', ID.otherUser)
+
+    await expect(
+      ctx.sessions.validFrom(asEntityId(ID.otherUser)),
+    ).resolves.toEqual(NOW)
+  })
+
+  it('revokes nothing when no guest is claimed', async () => {
+    const ctx = setup()
+
+    const view = await ctx.signIn('auth-code', ID.otherUser)
+
+    await expect(
+      ctx.sessions.validFrom(asEntityId(view.id)),
+    ).resolves.toBeNull()
+  })
+
   it('creates a new user when the guest is already registered', async () => {
     const ctx = setup(
       new FakeOAuthProvider({
@@ -290,6 +322,7 @@ describe('signInWithApple grant', () => {
     const signIn = makeSignInWithApple({
       users: new InMemoryUserRepository(),
       apple: new FakeIdentityTokenVerifier(),
+      sessions: new InMemorySessionRevocationStore(),
       ids: new SequentialIdGenerator([ID.user]),
       clock: new FixedClock(NOW),
       grants: { client, store },
@@ -327,11 +360,14 @@ describe('signInWithApple grant', () => {
 describe('signInWithApple', () => {
   function setup(verifier = new FakeIdentityTokenVerifier()) {
     const users = new InMemoryUserRepository()
+    const sessions = new InMemorySessionRevocationStore()
     return {
       users,
+      sessions,
       signIn: makeSignInWithApple({
         users,
         apple: verifier,
+        sessions,
         ids: new SequentialIdGenerator([ID.user]),
         clock: new FixedClock(NOW),
       }),
@@ -394,6 +430,9 @@ describe('signInWithApple', () => {
     )
     expect(view.id).toBe(ID.otherUser)
     expect(view.isGuest).toBe(false)
+    await expect(
+      ctx.sessions.validFrom(asEntityId(ID.otherUser)),
+    ).resolves.toEqual(NOW)
   })
 
   it('rejects a bad token and an unverified email', async () => {

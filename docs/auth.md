@@ -15,6 +15,12 @@ cached per instance for 60 seconds, so another instance honours a revocation
 within a minute. `iat` has one-second resolution: a token minted in the same
 second as the revocation survives it.
 
+Claiming a guest (Google or Apple sign-in on a guest id) also bumps
+`sessions_valid_from`, so every token issued while that id was a guest dies. The
+sign-in response carries a fresh token and cookie minted after the bump, in the
+same second at the earliest, which survives it. The route also drops the local
+cache entry so the revocation applies on that instance at once.
+
 ## Account states
 
 A `User` moves through three states on a single row (no data migration between
@@ -74,6 +80,26 @@ key of team `7NDK3458CP`, PEM text, `\n` escapes accepted) the sign-in trades
 `apple_grants`, and `deleteUser` posts it to `/auth/revoke` before deleting.
 Both calls are best effort: a failure never blocks a sign-in or a deletion.
 Without the key the grant is neither stored nor revoked.
+
+### Carrying a guest over on native
+
+The system browser behind the native flow has no app session (the app sends a
+Bearer and no cookies), so the callback cannot tell which guest is signing in.
+A guest app first calls `POST /api/v1/auth/guest-claim` with its Bearer. For a
+guest without an email, the API stores a random single-use ticket in Redis (same
+store as the native codes, 10 minute TTL) that maps to the guest id, and returns
+`{ ticket }`. The app opens `/api/v1/auth/google?platform=native&ticket=<ticket>`;
+the start route keeps the ticket in an `HttpOnly` cookie (`lifedeck_guest_claim`,
+never in the state Google echoes, never a session token in a URL), and the
+callback redeems it with `GETDEL` to get the `guestId` passed to
+`signInWithGoogle`. A redeemed ticket wins over a session in the same browser;
+without a ticket the callback falls back to the session, so old builds behave as
+before (no claim, no error). A malformed ticket is ignored.
+
+A ticket in a URL can be planted on someone else, so the claim revokes every
+session issued before it (see Session revocation): a planted ticket never leaves
+the old guest token with access to the newly registered account. Sign in with
+Apple takes the same path through `signInWithProfile`, so it revokes the same way.
 
 Native clients use single-use codes in Redis to cross between the app and a
 browser in both directions: `POST /api/v1/auth/native` after Google sign-in, and

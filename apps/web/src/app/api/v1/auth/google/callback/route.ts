@@ -17,7 +17,30 @@ import {
   issueNativeAuthCode,
   nativeAuthRedirect,
 } from '@/server/session/native-auth'
+import {
+  GUEST_CLAIM_COOKIE,
+  parseGuestClaimCookie,
+  redeemGuestClaimTicket,
+} from '@/server/session/guest-claim'
 import { getUserIdFromRequest } from '@/server/session/session'
+import { forgetSessionValidity } from '@/server/session/session-validity'
+
+// The system browser behind a native sign-in has no app session, so the guest
+// to carry over comes from the claim ticket the app put in a cookie. The
+// ticket is single use and wins over a stray web session in that browser.
+async function resolveGuestId(
+  request: Request,
+  native: boolean,
+): Promise<string | null> {
+  const ticket = native ? parseGuestClaimCookie(request) : null
+  const claimed = ticket ? await redeemGuestClaimTicket(ticket) : null
+  return claimed ?? (await getUserIdFromRequest(request))
+}
+
+function clearHandoffCookies(response: NextResponse): void {
+  response.cookies.set(OAUTH_STATE_COOKIE, '', oauthStateCookieOptions(0))
+  response.cookies.set(GUEST_CLAIM_COOKIE, '', oauthStateCookieOptions(0))
+}
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
@@ -37,8 +60,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const guestId = await getUserIdFromRequest(request)
+    const guestId = await resolveGuestId(request, native)
     const user = await getContainer().signInWithGoogle(code, guestId)
+    if (user.id === guestId) {
+      forgetSessionValidity(user.id)
+    }
     const token = await createSessionToken(user.id, new Date())
 
     if (native) {
@@ -52,7 +78,7 @@ export async function GET(request: Request) {
       const response = NextResponse.redirect(
         nativeAuthRedirect({ code: handoff }),
       )
-      response.cookies.set(OAUTH_STATE_COOKIE, '', oauthStateCookieOptions(0))
+      clearHandoffCookies(response)
       return response
     }
 
@@ -62,7 +88,7 @@ export async function GET(request: Request) {
       token,
       sessionCookieOptions(SESSION_TTL_SECONDS),
     )
-    response.cookies.set(OAUTH_STATE_COOKIE, '', oauthStateCookieOptions(0))
+    clearHandoffCookies(response)
     return response
   } catch (error) {
     log('error', 'google sign-in callback failed', {

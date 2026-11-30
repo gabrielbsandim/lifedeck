@@ -4,6 +4,7 @@ import type { AppleGrants } from '@/ports/apple-grant'
 import type { Clock } from '@/ports/clock'
 import type { IdGenerator } from '@/ports/id-generator'
 import type { IdentityTokenVerifier } from '@/ports/identity-token-verifier'
+import type { SessionRevocationStore } from '@/ports/session-revocation-store'
 import type { UserRepository } from '@/ports/user-repository'
 import { makeSignInWithProfile } from '@/use-cases/sign-in-with-profile'
 
@@ -22,6 +23,7 @@ export type AppleSignInInput = {
 type Dependencies = {
   users: UserRepository
   apple: IdentityTokenVerifier
+  sessions: SessionRevocationStore
   ids: IdGenerator
   clock: Clock
   grants?: AppleGrants
@@ -30,11 +32,17 @@ type Dependencies = {
 export function makeSignInWithApple({
   users,
   apple,
+  sessions,
   ids,
   clock,
   grants,
 }: Dependencies) {
-  const signInWithProfile = makeSignInWithProfile({ users, ids, clock })
+  const signInWithProfile = makeSignInWithProfile({
+    users,
+    sessions,
+    ids,
+    clock,
+  })
   return async function signInWithApple(
     input: AppleSignInInput,
     guestId?: string | null,

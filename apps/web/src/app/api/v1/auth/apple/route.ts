@@ -7,6 +7,7 @@ import {
   createSessionToken,
   getUserIdFromRequest,
 } from '@/server/session/session'
+import { forgetSessionValidity } from '@/server/session/session-validity'
 
 const TOKEN_MAX = 8192
 const NAME_MAX = 200
@@ -43,6 +44,9 @@ export async function POST(request: Request) {
       },
       guestId,
     )
+    if (user.id === guestId) {
+      forgetSessionValidity(user.id)
+    }
     const token = await createSessionToken(user.id, new Date())
     return okSession(user, token)
   } catch (error) {

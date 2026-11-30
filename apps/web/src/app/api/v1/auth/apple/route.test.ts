@@ -31,15 +31,20 @@ const signInWithApple = vi.fn(
     })
   },
 )
+const sessionsValidFrom = vi.hoisted(() =>
+  vi.fn<(userId: string) => Promise<Date | null>>(() => Promise.resolve(null)),
+)
 vi.mock('@/server/container', () => ({
-  getContainer: () => ({
-    signInWithApple,
-    sessionsValidFrom: () => Promise.resolve(null),
-  }),
+  getContainer: () => ({ signInWithApple, sessionsValidFrom }),
 }))
 
 const { POST } = await import('@/app/api/v1/auth/apple/route')
-const { readSessionToken } = await import('@/server/session/session')
+const { createSessionToken, readSessionToken } = await import(
+  '@/server/session/session'
+)
+const { clearSessionValidityCache } = await import(
+  '@/server/session/session-validity'
+)
 
 function post(body: unknown): Promise<Response> {
   return POST(
@@ -53,6 +58,8 @@ function post(body: unknown): Promise<Response> {
 
 beforeEach(() => {
   limiter.blocked = false
+  clearSessionValidityCache()
+  sessionsValidFrom.mockReset().mockResolvedValue(null)
   process.env.AUTH_SECRET = 'test-secret-that-is-long-enough-for-hs256'
 })
 
@@ -80,6 +87,30 @@ describe('POST /api/v1/auth/apple', () => {
       displayName: 'Ana Souza',
     })
     expect(await readSessionToken(payload.token)).toBe(USER_ID)
+  })
+
+  it('revokes the guest token it claimed and keeps the new one', async () => {
+    const issuedAt = new Date()
+    const guestToken = await createSessionToken(
+      USER_ID,
+      new Date(issuedAt.getTime() - 5_000),
+    )
+    sessionsValidFrom.mockResolvedValueOnce(null).mockResolvedValue(issuedAt)
+
+    const response = await POST(
+      new Request('https://app.test/api/v1/auth/apple', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${guestToken}`,
+        },
+        body: JSON.stringify({ identityToken: VALID_IDENTITY_TOKEN }),
+      }),
+    )
+    const payload = (await response.json()) as { token: string }
+
+    expect(await readSessionToken(payload.token)).toBe(USER_ID)
+    expect(await readSessionToken(guestToken)).toBeNull()
   })
 
   it('refuses a forged token, a missing token and a flood', async () => {

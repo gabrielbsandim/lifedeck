@@ -1001,10 +1001,17 @@ function build(
     }),
     verifyEmail: makeVerifyEmail({ users, emailVerifications, hasher, clock }),
     signInWithEmail: makeSignInWithEmail({ users, hasher }),
-    signInWithGoogle: makeSignInWithGoogle({ users, oauth, ids, clock }),
+    signInWithGoogle: makeSignInWithGoogle({
+      users,
+      oauth,
+      sessions,
+      ids,
+      clock,
+    }),
     signInWithApple: makeSignInWithApple({
       users,
       apple: appleIdentity,
+      sessions,
       ids,
       clock,
       grants: appleGrants,

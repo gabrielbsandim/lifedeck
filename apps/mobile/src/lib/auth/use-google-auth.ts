@@ -13,10 +13,13 @@
 // `/auth` route. Both are handled, and `claimCode` makes that safe: the code is
 // single-use, so the second road must not try to spend it again.
 import { useCallback, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
 import { API_BASE_URL, API_PREFIX } from '@/lib/api/config'
+import { apiRequest } from '@/lib/api/client'
 import { useExchangeGoogleCode } from '@/lib/api/use-auth'
+import { sessionKey, type SessionUser } from '@/lib/api/use-session'
 
 const AUTH_URL = `${API_BASE_URL}${API_PREFIX}/auth/google?platform=native`
 const REDIRECT = 'lifedeck://auth'
@@ -41,6 +44,25 @@ export function codeFrom(url: string): string | null {
   return typeof code === 'string' && code ? code : null
 }
 
+// A guest asks the API for a one-time ticket so the browser flow, which has no
+// app session, can still carry the guest's lists over to the Google account.
+// Any failure just means signing in without a carry-over, as older builds did.
+async function fetchClaimTicket(): Promise<string | null> {
+  try {
+    const { ticket } = await apiRequest<{ ticket: string }>(
+      '/api/v1/auth/guest-claim',
+      { method: 'POST' },
+    )
+    return ticket
+  } catch {
+    return null
+  }
+}
+
+export function googleAuthUrl(ticket: string | null): string {
+  return ticket ? `${AUTH_URL}&ticket=${encodeURIComponent(ticket)}` : AUTH_URL
+}
+
 export type GoogleSignIn = {
   start: () => Promise<boolean>
   isPending: boolean
@@ -52,6 +74,7 @@ export type GoogleSignIn = {
 // exchanged here; when the OS routes it instead, `app/auth.tsx` picks it up.
 export function useGoogleSignIn(): GoogleSignIn {
   const exchange = useExchangeGoogleCode()
+  const queryClient = useQueryClient()
   const [isPending, setPending] = useState(false)
   const [isError, setError] = useState(false)
 
@@ -59,7 +82,13 @@ export function useGoogleSignIn(): GoogleSignIn {
     setPending(true)
     setError(false)
     try {
-      const result = await WebBrowser.openAuthSessionAsync(AUTH_URL, REDIRECT)
+      const user = queryClient.getQueryData<SessionUser | null>(sessionKey)
+      const isGuest = Boolean(user?.isGuest) && !user?.email
+      const ticket = isGuest ? await fetchClaimTicket() : null
+      const result = await WebBrowser.openAuthSessionAsync(
+        googleAuthUrl(ticket),
+        REDIRECT,
+      )
       if (result.type !== 'success') {
         // Dismissed or cancelled: the user backed out, which is not an error.
         return false
@@ -80,7 +109,7 @@ export function useGoogleSignIn(): GoogleSignIn {
     } finally {
       setPending(false)
     }
-  }, [exchange])
+  }, [exchange, queryClient])
 
   return { start, isPending, isError }
 }

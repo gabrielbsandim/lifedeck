@@ -301,6 +301,11 @@ the token in Redis under a 2-minute one-time code and redirects to
 over HTTPS. The token never travels through the custom-scheme URL, which any app
 on the device could claim.
 
+A guest keeps its lists when it signs in with Google: before opening the browser
+the app calls `POST /auth/guest-claim` (Bearer) and passes the returned one-time
+ticket as `&ticket=` to `/auth/google`. If the call fails the sign-in goes ahead
+without a carry-over. See [auth.md](./auth.md#carrying-a-guest-over-on-native).
+
 Sign in with Apple is iOS only (App Store review asks for it next to Google).
 `expo-apple-authentication` shows Apple's sheet and button, and the identity
 token it returns goes to `POST /api/v1/auth/apple` with the guest's Bearer and
