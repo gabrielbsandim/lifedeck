@@ -158,6 +158,16 @@ describe('signInWithGoogle', () => {
     expect(view.displayName).toBe('New Person')
   })
 
+  it('keeps the language of the device that created the account', async () => {
+    const ctx = setup()
+    expect((await ctx.signIn('auth-code', null, 'pt')).locale).toBe('pt')
+  })
+
+  it('creates the account in English when no language is known', async () => {
+    const ctx = setup()
+    expect((await ctx.signIn('auth-code')).locale).toBe('en')
+  })
+
   it('imports the Google profile picture as the initial avatar', async () => {
     const ctx = setup(
       new FakeOAuthProvider({
@@ -383,6 +393,16 @@ describe('signInWithApple', () => {
     expect(view.email).toBe('apple@example.com')
     expect(view.isEmailVerified).toBe(true)
     expect(view.displayName).toBe('Ana Souza')
+  })
+
+  it('keeps the language of the iPhone that created the account', async () => {
+    const ctx = setup()
+    const view = await ctx.signIn(
+      { identityToken: VALID_IDENTITY_TOKEN },
+      null,
+      'es',
+    )
+    expect(view.locale).toBe('es')
   })
 
   it('never names a user after a hidden relay address', async () => {

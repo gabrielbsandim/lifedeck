@@ -409,6 +409,50 @@ describe('handleInboundWhatsApp', () => {
     expect(linked?.isVerified()).toBe(true)
   })
 
+  it('confirms a bare code in the language of the account it links', async () => {
+    const ctx = setup({ userLocale: 'pt' })
+    await ctx.channelIdentities.save(pending('123456'))
+
+    await ctx.handleInboundWhatsApp({
+      from: FROM,
+      kind: 'text',
+      text: '123456',
+    })
+
+    expect(ctx.sendText).toHaveBeenCalledWith(FROM, WHATSAPP_COPY.pt.pairLinked)
+  })
+
+  it('refuses a bare code from another number in the account language', async () => {
+    const ctx = setup({ userLocale: 'es' })
+    await ctx.channelIdentities.save(
+      pending('123456', undefined, '5511777770000'),
+    )
+
+    await ctx.handleInboundWhatsApp({
+      from: FROM,
+      kind: 'text',
+      text: '123456',
+    })
+
+    expect(ctx.sendText).toHaveBeenCalledWith(
+      FROM,
+      WHATSAPP_COPY.es.pairWrongNumber,
+    )
+  })
+
+  it('confirms a worded code in the language it was written in', async () => {
+    const ctx = setup({ userLocale: 'en' })
+    await ctx.channelIdentities.save(pending('123456'))
+
+    await ctx.handleInboundWhatsApp({
+      from: FROM,
+      kind: 'text',
+      text: 'Olá! Quero ativar meu assistente do Life Deck. Meu código: 123456',
+    })
+
+    expect(ctx.sendText).toHaveBeenCalledWith(FROM, WHATSAPP_COPY.pt.pairLinked)
+  })
+
   it('links when the code arrives inside the friendly pairing sentence', async () => {
     const ctx = setup()
     await ctx.channelIdentities.save(pending('123456'))

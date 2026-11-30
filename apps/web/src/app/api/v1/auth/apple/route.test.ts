@@ -20,7 +20,11 @@ vi.mock('@/server/api/auth-guard', async () => {
 
 const USER_ID = '11111111-1111-4111-8111-111111111111'
 const signInWithApple = vi.fn(
-  (input: { identityToken: string; fullName: string | null }) => {
+  (
+    input: { identityToken: string; fullName: string | null },
+    _guestId?: string | null,
+    _locale?: string,
+  ) => {
     if (input.identityToken !== VALID_IDENTITY_TOKEN) {
       return Promise.reject(new InvalidIdentityTokenError())
     }
@@ -46,11 +50,17 @@ const { clearSessionValidityCache } = await import(
   '@/server/session/session-validity'
 )
 
-function post(body: unknown): Promise<Response> {
+function post(body: unknown, language?: string): Promise<Response> {
+  const headers: Record<string, string> = {
+    'content-type': 'application/json',
+  }
+  if (language) {
+    headers['accept-language'] = language
+  }
   return POST(
     new Request('https://app.test/api/v1/auth/apple', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers,
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
   )
@@ -70,6 +80,12 @@ describe('POST /api/v1/auth/apple', () => {
     expect(signInWithApple.mock.calls[0]?.[0]).toMatchObject({
       authorizationCode: 'c1',
     })
+  })
+
+  it('creates the account in the language of the iPhone', async () => {
+    signInWithApple.mockClear()
+    await post({ identityToken: VALID_IDENTITY_TOKEN }, 'pt-BR')
+    expect(signInWithApple.mock.calls[0]?.[2]).toBe('pt')
   })
 
   it('answers with the user and a session token', async () => {

@@ -8,6 +8,7 @@ import {
   getUserIdFromRequest,
 } from '@/server/session/session'
 import { forgetSessionValidity } from '@/server/session/session-validity'
+import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
 
 const TOKEN_MAX = 8192
 const NAME_MAX = 200
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
         authorizationCode: text(body.authorizationCode, CODE_MAX),
       },
       guestId,
+      resolveLocaleFromHeader(request.headers.get('accept-language')),
     )
     if (user.id === guestId) {
       forgetSessionValidity(user.id)

@@ -43,6 +43,7 @@ function callback(options: {
   state?: string
   cookie?: string
   authorization?: string
+  language?: string
   code?: string | null
 }): Promise<Response> {
   const state = options.state ?? STATE
@@ -56,6 +57,9 @@ function callback(options: {
   }
   if (options.authorization) {
     headers.authorization = options.authorization
+  }
+  if (options.language) {
+    headers['accept-language'] = options.language
   }
   return GET(
     new Request(`https://app.test/api/v1/auth/google/callback?${query}`, {
@@ -83,6 +87,18 @@ beforeEach(() => {
 })
 
 describe('GET /api/v1/auth/google/callback on native', () => {
+  it('creates the account in the language of the phone browser', async () => {
+    container.signInWithGoogle.mockResolvedValue({ id: GOOGLE_ID })
+
+    await callback({ state: NATIVE_STATE, language: 'pt-BR,pt;q=0.9' })
+
+    expect(container.signInWithGoogle).toHaveBeenCalledWith(
+      'g-code',
+      null,
+      'pt',
+    )
+  })
+
   it('claims the guest named by the ticket cookie', async () => {
     container.signInWithGoogle.mockResolvedValue({ id: GUEST_ID })
     const ticket = await issueGuestClaimTicket(GUEST_ID)
@@ -92,7 +108,11 @@ describe('GET /api/v1/auth/google/callback on native', () => {
       cookie: `lifedeck_guest_claim=${ticket}`,
     })
 
-    expect(container.signInWithGoogle).toHaveBeenCalledWith('g-code', GUEST_ID)
+    expect(container.signInWithGoogle).toHaveBeenCalledWith(
+      'g-code',
+      GUEST_ID,
+      'en',
+    )
     expect(response.headers.get('location')).toMatch(
       /^lifedeck:\/\/auth\?code=/,
     )
@@ -130,7 +150,11 @@ describe('GET /api/v1/auth/google/callback on native', () => {
 
     const response = await callback({ state: NATIVE_STATE })
 
-    expect(container.signInWithGoogle).toHaveBeenCalledWith('g-code', null)
+    expect(container.signInWithGoogle).toHaveBeenCalledWith(
+      'g-code',
+      null,
+      'en',
+    )
     expect(response.headers.get('location')).toMatch(
       /^lifedeck:\/\/auth\?code=/,
     )
@@ -146,7 +170,11 @@ describe('GET /api/v1/auth/google/callback on native', () => {
       cookie: `lifedeck_guest_claim=${ticket}; ${SESSION_COOKIE}=${stray}`,
     })
 
-    expect(container.signInWithGoogle).toHaveBeenCalledWith('g-code', GUEST_ID)
+    expect(container.signInWithGoogle).toHaveBeenCalledWith(
+      'g-code',
+      GUEST_ID,
+      'en',
+    )
   })
 
   it('falls back to the session when the ticket is unknown', async () => {
@@ -161,6 +189,7 @@ describe('GET /api/v1/auth/google/callback on native', () => {
     expect(container.signInWithGoogle).toHaveBeenCalledWith(
       'g-code',
       'web-guest',
+      'en',
     )
   })
 
@@ -208,7 +237,11 @@ describe('GET /api/v1/auth/google/callback on the web', () => {
       cookie: `${SESSION_COOKIE}=${guestToken}`,
     })
 
-    expect(container.signInWithGoogle).toHaveBeenCalledWith('g-code', GUEST_ID)
+    expect(container.signInWithGoogle).toHaveBeenCalledWith(
+      'g-code',
+      GUEST_ID,
+      'en',
+    )
     expect(response.headers.get('location')).toBe('https://app.test/')
     expect(setCookie(response, SESSION_COOKIE)).toBeTruthy()
   })
@@ -219,7 +252,11 @@ describe('GET /api/v1/auth/google/callback on the web', () => {
 
     await callback({ cookie: `lifedeck_guest_claim=${ticket}` })
 
-    expect(container.signInWithGoogle).toHaveBeenCalledWith('g-code', null)
+    expect(container.signInWithGoogle).toHaveBeenCalledWith(
+      'g-code',
+      null,
+      'en',
+    )
   })
 
   it('redirects to the error page without a code', async () => {

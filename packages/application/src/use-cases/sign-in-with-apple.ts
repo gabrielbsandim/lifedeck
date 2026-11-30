@@ -46,6 +46,7 @@ export function makeSignInWithApple({
   return async function signInWithApple(
     input: AppleSignInInput,
     guestId?: string | null,
+    locale?: string,
   ): Promise<UserView> {
     const profile = await apple.verify(input.identityToken)
     if (!profile.emailVerified) {
@@ -55,7 +56,11 @@ export function makeSignInWithApple({
     // a meaningless display name.
     const displayName =
       input.fullName?.trim().slice(0, NAME_MAX) || FALLBACK_NAME
-    const user = await signInWithProfile({ ...profile, displayName }, guestId)
+    const user = await signInWithProfile(
+      { ...profile, displayName },
+      guestId,
+      locale,
+    )
     const code = input.authorizationCode
     if (!grants || !code) {
       return user

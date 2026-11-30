@@ -31,11 +31,12 @@ export function makeSignInWithGoogle({
   return async function signInWithGoogle(
     code: string,
     guestId?: string | null,
+    locale?: string,
   ): Promise<UserView> {
     const profile = await oauth.exchangeCode(code)
     if (!profile.emailVerified) {
       throw new ValidationError('This Google account email is not verified.')
     }
-    return signInWithProfile(profile, guestId)
+    return signInWithProfile(profile, guestId, locale)
   }
 }

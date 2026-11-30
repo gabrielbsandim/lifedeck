@@ -24,6 +24,7 @@ import {
 } from '@/server/session/guest-claim'
 import { getUserIdFromRequest } from '@/server/session/session'
 import { forgetSessionValidity } from '@/server/session/session-validity'
+import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
 
 // The system browser behind a native sign-in has no app session, so the guest
 // to carry over comes from the claim ticket the app put in a cookie. The
@@ -61,7 +62,12 @@ export async function GET(request: Request) {
 
   try {
     const guestId = await resolveGuestId(request, native)
-    const user = await getContainer().signInWithGoogle(code, guestId)
+    // A native sign-in runs in the system browser, so its header still carries
+    // the phone's language for a brand-new account.
+    const locale = resolveLocaleFromHeader(
+      request.headers.get('accept-language'),
+    )
+    const user = await getContainer().signInWithGoogle(code, guestId, locale)
     if (user.id === guestId) {
       forgetSessionValidity(user.id)
     }

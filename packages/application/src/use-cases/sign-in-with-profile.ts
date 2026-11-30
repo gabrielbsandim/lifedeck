@@ -51,6 +51,7 @@ export function makeSignInWithProfile({
   return async function signInWithProfile(
     profile: OAuthProfile,
     guestId?: string | null,
+    locale: string = DEFAULT_LOCALE,
   ): Promise<UserView> {
     const email = profile.email.trim().toLowerCase()
     const existing = await users.findByEmail(email)
@@ -74,7 +75,7 @@ export function makeSignInWithProfile({
     const user = User.createGuest({
       id: ids.generate(),
       displayName,
-      locale: DEFAULT_LOCALE,
+      locale,
       avatarUrl,
       createdAt: now,
     })

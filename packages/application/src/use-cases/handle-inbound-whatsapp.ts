@@ -3,6 +3,7 @@ import {
   normalizePhone,
   toMessageLanguage,
   type AiOperation,
+  type ChannelIdentity,
   type Entitlement,
   type MessageLanguage,
 } from '@lifedeck/domain'
@@ -330,20 +331,33 @@ export function makeHandleInboundWhatsApp({
       : null
 
     if (pending && !pending.isCodeExpired(now)) {
+      const pairing = WHATSAPP_COPY[await pairingLanguage(locale, pending)]
       // The code is valid, but it only links the number the user declared in
       // the app. A correct code sent from any other number is refused.
       if (!pending.matchesTarget(message.from)) {
-        await messaging.sendText(message.from, copy.pairWrongNumber)
+        await messaging.sendText(message.from, pairing.pairWrongNumber)
         return { action: 'mismatch' }
       }
       pending.verify(message.from, now)
       await channelIdentities.save(pending)
-      await messaging.sendText(message.from, copy.pairLinked)
+      await messaging.sendText(message.from, pairing.pairLinked)
       return { action: 'linked' }
     }
 
     await messaging.sendText(message.from, copy.pairGuidance)
     return { action: 'guidance' }
+  }
+
+  // The pairing link pre-fills only the code, which has no words to detect, so
+  // detection lands on its English default; the account knows better.
+  async function pairingLanguage(
+    detected: MessageLanguage,
+    pending: ChannelIdentity,
+  ): Promise<MessageLanguage> {
+    if (detected !== 'en') {
+      return detected
+    }
+    return toMessageLanguage((await users.findById(pending.userId))?.locale)
   }
 
   async function assist(
