@@ -36,7 +36,8 @@ export const metadata: Metadata = {
   },
   verification: {
     other: {
-      'zoom-domain-verification': 'ZOOM_verify_4876e0b3e39243daa657fe8439f7ff24',
+      'zoom-domain-verification':
+        'ZOOM_verify_4876e0b3e39243daa657fe8439f7ff24',
     },
   },
 }
