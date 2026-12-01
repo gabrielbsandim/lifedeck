@@ -101,7 +101,7 @@ retries on slow responses.
 SDK `generateText`. Provider resolution: `OPENAI_API_KEY` first (model
 `OPENAI_MODEL_ID`, default `gpt-6-luna`), else `GEMINI_API_KEY` direct (Gemini
 Flash, `GEMINI_MODEL_ID`), else the `AI_MODEL` gateway, else a stub. On OpenAI the
-reasoning effort follows the plan (free `low`, pro `medium`, premium `high`, see
+reasoning effort follows the plan (free `low`, pro and premium `medium`, see
 `reasoningEffortFor`), and voice notes still go to Gemini Flash when its key is set,
 since Luna was never evaluated on audio. The registry caps tool steps with
 `stopWhen: stepCountIs(10)`, enough for a read, a few mutations and the closing
