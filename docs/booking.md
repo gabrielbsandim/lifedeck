@@ -90,6 +90,10 @@ minutes; Teams works only for work or school Microsoft 365 accounts, and a
 personal account is refused at consent (`video=unsupported`). Zoom calls
 `POST /booking/video-webhooks/zoom` when a host removes the app; the route checks
 `x-zm-signature`, answers `endpoint.url_validation`, and drops the tokens.
+An install started from the Zoom Marketplace reaches the callback with a code
+and no state; the callback drops that code and restarts the consent at
+`/booking/video/zoom/connect`, which Zoom answers at once for an added app.
+User-facing pages: `/help/zoom` (add, use and remove) and `/support`.
 
 Outside the code: other Zoom users can connect only once the Marketplace app is
 published, and Microsoft consent in most tenants needs publisher verification.

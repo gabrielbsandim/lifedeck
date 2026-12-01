@@ -31,6 +31,14 @@ export async function GET(
   const url = new URL(request.url)
   const code = url.searchParams.get('code')
   const state = url.searchParams.get('state') ?? ''
+  // An install from the Zoom Marketplace lands here with a code but no state.
+  // That code cannot be tied to this browser, so it is dropped and the consent
+  // starts over from our side, which Zoom answers at once for an added app.
+  if (provider === 'zoom' && code && !url.searchParams.has('state')) {
+    return NextResponse.redirect(
+      new URL(`/api/v1/booking/video/${provider}/connect`, request.url),
+    )
+  }
   if (!code || readVideoState(request) !== videoStateValue(provider, state)) {
     return back(request, 'error')
   }

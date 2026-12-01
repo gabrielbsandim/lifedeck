@@ -145,6 +145,22 @@ describe('video consent callback', () => {
     expect(video.connect).not.toHaveBeenCalled()
   })
 
+  it('restarts a Zoom Marketplace install that arrives without a state', async () => {
+    const response = await callback.GET(
+      request('/zoom/callback?code=c1'),
+      params('zoom'),
+    )
+    expect(response.headers.get('location')).toBe(
+      'https://app.test/api/v1/booking/video/zoom/connect',
+    )
+    const teams = await callback.GET(
+      request('/teams/callback?code=c1'),
+      params('teams'),
+    )
+    expect(teams.headers.get('location')).toContain('video=error')
+    expect(video.connect).not.toHaveBeenCalled()
+  })
+
   it('names a personal Microsoft account and other failures', async () => {
     const path = '/teams/callback?code=c1&state=s1'
     video.connect.mockRejectedValueOnce(new UnsupportedVideoAccountError())

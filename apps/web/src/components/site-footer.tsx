@@ -56,6 +56,12 @@ export function SiteFooter() {
             >
               {messages.footer.privacy}
             </Link>
+            <Link
+              href="/support"
+              className="text-white/55 transition hover:text-white"
+            >
+              {messages.footer.support}
+            </Link>
           </div>
           <div className="text-xs text-white/45">
             {messages.footer.rights.replace('{year}', String(year))}
