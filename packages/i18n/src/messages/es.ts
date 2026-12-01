@@ -34,10 +34,11 @@ export const es: Messages = {
     rights: '© {year} Lifedeck. Todos los derechos reservados.',
     terms: 'Términos de uso',
     privacy: 'Política de privacidad',
+    support: 'Soporte',
   },
   legal: {
     backToApp: 'Volver a la app',
-    updatedAt: 'Última actualización: julio de 2026',
+    updatedAt: 'Última actualización: diciembre de 2026',
     terms: esLegal.terms,
     privacy: esLegal.privacy,
     deleteAccount: esLegal.deleteAccount,

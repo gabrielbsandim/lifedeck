@@ -40,6 +40,7 @@ export type Messages = {
     rights: string
     terms: string
     privacy: string
+    support: string
   }
   legal: {
     backToApp: string
