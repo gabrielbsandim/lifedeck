@@ -862,14 +862,14 @@ describe('claimsUnbackedAction', () => {
 })
 
 describe('reasoningEffortFor', () => {
-  it('thinks more on richer plans', () => {
+  it('thinks more on paid plans', () => {
     expect(reasoningEffortFor(['whatsappAssistant'])).toBe('low')
     expect(reasoningEffortFor(['whatsappAssistant', 'calendarSync'])).toBe(
       'medium',
     )
     expect(
       reasoningEffortFor(['whatsappAssistant', 'calendarSync', 'premiumModel']),
-    ).toBe('high')
+    ).toBe('medium')
   })
 })
 

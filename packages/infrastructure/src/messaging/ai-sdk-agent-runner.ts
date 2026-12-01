@@ -1066,14 +1066,12 @@ export class AiSdkAgentRunner implements AgentRunner {
 
 // `disabled` switches off entitlements whose feature flag is off, so a plan that
 // grants booking still gets no booking tools before the feature launches.
-// Entitlements are cumulative per plan, so the richest one names the plan:
-// free thinks least, premium most. Providers without the option ignore it.
+// Entitlements are cumulative per plan, so `calendarSync` covers pro and premium.
+// Premium stays on medium, which is enough for the assistant. Providers without
+// the option ignore it.
 export function reasoningEffortFor(
   entitlements: readonly Entitlement[],
-): 'low' | 'medium' | 'high' {
-  if (entitlements.includes('premiumModel')) {
-    return 'high'
-  }
+): 'low' | 'medium' {
   return entitlements.includes('calendarSync') ? 'medium' : 'low'
 }
 
