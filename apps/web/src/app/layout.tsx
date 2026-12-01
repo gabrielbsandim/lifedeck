@@ -34,6 +34,12 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} - ${SITE_DESCRIPTION}`,
     description: SITE_DESCRIPTION,
   },
+  verification: {
+    other: {
+      'zoom-domain-verification':
+        'ZOOM_verify_4876e0b3e39243daa657fe8439f7ff24',
+    },
+  },
 }
 
 export const viewport: Viewport = {
