@@ -24,16 +24,20 @@ export function makeVideoAccounts({
   ids,
   clock,
 }: Dependencies) {
-  function providerOf(name: VideoProviderName) {
-    const provider = videoProviders.get(name)
+  function providerOf(name: VideoProviderName, ownerId?: string) {
+    const provider = videoProviders.get(name, ownerId)
     if (!provider) {
       throw new NotFoundError('Video provider')
     }
     return provider
   }
 
-  function authUrl(name: VideoProviderName, state: string): string {
-    return providerOf(name).authUrl(state)
+  function authUrl(
+    name: VideoProviderName,
+    state: string,
+    ownerId?: string,
+  ): string {
+    return providerOf(name, ownerId).authUrl(state)
   }
 
   // One account per provider: reconnecting the same account refreshes it, a
@@ -44,7 +48,7 @@ export function makeVideoAccounts({
     code: string,
   ): Promise<void> {
     const owner = asEntityId(ownerId)
-    const tokens = await providerOf(name).exchangeCode(code)
+    const tokens = await providerOf(name, ownerId).exchangeCode(code)
     const existing = await videoConnections.findByOwner(owner, name)
     if (existing?.externalAccountId === tokens.externalAccountId) {
       existing.replaceTokens(tokens, clock.now())
@@ -106,7 +110,7 @@ export function makeVideoAccounts({
       const found = owned.find(item => item.provider === name)
       return {
         provider: name,
-        available: videoProviders.get(name) !== null,
+        available: videoProviders.get(name, ownerId) !== null,
         connection: found
           ? {
               id: found.id as string,

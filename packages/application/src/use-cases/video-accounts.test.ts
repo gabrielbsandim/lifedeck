@@ -36,6 +36,32 @@ describe('video accounts', () => {
     expect(() => accounts.authUrl('teams', 's1')).toThrow(NotFoundError)
   })
 
+  it('opens a provider to the owners the registry allows', async () => {
+    const meet = new FakeVideoMeetingProvider('meet')
+    const accounts = makeVideoAccounts({
+      videoConnections: new InMemoryVideoConnectionRepository(),
+      videoProviders: {
+        get: (name, ownerId) =>
+          name === 'meet' && ownerId === OWNER ? meet : null,
+      },
+      ids: new SequentialIdGenerator([
+        asEntityId('11111111-0000-4000-8000-000000000001'),
+      ]),
+      clock: new FixedClock(NOW),
+    })
+    const other = '11111111-0000-4000-8000-0000000000a2'
+    expect(accounts.authUrl('meet', 's1', OWNER)).toBe(
+      'https://meet.test/authorize?state=s1',
+    )
+    expect(() => accounts.authUrl('meet', 's1', other)).toThrow(NotFoundError)
+    expect((await accounts.list(other)).at(-1)).toEqual({
+      provider: 'meet',
+      available: false,
+      connection: null,
+    })
+    expect((await accounts.list(OWNER)).at(-1)?.available).toBe(true)
+  })
+
   it('connects, refreshes the same account and replaces another one', async () => {
     const { zoom, videoConnections, accounts } = setup()
     await accounts.connect(OWNER, 'zoom', 'c1')

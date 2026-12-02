@@ -43,7 +43,11 @@ export interface VideoMeetingProvider {
 }
 
 // Null for a provider whose app credentials are not configured, so the UI can
-// hide it and a booking falls back to no link instead of failing.
+// hide it and a booking falls back to no link instead of failing. The owner
+// lets a provider still under review open to a few test accounts only.
 export interface VideoMeetingProviderRegistry {
-  get(provider: VideoProviderName): VideoMeetingProvider | null
+  get(
+    provider: VideoProviderName,
+    ownerId?: string,
+  ): VideoMeetingProvider | null
 }
