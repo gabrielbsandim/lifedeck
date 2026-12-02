@@ -38,6 +38,22 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('keeps focus in a field when the parent rerenders with a new onClose', () => {
+    const { rerender } = render(
+      <Dialog open onClose={() => {}} title="Sign in">
+        <input aria-label="Email" />
+      </Dialog>,
+    )
+    const field = screen.getByRole('textbox', { name: 'Email' })
+    field.focus()
+    rerender(
+      <Dialog open onClose={() => {}} title="Sign in">
+        <input aria-label="Email" />
+      </Dialog>,
+    )
+    expect(field).toHaveFocus()
+  })
+
   it('moves focus into the dialog on open and restores it on close', () => {
     const trigger = document.createElement('button')
     document.body.appendChild(trigger)

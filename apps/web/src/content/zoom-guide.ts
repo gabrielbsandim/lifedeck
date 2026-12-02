@@ -90,6 +90,20 @@ export const zoomGuide: LegalDocument = {
       ],
     },
     {
+      title: 'Troubleshooting',
+      blocks: [
+        {
+          kind: 'list',
+          items: [
+            '**The Video calls card still shows Connect after you selected Allow:** sign out of Zoom in that browser, select **Connect** again and approve with the Zoom account you want to use.',
+            '**A booking has no Zoom link:** check that the service has **Where** set to **Zoom** and that the card shows **Connected as** with your Zoom email. Requests waiting for your approval get a link only after you confirm them.',
+            '**The meeting ended after 40 minutes:** free Zoom accounts limit meetings to 40 minutes. Use a paid Zoom account for longer sessions.',
+            '**New bookings stopped getting a link after you removed the app:** connect Zoom again from the **Video calls** card. Meetings created before the removal keep working.',
+          ],
+        },
+      ],
+    },
+    {
       title: 'Help',
       blocks: [
         {

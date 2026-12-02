@@ -21,6 +21,12 @@ export function Dialog({
   variant = 'center',
 }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
+  // Callers pass a new onClose on every render; depending on it would rerun
+  // the focus effect on each keystroke and pull focus out of the inputs.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return
@@ -29,7 +35,7 @@ export function Dialog({
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== 'Tab') return
@@ -58,7 +64,7 @@ export function Dialog({
       document.removeEventListener('keydown', onKeyDown)
       previouslyFocused?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) {
     return null

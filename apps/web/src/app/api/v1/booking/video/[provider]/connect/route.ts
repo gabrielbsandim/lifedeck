@@ -32,7 +32,7 @@ export async function GET(
   }
   const state = randomUUID()
   try {
-    const url = getContainer().booking.video.authUrl(provider, state)
+    const url = getContainer().booking.video.authUrl(provider, state, userId)
     const response = NextResponse.redirect(url)
     response.cookies.set(
       VIDEO_OAUTH_STATE_COOKIE,

@@ -46,7 +46,7 @@ export function makeBookingMeetings({
   const freshVideoToken = makeFreshVideoToken({ videoConnections, clock })
 
   async function access(booking: Booking, name: VideoProviderName) {
-    const provider = videoProviders.get(name)
+    const provider = videoProviders.get(name, booking.ownerId as string)
     const connection = provider
       ? await videoConnections.findByOwner(booking.ownerId, name)
       : null
