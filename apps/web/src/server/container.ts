@@ -1381,16 +1381,6 @@ function buildVideoProviders(): VideoMeetingProviderRegistry {
   const teamsSecret = process.env.MICROSOFT_CLIENT_SECRET?.trim()
   const googleId = process.env.GOOGLE_CLIENT_ID?.trim()
   const googleSecret = process.env.GOOGLE_CLIENT_SECRET?.trim()
-  // Off until Google verifies the Meet scope for this OAuth client. Until then
-  // GOOGLE_MEET_TESTERS (user ids, comma separated) opens it to test accounts
-  // only, so the scope can be demonstrated without reaching real users.
-  const meetOn = process.env.GOOGLE_MEET_API === 'on'
-  const meetTesters = new Set(
-    (process.env.GOOGLE_MEET_TESTERS ?? '')
-      .split(',')
-      .map(id => id.trim())
-      .filter(Boolean),
-  )
   const providers = {
     zoom:
       zoomId && zoomSecret
@@ -1409,7 +1399,7 @@ function buildVideoProviders(): VideoMeetingProviderRegistry {
           })
         : null,
     meet:
-      (meetOn || meetTesters.size > 0) && googleId && googleSecret
+      googleId && googleSecret
         ? new MeetMeetingProvider({
             clientId: googleId,
             clientSecret: googleSecret,
@@ -1418,12 +1408,7 @@ function buildVideoProviders(): VideoMeetingProviderRegistry {
         : null,
   }
   return {
-    get: (provider, ownerId) => {
-      if (provider === 'meet' && !meetOn) {
-        return ownerId && meetTesters.has(ownerId) ? providers.meet : null
-      }
-      return providers[provider]
-    },
+    get: provider => providers[provider],
   }
 }
 

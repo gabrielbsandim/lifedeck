@@ -105,8 +105,8 @@ Google. When it yields no link (no calendar, or another provider), the mailer
 falls back to a `meet` video connection: `MeetMeetingProvider` creates a space
 with the Meet REST API (`spaces.create`, scope `meetings.space.created`). A
 space has no start time, so a move keeps the link and a cancel only drops it.
-The provider registers only with `GOOGLE_MEET_API=on`, because the scope needs
-Google OAuth verification before anyone outside the test users can consent.
+The provider registers whenever `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+are set; Google verified `meetings.space.created` for this OAuth client.
 
 ## Weekly series
 
@@ -199,5 +199,5 @@ and Lifedeck the operator under the LGPD; the privacy policy says so.
 | `NEXT_PUBLIC_BOTID_ENABLED` | Enables Vercel BotID on the booking POST. |
 | `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET` | Zoom Marketplace OAuth app. Redirect URI `{site}/api/v1/booking/video/zoom/callback`. |
 | `ZOOM_WEBHOOK_SECRET` | Secret token that signs the Zoom deauthorization webhook. |
-| `GOOGLE_MEET_API` | `on` registers the Meet API provider (uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`). Redirect URI `{site}/api/v1/booking/video/meet/callback`. Needs Google verification of `meetings.space.created`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Also register the Meet API provider. Redirect URI `{site}/api/v1/booking/video/meet/callback`. |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Multi-tenant Entra app with `OnlineMeetings.ReadWrite`, `User.Read`, `offline_access`. Redirect URI `{site}/api/v1/booking/video/teams/callback`. |
