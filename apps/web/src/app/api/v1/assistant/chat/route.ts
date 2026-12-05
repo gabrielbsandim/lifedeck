@@ -2,12 +2,12 @@ import { z } from 'zod'
 import type { InAppMessage } from '@lifedeck/application'
 import { SUPPORTED_LOCALES, isLocale, type Locale } from '@lifedeck/i18n'
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok, readJson } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { fail, ok, readJson } from '@/server/api/respond'
 import {
   checkAssistantRateLimit,
   rateLimitHeaders,
 } from '@/server/api/rate-limit'
+import { route } from '@/server/api/route'
 
 // The in-app assistant chat: one turn in (text, a photo, or a voice note), the
 // assistant's reply plus any action cards out. Text comes as JSON; media comes
@@ -81,12 +81,8 @@ async function toMessage(
     .parse({ text })
 }
 
-export async function POST(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const rate = await checkAssistantRateLimit(`assistant:${userId}`)
     if (!rate.ok) {
       return fail('RATE_LIMITED', 'Too many requests.', 429, undefined, {
@@ -118,35 +114,21 @@ export async function POST(request: Request) {
       default:
         return fail('INTERNAL_ERROR', 'Something went wrong.', 500)
     }
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
 // The thread so far, so the chat survives a reload. It is the same history the
 // agent reads, shared with WhatsApp, so messages from either channel show up.
-export async function GET(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function GET(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     return ok(await getContainer().getAssistantHistory(userId))
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
 // "New chat": without this a reload would bring back the thread just reset.
-export async function DELETE(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function DELETE(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     await getContainer().clearAssistantHistory(userId)
     return ok({ cleared: true })
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

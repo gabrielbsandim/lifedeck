@@ -1,16 +1,10 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { ok } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function POST(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const result = await getContainer().sendDailyDigest(userId)
     return ok(result)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

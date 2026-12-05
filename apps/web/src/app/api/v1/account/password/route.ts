@@ -1,22 +1,18 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, okSession, readJson } from '@/server/api/respond'
+import { okSession, readJson } from '@/server/api/respond'
 import {
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
   createSessionToken,
-  getUserIdFromRequest,
   sessionCookieOptions,
 } from '@/server/session/session'
 import { forgetSessionValidity } from '@/server/session/session-validity'
+import { route } from '@/server/api/route'
 
 // Changing the password revokes every session, so the caller gets a fresh token
 // (cookie for the web, body for the app) to stay signed in on this device.
-export async function PATCH(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function PATCH(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const body = await readJson(request)
     const user = await getContainer().changePassword(userId, body)
     forgetSessionValidity(userId)
@@ -28,7 +24,5 @@ export async function PATCH(request: Request) {
       sessionCookieOptions(SESSION_TTL_SECONDS),
     )
     return response
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
