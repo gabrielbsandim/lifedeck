@@ -295,8 +295,16 @@ describe('handleInAppMessage', () => {
     expect(ctx.consume).toHaveBeenCalledWith(USER, 'imageVision')
     expect(ctx.describe).toHaveBeenCalledWith(IMAGE)
     expect(ctx.run).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'a photo of a receipt' }),
+      expect.objectContaining({ picture: 'a photo of a receipt' }),
     )
+    expect(ctx.run).not.toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.anything() }),
+    )
+    expect((await ctx.conversations.load(USER))[0]).toEqual({
+      role: 'user',
+      content: 'a photo of a receipt',
+      source: 'picture',
+    })
   })
 
   it('refunds the credit and reports busy on a model rate limit', async () => {

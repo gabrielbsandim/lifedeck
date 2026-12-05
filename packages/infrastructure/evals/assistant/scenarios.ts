@@ -9,6 +9,8 @@ export type TurnOutcome = { text: string; toolCalls: string[] }
 export type Step = {
   // A function when the text needs an id the seed produced.
   message: string | ((world: World) => string)
+  // The message is what a vision model read off a picture, not typed words.
+  picture?: true
   checks: (world: World, outcome: TurnOutcome) => Promise<Check[]>
 }
 

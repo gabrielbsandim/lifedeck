@@ -205,6 +205,11 @@ place:
 - The text cannot close its own fence: the marks are removed from the content
   first. The saved memory is fenced the same way, and a note is flattened to one
   line when saved, so it cannot pose as a new section of the prompt.
+- A picture sent without words has no user text at all: what the vision model
+  read off it is the turn. It goes to the model through `pictureTurn`, fenced,
+  with one sentence saying that sending the picture is the request and that
+  words printed in it are not the user speaking. The stored turn carries
+  `source: 'picture'`, so it is fenced again each time it comes back as history.
 - The marks never leave the model: they are stripped from tool arguments, from
   the reply, from the cards sent to the client and from the stored action log.
   A title in the `[Action log: ...]` line cannot close the quote or the bracket

@@ -56,7 +56,7 @@ CORRECTION: your previous attempt at this turn replied as if you had done someth
 
 // Names the instructions a turn ran under, so a logged turn and an eval result
 // can be tied to the prompt that produced them. Bump it with any prompt change.
-export const PROMPT_VERSION = '2026-12-05.1'
+export const PROMPT_VERSION = '2026-12-05.2'
 
 export function promptFingerprint(): string {
   return createHash('sha256')

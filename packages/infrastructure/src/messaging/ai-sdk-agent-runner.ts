@@ -22,6 +22,7 @@ import {
 } from '@/messaging/turn-outcome'
 import {
   fenceToolOutputs,
+  pictureTurn,
   stripMarks,
   unfence,
   wrapTools,
@@ -63,6 +64,29 @@ class StubAgentRunner implements AgentRunner {
       text: `I received: "${input.message ?? '[voice message]'}". The assistant is not fully configured yet.`,
     }
   }
+}
+
+function userMessageOf(input: AgentRunInput): ModelMessage {
+  if (input.audio) {
+    return {
+      role: 'user',
+      content: [
+        {
+          type: 'text',
+          text: 'The user sent this as a voice message. Understand what they said and act on it.',
+        },
+        {
+          type: 'file',
+          data: input.audio.data,
+          mediaType: input.audio.mimeType,
+        },
+      ],
+    }
+  }
+  if (input.picture !== undefined) {
+    return { role: 'user', content: pictureTurn(input.picture) }
+  }
+  return { role: 'user', content: input.message ?? '' }
 }
 
 export class AiSdkAgentRunner implements AgentRunner {
@@ -108,22 +132,7 @@ export class AiSdkAgentRunner implements AgentRunner {
     // A voice note goes in as audio the model understands directly, with the
     // full assistant context in the system prompt — so it disambiguates domain
     // words (e.g. "checkout") far better than a context-free transcription.
-    const userMessage: ModelMessage = input.audio
-      ? {
-          role: 'user',
-          content: [
-            {
-              type: 'text',
-              text: 'The user sent this as a voice message. Understand what they said and act on it.',
-            },
-            {
-              type: 'file',
-              data: input.audio.data,
-              mediaType: input.audio.mimeType,
-            },
-          ],
-        }
-      : { role: 'user', content: input.message ?? '' }
+    const userMessage = userMessageOf(input)
     const messages: ModelMessage[] = [
       ...input.history.map(renderTurn),
       userMessage,
