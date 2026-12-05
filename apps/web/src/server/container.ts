@@ -5,6 +5,7 @@ import {
   makeConnectGoogleCalendar,
   makeConnectCalendarWithCredentials,
   makeListCalendarConnections,
+  makeAudited,
   makeDisconnectCalendar,
   makeSetDefaultCalendar,
   makeCreateCalendarEvent,
@@ -145,6 +146,7 @@ import {
   PrismaCalendarEventRepository,
   PrismaCalendarConnectionRepository,
   PrismaChannelIdentityRepository,
+  PrismaAuditLog,
   PrismaTaskRepository,
   PrismaSubtaskRepository,
   PrismaUserRepository,
@@ -192,6 +194,7 @@ import {
   whatsappTemplate,
 } from '@/server/whatsapp-templates'
 import { log } from '@/server/api/logger'
+import { auditContainer, withRequestId } from '@/server/audit'
 import { SITE_NAME, siteUrl } from '@/lib/site'
 import { buildBooking, type BookingContainer } from '@/server/booking-container'
 import { isFeatureEnabled } from '@/server/api/features'
@@ -205,7 +208,7 @@ import {
 import { buildTasks, type TasksContainer } from '@/server/tasks-container'
 import { buildBilling, type BillingContainer } from '@/server/billing-container'
 
-type Container = IdentityContainer &
+export type Container = IdentityContainer &
   BillingContainer &
   TasksContainer & {
     deleteUser: ReturnType<typeof makeDeleteUser>
@@ -425,6 +428,12 @@ function build(
     warn: (message, meta) => log('warn', message, meta),
     info: (message, meta) => log('info', message, meta),
   }
+  const audited = makeAudited({
+    auditLog: withRequestId(new PrismaAuditLog(db)),
+    ids,
+    clock,
+    logger: appLogger,
+  })
   // One adapter per provider; sync use cases resolve by connection.provider so a
   // user's Google, Apple, and cal.com calendars all flow through one path.
   const calendarProviders: CalendarProviderRegistry = {
@@ -842,7 +851,7 @@ function build(
     clock,
     unitOfWork,
   })
-  return {
+  return auditContainer(audited, {
     ...taskBoard,
     ...identity,
     deleteUser: makeDeleteUser({
@@ -983,7 +992,7 @@ function build(
       turnLock,
     }),
     booking,
-  }
+  })
 }
 
 function buildListGenerator(): ListGenerator {

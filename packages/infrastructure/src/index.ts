@@ -128,6 +128,7 @@ export {
 export { PrismaSubscriptionRepository } from '@/database/prisma-subscription-repository'
 export { PrismaFeatureTrialRepository } from '@/database/prisma-feature-trial-repository'
 export { PrismaAppleGrantStore } from '@/database/prisma-apple-grant-store'
+export { PrismaAuditLog } from '@/database/prisma-audit-log'
 export {
   HttpAppleTokenClient,
   type AppleTokenClientConfig,
