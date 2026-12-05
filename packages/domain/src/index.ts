@@ -190,6 +190,7 @@ export { ShareLink, type ShareLinkProps } from '@/entities/share-link'
 export { ListMember, type ListMemberProps } from '@/entities/list-member'
 export {
   EmailVerification,
+  MAX_CODE_ATTEMPTS,
   type EmailVerificationProps,
 } from '@/entities/email-verification'
 export { Notification, type NotificationProps } from '@/entities/notification'

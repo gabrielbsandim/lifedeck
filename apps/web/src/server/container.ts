@@ -225,6 +225,7 @@ import {
   createConversationStore,
   createWhatsappSessionWindow,
   createTurnLock,
+  createPairingGuessLimiter,
   createPendingActionStore,
   createTranscriber,
   createVisionReader,
@@ -1266,6 +1267,7 @@ function build(
       logger: appLogger,
       whatsappSession,
       turnLock,
+      pairingGuesses: createPairingGuessLimiter(),
     }),
     handleInAppMessage: makeHandleInAppMessage({
       entitlements: entitlementService,

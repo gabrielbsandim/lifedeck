@@ -10,11 +10,17 @@ type Dependencies = {
 }
 
 export function makeSignInWithEmail({ users, hasher }: Dependencies) {
+  let decoy: Promise<string> | undefined
+
   return async function signInWithEmail(input: unknown): Promise<UserView> {
     const { email, password } = signInSchema.parse(input)
 
     const user = await users.findByEmail(email.trim().toLowerCase())
     if (!user || !user.passwordHash) {
+      // Spend the same hashing time as a real account, so the response time
+      // does not tell which addresses are registered.
+      decoy ??= hasher.hash('decoy-password-for-unknown-accounts')
+      await hasher.verify(password, await decoy)
       throw new ValidationError('Invalid email or password.')
     }
 

@@ -35,9 +35,16 @@ export function makeVerifyEmail({
     if (verification.isExpired(clock.now())) {
       throw new ValidationError('This verification code has expired.')
     }
+    if (verification.isExhausted()) {
+      throw new ValidationError(
+        'Too many wrong attempts. Request a new verification code.',
+      )
+    }
 
     const matches = await hasher.verify(code, verification.codeHash)
     if (!matches) {
+      verification.recordFailedAttempt()
+      await emailVerifications.save(verification)
       throw new ValidationError('This verification code is invalid.')
     }
 

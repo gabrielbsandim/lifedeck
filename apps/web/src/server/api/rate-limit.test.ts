@@ -160,7 +160,22 @@ describe('rate limit', () => {
     expect(result).toEqual({ ok: false, limit: 60, remaining: 0, reset: 2000 })
   })
 
-  it('fails open and logs when Upstash errors mid-request', async () => {
+  it('fails open and logs when Upstash errors on an ordinary limiter', async () => {
+    process.env.UPSTASH_REDIS_REST_URL = 'https://upstash.test'
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'token'
+    limit.mockRejectedValue(new Error('redis unreachable'))
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.resetModules()
+    const mod = await import('@/server/api/rate-limit')
+
+    const result = await mod.checkAssistantRateLimit('assistant:abc')
+
+    expect(result).toEqual({ ok: true, limit: 15, remaining: 15, reset: 0 })
+    expect(errorSpy).toHaveBeenCalledOnce()
+    errorSpy.mockRestore()
+  })
+
+  it('refuses credential attempts while Upstash is failing', async () => {
     process.env.UPSTASH_REDIS_REST_URL = 'https://upstash.test'
     process.env.UPSTASH_REDIS_REST_TOKEN = 'token'
     limit.mockRejectedValue(new Error('redis unreachable'))
@@ -170,9 +185,20 @@ describe('rate limit', () => {
 
     const result = await mod.checkAuthRateLimit('sign-in:gab@example.com')
 
-    expect(result.ok).toBe(true)
-    expect(result.limit).toBe(8)
+    expect(result).toEqual({
+      ok: false,
+      limit: 8,
+      remaining: 0,
+      reset: 0,
+      unavailable: true,
+    })
     expect(errorSpy).toHaveBeenCalledOnce()
     errorSpy.mockRestore()
+  })
+
+  it('caps checkout and pairing starts at 5 per 10 minutes', async () => {
+    const mod = await import('@/server/api/rate-limit')
+    expect((await mod.checkCheckoutRateLimit('checkout:abc')).limit).toBe(5)
+    expect((await mod.checkPairingRateLimit('pairing:abc')).limit).toBe(5)
   })
 })

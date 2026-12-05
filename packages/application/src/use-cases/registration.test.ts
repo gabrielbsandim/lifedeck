@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { User, asEntityId } from '@lifedeck/domain'
+import { describe, expect, it, vi } from 'vitest'
+import { MAX_CODE_ATTEMPTS, User, asEntityId } from '@lifedeck/domain'
 import { makeRegisterWithEmail } from '@/use-cases/register-with-email'
 import { makeRequestEmailVerification } from '@/use-cases/request-email-verification'
 import { makeVerifyEmail } from '@/use-cases/verify-email'
@@ -203,6 +203,24 @@ describe('verifyEmail', () => {
     await expect(ctx.verifyEmail(ID.user, { code: '000000' })).rejects.toThrow(
       /invalid/i,
     )
+  })
+
+  it('kills the code after five wrong attempts and asks for a new one', async () => {
+    const ctx = setup()
+    await register(ctx)
+    const save = vi.spyOn(ctx.emailVerifications, 'save')
+    for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+      await expect(
+        ctx.verifyEmail(ID.user, { code: '000000' }),
+      ).rejects.toThrow(/invalid/i)
+    }
+    expect(save).toHaveBeenCalledTimes(MAX_CODE_ATTEMPTS)
+
+    await expect(ctx.verifyEmail(ID.user, { code: '123456' })).rejects.toThrow(
+      /too many wrong attempts/i,
+    )
+    const user = await ctx.users.findById(asEntityId(ID.user))
+    expect(user?.isEmailVerified).toBe(false)
   })
 
   it('rejects an expired code', async () => {

@@ -30,8 +30,27 @@ Security is a first-class requirement, not a later hardening pass.
   transparently re-hashed to Argon2id on the next successful login.
 - **Brute-force protection:** sign-in, register, verify, and resend-code are
   rate limited per IP + identity (Upstash, stricter than the API window).
-  Password reset (forgot-password, reset-password) is also limited per email
-  alone, so the 6-digit code cannot be guessed from many IPs.
+  Sign-in and password reset (forgot-password, reset-password) are also limited
+  per email alone, so neither a password nor the 6-digit code can be guessed
+  from many IPs. The cost is that a stranger can lock an address out of sign-in
+  for five minutes at a time; the account itself is never locked.
+- **Codes die after five wrong attempts.** A verification or reset code counts
+  its failed attempts in the database and stops being accepted at five, even
+  for the right code. Only a newly issued code resets the count.
+- **These limiters fail closed.** If Redis errors, credential endpoints answer
+  503 instead of letting guesses through. Every other limiter fails open and
+  logs, because an outage there should not take the product down.
+- **No timing oracle on sign-in.** An unknown email still pays for one hash
+  verification, so the response time does not tell which addresses exist.
+- **WhatsApp pairing:** five wrong codes from one number block that number for
+  ten minutes, silently. The counter fails closed when it cannot be read.
+- **Production refuses to boot half-configured.** On the live deployment
+  (`VERCEL_ENV=production`) `assertProductionEnv` requires Upstash, Resend,
+  `CALENDAR_TOKEN_KEY` and `GOOGLE_CALENDAR_WEBHOOK_TOKEN` on top of the base
+  list, since each has a development fallback that is unsafe with real users
+  (no rate limit, in-memory turn lock, reset codes in the log).
+  `BOOKING_LINK_SECRET` is optional: without it the key is derived from
+  `AUTH_SECRET`.
 
 ## Authorization
 
@@ -61,8 +80,9 @@ Security is a first-class requirement, not a later hardening pass.
 - Per-key rate limiting on the API, per-user rate limiting on first-party
   cookie traffic (with a tight per-user throttle on AI list generation), and
   per-IP rate limiting on auth endpoints and on the public shared-board and
-  web-vitals endpoints, backed by Upstash Redis (a graceful no-op when
-  unconfigured).
+  web-vitals endpoints, backed by Upstash Redis. Unconfigured, it is a no-op,
+  which only a local or test run can reach: the live deployment does not boot
+  without Upstash.
 
 ## Data protection
 

@@ -47,6 +47,21 @@ describe('enforceAuthRateLimit', () => {
     expect((result as Response).status).toBe(429)
     expect((result as Response).headers.get('x-ratelimit-remaining')).toBe('0')
   })
+
+  it('responds 503, not 429, when the limiter itself is unavailable', async () => {
+    checkAuthRateLimit.mockResolvedValue({
+      ok: false,
+      limit: 8,
+      remaining: 0,
+      reset: 0,
+      unavailable: true,
+    })
+    const result = await enforceAuthRateLimit(request, 'sign-in', 'gab@x.com')
+    expect((result as Response).status).toBe(503)
+    expect(await (result as Response).json()).toMatchObject({
+      error: { code: 'SERVICE_UNAVAILABLE' },
+    })
+  })
 })
 
 describe('enforceIdentityRateLimit', () => {
