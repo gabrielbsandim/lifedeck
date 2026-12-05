@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { CheckSquareIcon, DeckGlyph } from '@/components/icons'
 import { LegalLinks } from '@/components/legal/legal-document'
+import { AccountActivityCard } from '@/components/settings/account-activity-card'
 import { AssistantMemoryCard } from '@/components/settings/assistant-memory-card'
 import { ConnectionsPanel } from '@/components/settings/connections-panel'
 import {
@@ -396,50 +397,53 @@ export function SecuritySection() {
   const changePassword = useChangePassword()
 
   return (
-    <Card className="gap-3 p-4">
-      <Text className="text-ink-900 text-sm font-semibold">
-        {messages.auth.changePassword}
-      </Text>
-      <PasswordField
-        value={currentPassword}
-        onChangeText={setCurrentPassword}
-        placeholder={messages.auth.currentPassword}
-        accessibilityLabel={messages.auth.currentPassword}
-        autoComplete="current-password"
-      />
-      <PasswordField
-        value={newPassword}
-        onChangeText={setNewPassword}
-        placeholder={messages.auth.newPassword}
-        accessibilityLabel={messages.auth.newPassword}
-        autoComplete="new-password"
-      />
-      {changePassword.isError ? (
-        <Text className="text-danger text-xs">
-          {errorText(changePassword.error, messages.common.error)}
+    <View className="gap-3">
+      <Card className="gap-3 p-4">
+        <Text className="text-ink-900 text-sm font-semibold">
+          {messages.auth.changePassword}
         </Text>
-      ) : null}
-      <Button
-        className="self-start px-5"
-        isLoading={changePassword.isPending}
-        disabled={!currentPassword || newPassword.length < 8}
-        onPress={() =>
-          changePassword.mutate(
-            { currentPassword, newPassword },
-            {
-              onSuccess: () => {
-                setCurrentPassword('')
-                setNewPassword('')
+        <PasswordField
+          value={currentPassword}
+          onChangeText={setCurrentPassword}
+          placeholder={messages.auth.currentPassword}
+          accessibilityLabel={messages.auth.currentPassword}
+          autoComplete="current-password"
+        />
+        <PasswordField
+          value={newPassword}
+          onChangeText={setNewPassword}
+          placeholder={messages.auth.newPassword}
+          accessibilityLabel={messages.auth.newPassword}
+          autoComplete="new-password"
+        />
+        {changePassword.isError ? (
+          <Text className="text-danger text-xs">
+            {errorText(changePassword.error, messages.common.error)}
+          </Text>
+        ) : null}
+        <Button
+          className="self-start px-5"
+          isLoading={changePassword.isPending}
+          disabled={!currentPassword || newPassword.length < 8}
+          onPress={() =>
+            changePassword.mutate(
+              { currentPassword, newPassword },
+              {
+                onSuccess: () => {
+                  setCurrentPassword('')
+                  setNewPassword('')
+                },
               },
-            },
-          )
-        }
-      >
-        {changePassword.isSuccess
-          ? messages.auth.saved
-          : messages.auth.changePassword}
-      </Button>
-    </Card>
+            )
+          }
+        >
+          {changePassword.isSuccess
+            ? messages.auth.saved
+            : messages.auth.changePassword}
+        </Button>
+      </Card>
+      <AccountActivityCard />
+    </View>
   )
 }
 
