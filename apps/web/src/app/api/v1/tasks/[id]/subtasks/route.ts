@@ -1,57 +1,38 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok, readJson } from '@/server/api/respond'
-import { requireScope } from '@/server/api/authenticate'
+import { ok, readJson } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function GET(
+export function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const auth = await requireScope(request, 'tasks:read')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+  return route(request, { auth: 'tasks:read' }, async userId => {
     const { id } = await params
-    const subtasks = await getContainer().listSubtasks(auth.userId, id)
+    const subtasks = await getContainer().listSubtasks(userId, id)
     return ok(subtasks)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
-export async function POST(
+export function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const auth = await requireScope(request, 'tasks:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+  return route(request, { auth: 'tasks:write' }, async userId => {
     const { id } = await params
     const body = await readJson(request)
-    const subtask = await getContainer().createSubtask(auth.userId, id, body)
+    const subtask = await getContainer().createSubtask(userId, id, body)
     return ok(subtask, 201)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
-export async function PATCH(
+export function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const auth = await requireScope(request, 'tasks:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+  return route(request, { auth: 'tasks:write' }, async userId => {
     const { id } = await params
     const body = await readJson(request)
-    const subtasks = await getContainer().reorderSubtasks(auth.userId, id, body)
+    const subtasks = await getContainer().reorderSubtasks(userId, id, body)
     return ok(subtasks)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

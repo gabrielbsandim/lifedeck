@@ -1,20 +1,14 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { ok } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function POST(
+export function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+  return route(request, { auth: 'session' }, async userId => {
     const { id } = await params
     const task = await getContainer().bringTaskToToday(userId, id)
     return ok(task, 201)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

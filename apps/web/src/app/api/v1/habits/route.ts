@@ -1,31 +1,18 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok, readJson } from '@/server/api/respond'
-import { requireScope } from '@/server/api/authenticate'
+import { ok, readJson } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function POST(request: Request) {
-  try {
-    const auth = await requireScope(request, 'tasks:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'tasks:write' }, async userId => {
     const body = await readJson(request)
-    const habit = await getContainer().createHabit(auth.userId, body)
+    const habit = await getContainer().createHabit(userId, body)
     return ok(habit, 201)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
-export async function GET(request: Request) {
-  try {
-    const auth = await requireScope(request, 'tasks:read')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
-    const habits = await getContainer().listHabits(auth.userId)
+export function GET(request: Request) {
+  return route(request, { auth: 'tasks:read' }, async userId => {
+    const habits = await getContainer().listHabits(userId)
     return ok(habits)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
