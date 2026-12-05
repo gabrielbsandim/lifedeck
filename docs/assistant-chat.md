@@ -81,6 +81,26 @@ WhatsApp channel ignores `actions`; only the in-app chat renders them.
   field. Uploads over 12MB are refused (422). The bytes become a `MediaPayload`
   handed to the same use case.
 
+A caller that sends `Accept: text/event-stream` gets the turn as events instead
+of one JSON body:
+
+```
+event: progress
+data: {"tool":"getToday"}
+
+event: result
+data: {"status":200,"body":{"data":{"text":"...","actions":[]}}}
+```
+
+One `progress` per tool the assistant starts, then a single `result`. The HTTP
+status is 200 by the time the turn ends, so `result` carries the status and the
+body the plain answer would have had, and `requestWithProgress` in
+`@lifedeck/client` turns it back into the same data or the same `ApiError`. A
+refusal that happens before the turn (no session, rate limit, a bad body) is
+still plain JSON with its own status. If the reader leaves, the turn finishes
+anyway so the reply lands in history. The reply text itself is not streamed: the
+runner may redo a reply that claims work no tool did.
+
 `GET /api/v1/assistant/chat` returns the stored thread as `[{ role, text }]`,
 blank turns dropped and recorded actions left out (their cards were shown on the
 turn that made them). It is the same history the agent reads, so WhatsApp turns

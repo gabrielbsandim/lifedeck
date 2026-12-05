@@ -294,7 +294,7 @@ export function AssistantChat() {
         <div className="min-w-0 flex-1">
           <div className="text-ink-900 text-base font-bold">{t.name}</div>
           <div className="text-ink-500 text-[12.5px]">
-            {pending ? t.statusTyping : t.statusOnline}
+            {statusLabel(t, pending, send.step !== null)}
           </div>
         </div>
         {!isEmpty && (
@@ -522,6 +522,17 @@ export function AssistantChat() {
       </div>
     </div>
   )
+}
+
+function statusLabel(
+  t: Messages['assistant'],
+  pending: boolean,
+  working: boolean,
+): string {
+  if (!pending) {
+    return t.statusOnline
+  }
+  return working ? t.statusWorking : t.statusTyping
 }
 
 function formatElapsed(seconds: number): string {

@@ -769,6 +769,7 @@ export const es: Messages = {
     name: 'Asistente Lifedeck',
     statusOnline: 'en línea',
     statusTyping: 'escribiendo...',
+    statusWorking: 'trabajando en ello...',
     newConversation: 'Nueva conversación',
     welcomeTitle: '¡Hola! Soy tu asistente de Lifedeck.',
     welcomeBody:

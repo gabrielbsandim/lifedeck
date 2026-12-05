@@ -7,6 +7,9 @@ import type { MediaPayload } from '@/ports/messaging-channel'
 
 export type AgentModelTier = 'flash' | 'pro'
 
+// One step of a turn in progress: a tool the assistant just started.
+export type AgentProgress = { tool: string }
+
 export type AgentRunInput = {
   userId: string
   // The user's text. Optional when `audio` is provided instead: a voice note
@@ -22,6 +25,9 @@ export type AgentRunInput = {
   // The plan entitlements granted to this user, so the runner can gate
   // entitlement-scoped tools (e.g. smart scheduling). Omitted means none extra.
   entitlements?: Entitlement[]
+  // Told as each tool starts, so a channel that can show a turn in progress
+  // has something to show before the reply exists.
+  onProgress?: (step: AgentProgress) => void
 }
 
 // A card-worthy action the assistant took this turn: a tool it ran that the

@@ -41,6 +41,49 @@ describe('useSendAssistantMessage', () => {
     )
   })
 
+  it('shows the step a streamed turn is on and clears it with the reply', async () => {
+    let release: () => void = () => {}
+    const encoder = new TextEncoder()
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          encoder.encode('event: progress\ndata: {"tool":"getToday"}\n\n'),
+        )
+        release = () => {
+          controller.enqueue(
+            encoder.encode(
+              'event: result\ndata: {"status":200,"body":{"data":{"text":"Done.","actions":[]}}}\n\n',
+            ),
+          )
+          controller.close()
+        }
+      },
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(body, {
+          headers: { 'content-type': 'text/event-stream' },
+        }),
+      ),
+    )
+    const { Wrapper } = createWrapper()
+    const { result } = renderHook(() => useSendAssistantMessage(), {
+      wrapper: Wrapper,
+    })
+
+    const sent = result.current.mutateAsync({ text: 'what is today?' })
+    await waitFor(() => {
+      expect(result.current.step).toEqual({ tool: 'getToday' })
+    })
+    release()
+
+    await expect(sent).resolves.toEqual({ text: 'Done.', actions: [] })
+    await waitFor(() => {
+      expect(result.current.step).toBeNull()
+    })
+  })
+
   it('sends media as multipart form data', async () => {
     const fetchMock = mockFetchOnce({ data: { text: 'Got it.', actions: [] } })
     const { Wrapper } = createWrapper()

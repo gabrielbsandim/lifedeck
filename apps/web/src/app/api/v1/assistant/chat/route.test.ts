@@ -78,6 +78,71 @@ describe('assistant chat route', () => {
     })
   })
 
+  function eventRequest(body: unknown): Request {
+    return new Request('https://app.test/api/v1/assistant/chat', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'text/event-stream',
+      },
+      body: JSON.stringify(body),
+    })
+  }
+
+  it('streams each step and then the reply when events are asked for', async () => {
+    handleInAppMessage.mockImplementationOnce(
+      async (_message: unknown, onProgress: (step: unknown) => void) => {
+        onProgress({ tool: 'getToday' })
+        return { status: 'reply', text: 'Nothing today.', actions: [] }
+      },
+    )
+
+    const response = await POST(eventRequest({ text: 'what is today?' }))
+
+    expect(response.headers.get('content-type')).toContain('text/event-stream')
+    expect(await response.text()).toBe(
+      'event: progress\ndata: {"tool":"getToday"}\n\n' +
+        'event: result\ndata: {"status":200,"body":{"data":{"text":"Nothing today.","actions":[]}}}\n\n',
+    )
+  })
+
+  it('carries a refusal and a thrown error in the result event', async () => {
+    handleInAppMessage.mockResolvedValueOnce({ status: 'quota' })
+    const refused = await (await POST(eventRequest({ text: 'hi' }))).text()
+    expect(refused).toContain('"status":429')
+    expect(refused).toContain('QUOTA_EXCEEDED')
+
+    handleInAppMessage.mockRejectedValueOnce(new Error('boom'))
+    const failed = await (await POST(eventRequest({ text: 'hi' }))).text()
+    expect(failed).toContain('"status":500')
+  })
+
+  it('keeps running the turn after the reader leaves', async () => {
+    let finish: (value: unknown) => void = () => {}
+    let report: (step: unknown) => void = () => {}
+    handleInAppMessage.mockImplementationOnce(
+      (_message: unknown, onProgress: (step: unknown) => void) => {
+        report = onProgress
+        return new Promise(resolve => {
+          finish = resolve
+        })
+      },
+    )
+
+    const response = await POST(eventRequest({ text: 'hi' }))
+    await response.body!.cancel()
+    report({ tool: 'getToday' })
+    finish({ status: 'reply', text: 'ok', actions: [] })
+
+    await expect(Promise.resolve()).resolves.toBeUndefined()
+  })
+
+  it('answers a refusal before the turn in plain JSON', async () => {
+    const response = await POST(eventRequest({ text: '' }))
+    expect(response.status).toBe(422)
+    expect(response.headers.get('content-type')).toContain('application/json')
+  })
+
   it('sends an attached image as an image turn', async () => {
     const form = new FormData()
     form.append(

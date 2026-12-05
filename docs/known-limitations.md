@@ -34,7 +34,11 @@ left for a reason; none is a surprise.
   ran the turn fails instead (the credit is refunded), because redoing it could
   do the same thing twice. Voice notes and a Gemini-only deploy have no second
   provider.
-- **No streaming.** Replies arrive whole.
+- **The reply text is not streamed.** The web chat is told which tool the
+  assistant started, so a long turn shows it is working, but the words arrive
+  whole: the reply is checked and can be redone before anyone sees it, and
+  streaming it would show text that is later replaced. The mobile app does not
+  read the events yet and waits for the whole answer.
 - **The capability suite is small and not a guarantee.** The eight scenarios it
   started with moved to the gated regression suite on 2026-12-05; three of
   the four harder ones that replaced them pass 3 of 3 on both models.

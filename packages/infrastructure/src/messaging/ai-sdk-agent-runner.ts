@@ -166,6 +166,7 @@ export class AiSdkAgentRunner implements AgentRunner {
     const tools = trace.tools(
       wrapTools(fenced, (name, args, run, options) => {
         state.toolsRun += 1
+        input.onProgress?.({ tool: name })
         const clean = unfence(args)
         return this.confirmed(turn, name, clean, async () =>
           run(clean, options),

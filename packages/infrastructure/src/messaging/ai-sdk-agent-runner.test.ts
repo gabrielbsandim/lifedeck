@@ -73,6 +73,25 @@ describe('AiSdkAgentRunner provider fallback', () => {
     ])
   })
 
+  it('reports each tool as it starts', async () => {
+    const steps: unknown[] = []
+    generateTextMock.mockImplementationOnce((async (options: {
+      tools: Record<string, Tool>
+    }) => {
+      await options.tools.getToday!.execute({}, {})
+      return { text: 'done', steps: [] }
+    }) as never)
+
+    await withFallback().run({
+      userId: USER_ID,
+      message: 'oi',
+      history: [],
+      onProgress: step => steps.push(step),
+    })
+
+    expect(steps).toEqual([{ tool: 'getToday' }])
+  })
+
   it('does not mark a turn the first provider answered', async () => {
     const reply = await withFallback().run({
       userId: USER_ID,
