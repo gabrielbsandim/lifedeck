@@ -97,3 +97,13 @@ export class ModelOutputError extends ApplicationError {
     super('The model returned an unusable answer. Try again.')
   }
 }
+
+// A webhook whose signature or token does not check out. Answered with a 401
+// so the provider retries and alerts, instead of a 200 that drops the event.
+export class WebhookSignatureError extends ApplicationError {
+  readonly code = 'UNAUTHORIZED'
+
+  constructor() {
+    super('The webhook signature is invalid.')
+  }
+}

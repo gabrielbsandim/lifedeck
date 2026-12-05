@@ -1,11 +1,12 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { httpFetch } from '@/http/http-fetch'
 import { isPlan, type Plan, type SubscriptionStatus } from '@lifedeck/domain'
-import type {
-  CheckoutInput,
-  CheckoutSession,
-  PaymentGateway,
-  SubscriptionEvent,
+import {
+  WebhookSignatureError,
+  type CheckoutInput,
+  type CheckoutSession,
+  type PaymentGateway,
+  type SubscriptionEvent,
 } from '@lifedeck/application'
 
 type StripeConfig = {
@@ -126,7 +127,7 @@ export class StripePaymentGateway implements PaymentGateway {
   ): Promise<SubscriptionEvent | null> {
     const config = readConfig()
     if (!verifySignature(rawBody, signature, config.webhookSecret)) {
-      return null
+      throw new WebhookSignatureError()
     }
 
     const event = JSON.parse(rawBody) as {

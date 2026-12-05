@@ -1,7 +1,10 @@
 import { createHmac } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StripePaymentGateway } from '@/billing/stripe-payment-gateway'
-import type { CheckoutInput } from '@lifedeck/application'
+import {
+  WebhookSignatureError,
+  type CheckoutInput,
+} from '@lifedeck/application'
 
 const SECRET = 'whsec_test'
 
@@ -155,21 +158,29 @@ describe('StripePaymentGateway', () => {
     const body = JSON.stringify({ type: 'unknown', data: { object: {} } })
 
     it('rejects a null signature', async () => {
-      expect(await gw().parseWebhook(body, null)).toBeNull()
+      await expect(gw().parseWebhook(body, null)).rejects.toBeInstanceOf(
+        WebhookSignatureError,
+      )
     })
 
     it('rejects a malformed signature header', async () => {
-      expect(await gw().parseWebhook(body, 'garbage')).toBeNull()
+      await expect(gw().parseWebhook(body, 'garbage')).rejects.toBeInstanceOf(
+        WebhookSignatureError,
+      )
     })
 
     it('rejects a stale timestamp', async () => {
       const ts = Math.floor(Date.now() / 1000) - 400
-      expect(await gw().parseWebhook(body, sign(body, ts))).toBeNull()
+      await expect(
+        gw().parseWebhook(body, sign(body, ts)),
+      ).rejects.toBeInstanceOf(WebhookSignatureError)
     })
 
     it('rejects a tampered body', async () => {
       const signature = sign(body)
-      expect(await gw().parseWebhook('{"type":"x"}', signature)).toBeNull()
+      await expect(
+        gw().parseWebhook('{"type":"x"}', signature),
+      ).rejects.toBeInstanceOf(WebhookSignatureError)
     })
 
     it('returns null for a valid but unhandled event type', async () => {
