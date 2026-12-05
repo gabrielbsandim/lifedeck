@@ -51,6 +51,7 @@ export default function TabsLayout() {
         name="assistant"
         options={{
           title: t.generate,
+          tabBarButtonTestID: 'tab-assistant',
           headerShown: false,
           // The web raises this tab into a gradient pill; the same treatment
           // reads as the primary action here too.

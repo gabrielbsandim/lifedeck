@@ -1,8 +1,9 @@
 // Ported from apps/web/src/lib/api/use-assistant.ts. The refresh map and the
 // reply shape are identical; only the outbound media differs — the browser has
 // a Blob, the app has a local file URI, which RN's FormData uploads natively.
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiRequest } from '@/lib/api/client'
+import { apiRequest, apiRequestWithProgress } from '@/lib/api/client'
 import { userListsKey } from '@/lib/api/use-lists'
 import { habitsKey } from '@/lib/api/use-habits'
 
@@ -20,6 +21,9 @@ export type AssistantReply = {
   text: string
   actions: AssistantAction[]
 }
+
+// A tool the assistant started in the turn still running.
+export type AssistantStep = { tool: string }
 
 // Tools whose action changes data another screen shows, so a successful turn
 // refreshes those queries. Keyed by tool name; a tool absent here needs no
@@ -62,7 +66,10 @@ function appendFile(
   } as unknown as Blob)
 }
 
-function sendMessage(input: AssistantSendInput): Promise<AssistantReply> {
+function sendMessage(
+  input: AssistantSendInput,
+  onStep: (step: AssistantStep) => void,
+): Promise<AssistantReply> {
   if (input.image || input.audio) {
     const form = new FormData()
     if (input.locale) {
@@ -77,21 +84,28 @@ function sendMessage(input: AssistantSendInput): Promise<AssistantReply> {
     if (input.audio) {
       appendFile(form, 'audio', input.audio)
     }
-    return apiRequest<AssistantReply>('/api/v1/assistant/chat', {
-      method: 'POST',
-      body: form,
-    })
+    return apiRequestWithProgress<AssistantReply, AssistantStep>(
+      '/api/v1/assistant/chat',
+      { method: 'POST', body: form },
+      onStep,
+    )
   }
-  return apiRequest<AssistantReply>('/api/v1/assistant/chat', {
-    method: 'POST',
-    body: JSON.stringify({ text: input.text, locale: input.locale }),
-  })
+  return apiRequestWithProgress<AssistantReply, AssistantStep>(
+    '/api/v1/assistant/chat',
+    {
+      method: 'POST',
+      body: JSON.stringify({ text: input.text, locale: input.locale }),
+    },
+    onStep,
+  )
 }
 
 export function useSendAssistantMessage() {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: sendMessage,
+  const [step, setStep] = useState<AssistantStep | null>(null)
+  const mutation = useMutation({
+    mutationFn: (input: AssistantSendInput) => sendMessage(input, setStep),
+    onSettled: () => setStep(null),
     onSuccess: (reply: AssistantReply) => {
       // Refresh only the screens the assistant's actions actually touched, so a
       // task it added shows up on Today without a manual reload.
@@ -108,6 +122,7 @@ export function useSendAssistantMessage() {
       }
     },
   })
+  return { ...mutation, step }
 }
 
 export type AssistantHistoryMessage = {

@@ -37,11 +37,10 @@ left for a reason; none is a surprise.
   ran the turn fails instead (the credit is refunded), because redoing it could
   do the same thing twice. Voice notes and a Gemini-only deploy have no second
   provider.
-- **The reply text is not streamed.** The web chat is told which tool the
-  assistant started, so a long turn shows it is working, but the words arrive
-  whole: the reply is checked and can be redone before anyone sees it, and
-  streaming it would show text that is later replaced. The mobile app does not
-  read the events yet and waits for the whole answer.
+- **The reply text is not streamed.** The web chat and the mobile app are told
+  which tool the assistant started, so a long turn shows it is working, but the
+  words arrive whole: the reply is checked and can be redone before anyone sees
+  it, and streaming it would show text that is later replaced.
 - **The capability suite is small and not a guarantee.** The eight scenarios it
   started with moved to the gated regression suite on 2026-12-05; three of
   the four harder ones that replaced them pass 3 of 3 on both models.
@@ -70,7 +69,7 @@ left for a reason; none is a surprise.
 - **Six web and mobile files still mirror each other**, about 385 lines:
   session, sign-in, account, the assistant chat, device dates and the messages
   provider. Each differs where the platform does (cookie or stored token, push
-  registration, reading a stream). The 15 data hooks and the calendar, booking
+  registration, a Blob or a file URI). The 15 data hooks and the calendar, booking
   and price helpers both apps used to copy now live in `@lifedeck/client`.
 - **Not every route is on the shared wrapper.** 80 of 114 route files go
   through `route()`, each group moved behind its own route tests. The rest are

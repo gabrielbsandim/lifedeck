@@ -257,7 +257,7 @@ export default function AssistantScreen() {
         <View className="min-w-0 flex-1">
           <Text className="text-ink-900 text-base font-bold">{t.name}</Text>
           <Text className="text-ink-500 text-[12.5px]">
-            {pending ? t.statusTyping : t.statusOnline}
+            {statusLabel(t, pending, send.step !== null)}
           </Text>
         </View>
         {!isEmpty ? (
@@ -463,12 +463,14 @@ export default function AssistantScreen() {
               placeholder={t.inputPlaceholder}
               placeholderTextColor={colors.ink['400']}
               accessibilityLabel={t.inputPlaceholder}
+              testID="assistant-input"
               className="border-line text-ink-800 bg-surface h-12 flex-1 rounded-full border-[1.5px] px-5 text-[14.5px]"
             />
             {hasText ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t.send}
+                testID="assistant-send"
                 disabled={!canSend}
                 onPress={() => dispatch(input)}
                 className={cn(
@@ -530,6 +532,17 @@ type Messages = ReturnType<typeof useI18n>['messages']
 type UpsellCopy = { title: string; body: string; action: string }
 
 // Without a store-approved checkout, a call to buy elsewhere breaks App Store 3.1.1.
+function statusLabel(
+  t: Messages['assistant'],
+  pending: boolean,
+  working: boolean,
+): string {
+  if (!pending) {
+    return t.statusOnline
+  }
+  return working ? t.statusWorking : t.statusTyping
+}
+
 function upsellCopy(
   t: Messages['assistant'],
   variant: UpsellVariant,
@@ -564,7 +577,10 @@ function UpsellCard({
   const t = messages.assistant
   const copy = upsellCopy(t, variant, Boolean(onAction))
   return (
-    <View className="bg-brand-600 flex-row items-center gap-4 rounded-[18px] p-[22px]">
+    <View
+      testID={`assistant-upsell-${variant}`}
+      className="bg-brand-600 flex-row items-center gap-4 rounded-[18px] p-[22px]"
+    >
       <View className="min-w-0 flex-1">
         <View className="h-6 justify-center self-start rounded-full bg-white/20 px-2.5">
           <Text className="text-[11px] font-bold text-white">

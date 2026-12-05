@@ -15,5 +15,6 @@ const client = createApiClient({
 
 export const apiRequest = client.request
 export const apiRequestPage = client.requestPage
+export const apiRequestWithProgress = client.requestWithProgress
 
 export { ApiError, type ApiPage } from '@lifedeck/client'
