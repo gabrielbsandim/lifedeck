@@ -40,13 +40,12 @@ describe('getList', () => {
     await expect(getList(ID.list, null)).rejects.toThrow(NotFoundError)
   })
 
-  it('exposes a link-shared list to anyone', async () => {
+  it('keeps a link-shared list closed without the share token', async () => {
     const { createList, getList } = setup()
     await createList(ID.user, { title: 'Wedding', visibility: 'link' })
 
-    const view = await getList(ID.list, null)
-
-    expect(view.visibility).toBe('link')
+    await expect(getList(ID.list, null)).rejects.toThrow(NotFoundError)
+    await expect(getList(ID.list, ID.otherUser)).rejects.toThrow(NotFoundError)
   })
 
   it('throws NotFoundError when the list is missing', async () => {

@@ -5,6 +5,7 @@ import { ForbiddenError, NotFoundError } from '@/errors/use-case-error'
 import { InMemoryTaskRepository } from '@/testing/in-memory-task-repository'
 import { InMemoryListRepository } from '@/testing/in-memory-list-repository'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { otherUserAs } from '@/testing/list-member-fixture'
 import { FixedClock, ID, SequentialIdGenerator } from '@/testing/fakes'
 
 const NOW = new Date('2026-06-21T10:00:00.000Z')
@@ -66,9 +67,10 @@ describe('createTask', () => {
     ).rejects.toThrow(NotFoundError)
   })
 
-  it('forbids editing a link-shared list owned by someone else', async () => {
-    const { lists, createTask } = setup()
-    await lists.save(makeList('link'))
+  it('forbids a viewer from adding a task', async () => {
+    const { lists, memberships, createTask } = setup()
+    await lists.save(makeList())
+    await memberships.save(otherUserAs('viewer', NOW))
 
     await expect(
       createTask(ID.otherUser, { listId: ID.list, title: 'X' }),

@@ -1,5 +1,5 @@
 import { asEntityId } from '@lifedeck/domain'
-import { resolveListAccess } from '@/access/list-access'
+import { isHiddenTask, resolveListAccess } from '@/access/list-access'
 import { ForbiddenError, NotFoundError } from '@/errors/use-case-error'
 import type { ListRepository } from '@/ports/list-repository'
 import type { MembershipRepository } from '@/ports/membership-repository'
@@ -39,6 +39,9 @@ export function makeDeleteSubtask({
     }
     const access = await resolveListAccess(list, requesterId, memberships)
     if (!access.canRead) {
+      throw new NotFoundError('Subtask')
+    }
+    if (isHiddenTask(list, task, requesterId)) {
       throw new NotFoundError('Subtask')
     }
     if (!access.canEdit) {

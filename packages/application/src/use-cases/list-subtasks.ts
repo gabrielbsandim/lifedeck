@@ -1,7 +1,7 @@
 import { asEntityId } from '@lifedeck/domain'
 import { type SubtaskView } from '@/dtos/subtask-dto'
 import { toSubtaskView } from '@/mappers/subtask-mapper'
-import { resolveListAccess } from '@/access/list-access'
+import { isHiddenTask, resolveListAccess } from '@/access/list-access'
 import { NotFoundError } from '@/errors/use-case-error'
 import type { ListRepository } from '@/ports/list-repository'
 import type { MembershipRepository } from '@/ports/membership-repository'
@@ -36,6 +36,9 @@ export function makeListSubtasks({
     }
     const access = await resolveListAccess(list, requesterId, memberships)
     if (!access.canRead) {
+      throw new NotFoundError('Task')
+    }
+    if (isHiddenTask(list, task, requesterId)) {
       throw new NotFoundError('Task')
     }
 

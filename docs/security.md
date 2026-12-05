@@ -40,8 +40,14 @@ Security is a first-class requirement, not a later hardening pass.
   Reading or joining via a share token additionally requires the list's
   `visibility` to be `link` (fail-closed), so making a list private invalidates
   outstanding tokens.
-- Item-level visibility lets a user keep specific daily-list items private even on
-  a shared list.
+- `visibility: 'link'` on its own grants nothing. The list id is not a
+  credential: `resolveListAccess` answers only for the owner and for members,
+  and a reader without an account goes through `GET /api/v1/shared/{token}`,
+  which checks the token on every request. Revoking a link or removing a member
+  therefore closes the list at once.
+- Item-level visibility lets a user keep specific items private even on a shared
+  list. A private task is the owner's alone: other members cannot list, edit or
+  delete it, nor read or change its steps (`isHiddenTask`).
 
 ## Transport and platform
 

@@ -6,6 +6,7 @@ import { InMemorySubtaskRepository } from '@/testing/in-memory-subtask-repositor
 import { InMemoryTaskRepository } from '@/testing/in-memory-task-repository'
 import { InMemoryListRepository } from '@/testing/in-memory-list-repository'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { otherUserAs } from '@/testing/list-member-fixture'
 import { FakeUnitOfWork, ID } from '@/testing/fakes'
 
 const NOW = new Date('2026-06-21T10:00:00.000Z')
@@ -109,12 +110,25 @@ describe('reorderSubtasks', () => {
     ).rejects.toThrow(NotFoundError)
   })
 
-  it('forbids reordering in a link-shared list the user does not own', async () => {
+  it('forbids a viewer from reordering', async () => {
     const ctx = setup()
-    await ctx.lists.save(makeList('link'))
+    await ctx.lists.save(makeList())
     await ctx.tasks.save(makeTask())
+    await ctx.memberships.save(otherUserAs('viewer', NOW))
     await expect(
       ctx.reorderSubtasks(ID.otherUser, ID.task, { subtaskIds: [] }),
     ).rejects.toThrow(ForbiddenError)
+  })
+
+  it('hides a private task from an editor who is not the owner', async () => {
+    const ctx = setup()
+    await ctx.lists.save(makeList())
+    const task = makeTask()
+    task.setPrivacy(true)
+    await ctx.tasks.save(task)
+    await ctx.memberships.save(otherUserAs('editor', NOW))
+    await expect(
+      ctx.reorderSubtasks(ID.otherUser, ID.task, { subtaskIds: [] }),
+    ).rejects.toThrow(NotFoundError)
   })
 })

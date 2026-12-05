@@ -7,6 +7,7 @@ import { ForbiddenError, NotFoundError } from '@/errors/use-case-error'
 import { InMemoryListRepository } from '@/testing/in-memory-list-repository'
 import { InMemoryTaskRepository } from '@/testing/in-memory-task-repository'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { otherUserAs } from '@/testing/list-member-fixture'
 import { FixedClock, ID, SequentialIdGenerator } from '@/testing/fakes'
 
 const T1 = asEntityId('11111111-1111-4111-8111-111111111111')
@@ -72,5 +73,15 @@ describe('deleteTask', () => {
     )
 
     await expect(deleteTask(ID.otherUser, T1)).rejects.toThrow(ForbiddenError)
+  })
+
+  it('hides a private task from an editor who is not the owner', async () => {
+    const { tasks, deleteTask, memberships } = await setup()
+    await memberships.save(otherUserAs('editor', NOW))
+    const task = await tasks.findById(T1)
+    task?.setPrivacy(true)
+
+    await expect(deleteTask(ID.otherUser, T1)).rejects.toThrow(NotFoundError)
+    expect(await tasks.findById(T1)).not.toBeNull()
   })
 })

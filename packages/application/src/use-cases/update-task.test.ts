@@ -6,6 +6,7 @@ import { ForbiddenError, NotFoundError } from '@/errors/use-case-error'
 import { InMemoryTaskRepository } from '@/testing/in-memory-task-repository'
 import { InMemoryListRepository } from '@/testing/in-memory-list-repository'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { otherUserAs } from '@/testing/list-member-fixture'
 import { InMemoryUserRepository } from '@/testing/in-memory-user-repository'
 import { InMemoryNotificationRepository } from '@/testing/in-memory-notification-repository'
 import { testPublishNotification } from '@/testing/test-publish-notification'
@@ -233,10 +234,21 @@ describe('updateTask', () => {
     ).rejects.toThrow(NotFoundError)
   })
 
-  it('forbids editing on a link-shared list owned by someone else', async () => {
-    const { updateTask } = await setup('link')
+  it('forbids a viewer from editing', async () => {
+    const { updateTask, memberships } = await setup()
+    await memberships.save(otherUserAs('viewer', NOW))
     await expect(
       updateTask(ID.otherUser, ID.task, { title: 'X' }),
     ).rejects.toThrow(ForbiddenError)
+  })
+
+  it('hides a private task from an editor who is not the owner', async () => {
+    const { updateTask, memberships } = await setup()
+    await memberships.save(otherUserAs('editor', NOW))
+    await updateTask(ID.user, ID.task, { isPrivate: true })
+
+    await expect(
+      updateTask(ID.otherUser, ID.task, { title: 'X' }),
+    ).rejects.toThrow(NotFoundError)
   })
 })

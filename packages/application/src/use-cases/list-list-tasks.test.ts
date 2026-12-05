@@ -56,11 +56,11 @@ describe('listListTasks', () => {
     expect(views[0]).toMatchObject({ title: 'Buy flowers' })
   })
 
-  it('lets anyone read the tasks of a link-shared list', async () => {
+  it('keeps the tasks of a link-shared list closed without the share token', async () => {
     const { lists, listListTasks } = setup()
     await lists.save(makeList('link'))
 
-    expect(await listListTasks(null, ID.list)).toEqual([])
+    await expect(listListTasks(null, ID.list)).rejects.toThrow(NotFoundError)
   })
 
   it('hides a private list from non-owners', async () => {
