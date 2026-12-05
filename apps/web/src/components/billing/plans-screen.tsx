@@ -19,7 +19,7 @@ import {
   type Interval,
   type Market,
   type PaidPlan,
-} from '@/lib/billing/prices'
+} from '@lifedeck/client'
 import { CheckoutDialog } from '@/components/billing/checkout-dialog'
 import '@/components/billing/plans.css'
 

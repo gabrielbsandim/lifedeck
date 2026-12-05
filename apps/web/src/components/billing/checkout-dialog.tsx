@@ -22,8 +22,8 @@ import {
   type Interval,
   type Market,
   type PaidPlan,
-} from '@/lib/billing/prices'
-import { planName } from '@/lib/billing/plan-display'
+} from '@lifedeck/client'
+import { planName } from '@lifedeck/client'
 import { SegmentedControl } from '@/components/settings/settings-ui'
 import { CheckIcon, CloseIcon } from '@/components/icons'
 

@@ -18,7 +18,7 @@ import {
   repeatInput,
   startInstant,
   weekdayIn,
-} from '@/lib/booking/series'
+} from '@lifedeck/client'
 import { RepeatFields, SeriesDates } from '@/components/booking/repeat-fields'
 import {
   CheckField,

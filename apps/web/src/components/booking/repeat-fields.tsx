@@ -1,11 +1,7 @@
 'use client'
 
 import type { SeriesPreviewView } from '@lifedeck/application'
-import {
-  sessionCounts,
-  toggleWeekday,
-  weekdayOptions,
-} from '@/lib/booking/series'
+import { sessionCounts, toggleWeekday, weekdayOptions } from '@lifedeck/client'
 import { formatSlotMoment } from '@/lib/booking/slot-days'
 
 const SELECT_CLASS =

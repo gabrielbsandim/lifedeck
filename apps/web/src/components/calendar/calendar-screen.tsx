@@ -10,12 +10,7 @@ import { useSession } from '@/lib/api/use-session'
 import { useBookings } from '@/lib/api/use-booking'
 import { bookedEventIds } from '@/lib/booking/host'
 import { browserTimeZone, todayIso } from '@/lib/api/dates'
-import {
-  groupByDay,
-  rangeFor,
-  stepAnchor,
-  weekDays,
-} from '@/lib/calendar/calendar-view'
+import { groupByDay, rangeFor, stepAnchor, weekDays } from '@lifedeck/client'
 import {
   useCalendarEvents,
   useDeleteCalendarEvent,

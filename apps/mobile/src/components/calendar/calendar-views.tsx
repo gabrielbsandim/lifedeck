@@ -8,7 +8,7 @@ import {
   eventColor,
   formatEventTime,
 } from '@/components/calendar/event-format'
-import { monthGrid } from '@/lib/calendar/calendar-view'
+import { monthGrid } from '@lifedeck/client'
 import { useI18n } from '@/lib/i18n/messages-provider'
 import { cn } from '@/lib/cn'
 import { useThemeColors } from '@/theme/tokens'

@@ -39,11 +39,7 @@ import {
 } from '@/components/settings/settings-ui'
 import { AccountActivityCard } from '@/components/settings/account-activity-card'
 import { AssistantMemoryCard } from '@/components/settings/assistant-memory-card'
-import {
-  planName,
-  renewLine,
-  subscriptionBadge,
-} from '@/lib/billing/plan-display'
+import { planName, renewLine, subscriptionBadge } from '@lifedeck/client'
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback

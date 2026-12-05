@@ -6,10 +6,15 @@ export default mergeConfig(
   defineConfig(
     createVitestConfig({
       environment: 'node',
-      coverageExclude: ['src/**/*.test.ts', 'src/**/index.ts'],
+      coverageExclude: [
+        'src/**/*.test.ts',
+        'src/**/index.ts',
+        'src/testing/**',
+      ],
     }),
   ),
   defineConfig({
+    test: { environmentMatchGlobs: [['src/hooks/**', 'jsdom']] },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button, cn, Dialog } from '@lifedeck/ui'
 import type { FreeSlotView } from '@lifedeck/application'
 import { useI18n } from '@/lib/i18n/messages-provider'
-import type { CalendarRange } from '@/lib/calendar/calendar-view'
+import type { CalendarRange } from '@lifedeck/client'
 import { useFindTime } from '@/lib/api/use-find-time'
 import { useCreateCalendarEvent } from '@/lib/api/use-calendar-events'
 

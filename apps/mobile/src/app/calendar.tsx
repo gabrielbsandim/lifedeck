@@ -28,12 +28,7 @@ import {
   useDeleteCalendarEvent,
 } from '@/lib/api/use-calendar-events'
 import { useSession } from '@/lib/api/use-session'
-import {
-  groupByDay,
-  rangeFor,
-  stepAnchor,
-  weekDays,
-} from '@/lib/calendar/calendar-view'
+import { groupByDay, rangeFor, stepAnchor, weekDays } from '@lifedeck/client'
 import { useI18n } from '@/lib/i18n/messages-provider'
 import { cn } from '@/lib/cn'
 import { useThemeColors } from '@/theme/tokens'

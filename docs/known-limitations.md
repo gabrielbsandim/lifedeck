@@ -67,8 +67,11 @@ left for a reason; none is a surprise.
   cookie security, logging and the Prisma client, and the `NEXT_PUBLIC_*`
   variables, which the build inlines. Outside production `appConfig()` parses
   the environment on every call, so a test can change a variable.
-- **Web and mobile duplicate about 1,670 lines** of screen logic across 21 file
-  pairs that should live in `@lifedeck/client`.
+- **Six web and mobile files still mirror each other**, about 385 lines:
+  session, sign-in, account, the assistant chat, device dates and the messages
+  provider. Each differs where the platform does (cookie or stored token, push
+  registration, reading a stream). The 15 data hooks and the calendar, booking
+  and price helpers both apps used to copy now live in `@lifedeck/client`.
 - **Not every route is on the shared wrapper.** 80 of 113 route files go
   through `route()`, each group moved behind its own route tests. The rest are
   sign-in and the other routes that run before a session exists, OAuth

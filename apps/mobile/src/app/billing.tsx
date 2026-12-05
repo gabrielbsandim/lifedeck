@@ -19,8 +19,8 @@ import {
   type Interval,
   type Market,
   type PaidPlan,
-} from '@/lib/billing/prices'
-import { planName } from '@/lib/billing/plan-display'
+} from '@lifedeck/client'
+import { planName } from '@lifedeck/client'
 import { useWebCheckout } from '@/lib/billing/use-web-checkout'
 import { useSession } from '@/lib/api/use-session'
 import { useI18n } from '@/lib/i18n/messages-provider'
