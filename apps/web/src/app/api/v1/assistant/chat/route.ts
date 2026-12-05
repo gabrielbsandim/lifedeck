@@ -101,6 +101,12 @@ export function POST(request: Request) {
           'The assistant is part of a paid plan.',
           403,
         )
+      case 'registration':
+        return fail(
+          'REGISTRATION_REQUIRED',
+          'Create an account to use AI features.',
+          403,
+        )
       case 'quota':
         return fail('QUOTA_EXCEEDED', 'Usage limit reached for now.', 429)
       case 'busy':

@@ -195,6 +195,7 @@ describe('V2 whatsapp assistant happy path', () => {
       usageMeter,
       ledger,
       resolvePlan: async () => 'pro',
+      isGuest: async () => false,
       ids,
       clock,
     })

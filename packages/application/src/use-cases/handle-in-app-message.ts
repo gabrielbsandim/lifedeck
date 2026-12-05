@@ -8,6 +8,7 @@ import {
   MediaUnderstandingUnavailableError,
   ModelRateLimitedError,
   QuotaExceededError,
+  RegistrationRequiredError,
 } from '@/errors/use-case-error'
 import type { AgentAction, AgentRunner } from '@/ports/agent-runner'
 import type { ConversationStore } from '@/ports/conversation-store'
@@ -48,7 +49,15 @@ export type InAppMessage =
 // successful reply carries text and action cards.
 export type InAppAssistantResult =
   | { status: 'reply'; text: string; actions: AgentAction[] }
-  | { status: 'denied' | 'quota' | 'unconfigured' | 'busy' | 'error' }
+  | {
+      status:
+        | 'denied'
+        | 'registration'
+        | 'quota'
+        | 'unconfigured'
+        | 'busy'
+        | 'error'
+    }
 
 type ConsumeCredits = (
   userId: string,
@@ -172,6 +181,9 @@ export function makeHandleInAppMessage({
     try {
       await consumeCredits(userId, operation)
     } catch (error) {
+      if (error instanceof RegistrationRequiredError) {
+        return { status: 'registration' }
+      }
       if (error instanceof QuotaExceededError) {
         return { status: 'quota' }
       }

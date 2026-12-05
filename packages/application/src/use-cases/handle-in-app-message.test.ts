@@ -5,6 +5,7 @@ import {
   MediaUnderstandingUnavailableError,
   ModelRateLimitedError,
   QuotaExceededError,
+  RegistrationRequiredError,
 } from '@/errors/use-case-error'
 import type { AgentAction, AgentReply } from '@/ports/agent-runner'
 import type { TurnLock } from '@/ports/turn-lock'
@@ -176,6 +177,23 @@ describe('handleInAppMessage', () => {
 
     expect(result).toEqual({ status: 'denied' })
     expect(ctx.consume).not.toHaveBeenCalled()
+    expect(ctx.run).not.toHaveBeenCalled()
+  })
+
+  it('asks a guest to register without running the agent', async () => {
+    const ctx = setup({
+      consumeCredits: async () => {
+        throw new RegistrationRequiredError()
+      },
+    })
+
+    const result = await ctx.handleInAppMessage({
+      userId: USER,
+      kind: 'text',
+      text: 'hi',
+    })
+
+    expect(result).toEqual({ status: 'registration' })
     expect(ctx.run).not.toHaveBeenCalled()
   })
 

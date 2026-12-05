@@ -40,6 +40,16 @@ export class MediaUnderstandingUnavailableError extends ApplicationError {
   }
 }
 
+// AI is metered per account, and a guest account costs nothing to make: a
+// guest would mint fresh credits at will.
+export class RegistrationRequiredError extends ApplicationError {
+  readonly code = 'REGISTRATION_REQUIRED'
+
+  constructor() {
+    super('Create an account to use AI features.')
+  }
+}
+
 export class QuotaExceededError extends ApplicationError {
   readonly code = 'QUOTA_EXCEEDED'
 

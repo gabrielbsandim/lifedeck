@@ -751,6 +751,9 @@ export type Messages = {
     quotaBody: string
     lockedBodyPlain: string
     quotaBodyPlain: string
+    guestTitle: string
+    guestBody: string
+    guestAction: string
     upgrade: string
   }
   auth: {

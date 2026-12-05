@@ -158,6 +158,7 @@ Use cases raise an `ApplicationError` (or a domain `DomainError`) carrying a
 | 400  | `MALFORMED_JSON`       | The request body is not JSON.                   |
 | 401  | `UNAUTHORIZED`         | Missing or invalid credentials.                 |
 | 403  | `FORBIDDEN`            | The caller may not change this resource.        |
+| 403  | `REGISTRATION_REQUIRED` | A guest asked for an AI feature; it needs an account. |
 | 404  | `NOT_FOUND`            | The requested resource is missing.              |
 | 409  | `SLOT_TAKEN`           | Another booking took the slot first.            |
 | 422  | `VALIDATION_ERROR`     | Request payload failed validation.              |

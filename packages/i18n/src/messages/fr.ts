@@ -827,6 +827,10 @@ export const fr: Messages = {
     lockedBodyPlain: 'Votre offre actuelle n’inclut pas l’assistant.',
     quotaBodyPlain:
       'L’offre gratuite inclut quelques conversations par jour. Revenez plus tard pour continuer.',
+    guestTitle: 'Crée ton compte pour utiliser l’assistant',
+    guestBody:
+      'Les fonctions d’IA demandent un compte. C’est gratuit, cela prend une minute et tout ce que tu as déjà ajouté est conservé.',
+    guestAction: 'Créer un compte',
     upgrade: 'Passer à Pro',
   },
   auth: {

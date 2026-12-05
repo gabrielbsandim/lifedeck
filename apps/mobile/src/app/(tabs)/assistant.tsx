@@ -53,7 +53,7 @@ type ChatItem =
   | { id: string; kind: 'assistant'; text: string }
   | { id: string; kind: 'card'; action: AssistantAction }
   | { id: string; kind: 'error' }
-  | { id: string; kind: 'upsell'; variant: 'locked' | 'quota' }
+  | { id: string; kind: 'upsell'; variant: UpsellVariant }
 
 let counter = 0
 function nextId(): string {
@@ -135,6 +135,16 @@ export default function AssistantScreen() {
           return next
         })
       } catch (error) {
+        if (
+          error instanceof ApiError &&
+          error.code === 'REGISTRATION_REQUIRED'
+        ) {
+          setItems(prev => [
+            ...prev,
+            { id: nextId(), kind: 'upsell', variant: 'guest' },
+          ])
+          return
+        }
         if (error instanceof ApiError && error.status === 403) {
           setLocked(true)
           setItems(prev => [
@@ -369,11 +379,20 @@ export default function AssistantScreen() {
               </AssistantRow>
             )
           }
+          if (item.variant === 'guest') {
+            return (
+              <UpsellCard
+                key={item.id}
+                variant="guest"
+                onAction={() => router.push('/profile')}
+              />
+            )
+          }
           return (
             <UpsellCard
               key={item.id}
               variant={item.variant}
-              onUpgrade={
+              onAction={
                 checkout.allowed ? () => router.push('/billing') : undefined
               }
             />
@@ -504,32 +523,46 @@ function AssistantRow({
   )
 }
 
+type UpsellVariant = 'locked' | 'quota' | 'guest'
+
+type Messages = ReturnType<typeof useI18n>['messages']
+
+type UpsellCopy = { title: string; body: string; action: string }
+
 // Without a store-approved checkout, a call to buy elsewhere breaks App Store 3.1.1.
-function bodyCopy(
-  t: {
-    lockedBody: string
-    quotaBody: string
-    lockedBodyPlain: string
-    quotaBodyPlain: string
-  },
-  variant: 'locked' | 'quota',
-  canUpgrade: boolean,
-): string {
-  if (variant === 'locked') {
-    return canUpgrade ? t.lockedBody : t.lockedBodyPlain
+function upsellCopy(
+  t: Messages['assistant'],
+  variant: UpsellVariant,
+  canAct: boolean,
+): UpsellCopy {
+  switch (variant) {
+    case 'locked':
+      return {
+        title: t.lockedTitle,
+        body: canAct ? t.lockedBody : t.lockedBodyPlain,
+        action: t.upgrade,
+      }
+    case 'quota':
+      return {
+        title: t.quotaTitle,
+        body: canAct ? t.quotaBody : t.quotaBodyPlain,
+        action: t.upgrade,
+      }
+    case 'guest':
+      return { title: t.guestTitle, body: t.guestBody, action: t.guestAction }
   }
-  return canUpgrade ? t.quotaBody : t.quotaBodyPlain
 }
 
 function UpsellCard({
   variant,
-  onUpgrade,
+  onAction,
 }: {
-  variant: 'locked' | 'quota'
-  onUpgrade?: () => void
+  variant: UpsellVariant
+  onAction?: () => void
 }) {
   const { messages } = useI18n()
   const t = messages.assistant
+  const copy = upsellCopy(t, variant, Boolean(onAction))
   return (
     <View className="bg-brand-600 flex-row items-center gap-4 rounded-[18px] p-[22px]">
       <View className="min-w-0 flex-1">
@@ -538,21 +571,17 @@ function UpsellCard({
             {t.planBadge}
           </Text>
         </View>
-        <Text className="mt-2 text-lg font-bold text-white">
-          {variant === 'locked' ? t.lockedTitle : t.quotaTitle}
-        </Text>
-        <Text className="mt-1 text-[13.5px] text-white/85">
-          {bodyCopy(t, variant, Boolean(onUpgrade))}
-        </Text>
+        <Text className="mt-2 text-lg font-bold text-white">{copy.title}</Text>
+        <Text className="mt-1 text-[13.5px] text-white/85">{copy.body}</Text>
       </View>
-      {onUpgrade ? (
+      {onAction ? (
         <Pressable
           accessibilityRole="button"
-          onPress={onUpgrade}
+          onPress={onAction}
           className="h-[42px] justify-center rounded-full bg-white px-5"
         >
           <Text className="text-brand-700 text-[14px] font-semibold">
-            {t.upgrade}
+            {copy.action}
           </Text>
         </Pressable>
       ) : null}

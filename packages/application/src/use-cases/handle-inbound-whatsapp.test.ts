@@ -19,6 +19,7 @@ import {
   MediaUnderstandingUnavailableError,
   ModelRateLimitedError,
   QuotaExceededError,
+  RegistrationRequiredError,
 } from '@/errors/use-case-error'
 import { FixedClock, ID } from '@/testing/fakes'
 import {
@@ -306,6 +307,28 @@ describe('handleInboundWhatsApp', () => {
 
     expect(result).toEqual({ action: 'quota' })
     expect(ctx.sendText).toHaveBeenCalledWith(FROM, ASSISTANT_QUOTA_MESSAGE)
+    expect(ctx.run).not.toHaveBeenCalled()
+  })
+
+  it('tells a guest to create an account and runs nothing', async () => {
+    const ctx = setup({
+      consumeCredits: async () => {
+        throw new RegistrationRequiredError()
+      },
+    })
+    await verified(ctx.channelIdentities)
+
+    const result = await ctx.handleInboundWhatsApp({
+      from: FROM,
+      kind: 'text',
+      text: 'hi',
+    })
+
+    expect(result).toEqual({ action: 'registration' })
+    expect(ctx.sendText).toHaveBeenCalledWith(
+      FROM,
+      WHATSAPP_COPY.en.assistantGuest,
+    )
     expect(ctx.run).not.toHaveBeenCalled()
   })
 

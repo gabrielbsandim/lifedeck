@@ -1,3 +1,4 @@
+import { asEntityId } from '@lifedeck/domain'
 import {
   makeCancelSubscription,
   makeConsumeCredits,
@@ -95,6 +96,9 @@ export function buildBilling({
       usageMeter,
       ledger: usageEvents,
       resolvePlan,
+      // An id with no user row is treated as a guest: nothing to bill against.
+      isGuest: async userId =>
+        (await users.findById(asEntityId(userId)))?.isGuest ?? true,
       ids,
       clock,
     }),

@@ -803,6 +803,10 @@ export const en: Messages = {
     lockedBodyPlain: 'Your current plan does not include the assistant.',
     quotaBodyPlain:
       'The free plan includes a few conversations per day. Come back later to keep chatting.',
+    guestTitle: 'Create your account to use the assistant',
+    guestBody:
+      'AI features need an account. It is free, takes a minute and keeps everything you already added.',
+    guestAction: 'Create account',
     upgrade: 'Upgrade to Pro',
   },
   auth: {

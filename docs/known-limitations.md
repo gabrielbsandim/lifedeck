@@ -29,9 +29,6 @@ left for a reason; none is a surprise.
 - **The confirmation gate does not read intent.** It proves nothing is deleted
   in the turn that proposed it. Whether the next message meant yes is still the
   model's reading.
-- **Guests can farm credits.** The guest limiter allows five guest accounts
-  per minute per IP and each one starts with free credits. Closing it changes
-  the onboarding, so it is a product decision.
 - **No provider fallback and no streaming.** A provider outage fails the turn
   (the credit is refunded). Replies arrive whole.
 - **The capability suite is small and not a guarantee.** The eight scenarios it

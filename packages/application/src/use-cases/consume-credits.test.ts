@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { asEntityId, type Plan } from '@lifedeck/domain'
-import { QuotaExceededError } from '@/errors/use-case-error'
+import {
+  QuotaExceededError,
+  RegistrationRequiredError,
+} from '@/errors/use-case-error'
 import { InMemoryUsageMeter } from '@/testing/in-memory-usage-meter'
 import { InMemoryUsageEventLedger } from '@/testing/in-memory-usage-event-ledger'
 import { makeConsumeCredits } from '@/use-cases/consume-credits'
@@ -9,13 +12,14 @@ const NOW = new Date('2026-06-24T10:00:00.000Z')
 const USER_ID = 'bbbbbbbb-bbbb-4bbb-9bbb-bbbbbbbbbbbb'
 const ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 
-function setup(plan: Plan) {
+function setup(plan: Plan, isGuest = false) {
   const usageMeter = new InMemoryUsageMeter()
   const ledger = new InMemoryUsageEventLedger()
   const consume = makeConsumeCredits({
     usageMeter,
     ledger,
     resolvePlan: async () => plan,
+    isGuest: async () => isGuest,
     ids: { generate: () => asEntityId(ID) },
     clock: { now: () => NOW },
   })
@@ -31,6 +35,19 @@ describe('consumeCredits', () => {
     expect(ledger.events).toHaveLength(1)
     expect(ledger.events[0]?.operation).toBe('listGeneration')
     expect(ledger.events[0]?.credits).toBe(1)
+  })
+
+  it('spends nothing for a guest, whatever the plan', async () => {
+    const { usageMeter, ledger, consume } = setup('free', true)
+
+    await expect(consume(USER_ID, 'listGeneration')).rejects.toBeInstanceOf(
+      RegistrationRequiredError,
+    )
+    expect(await usageMeter.current(USER_ID)).toEqual({
+      fiveHour: 0,
+      weekly: 0,
+    })
+    expect(ledger.events).toHaveLength(0)
   })
 
   it('weights premium-model operations by their credit cost', async () => {
@@ -81,6 +98,7 @@ describe('consumeCredits', () => {
       },
       ledger,
       resolvePlan: async () => 'pro',
+      isGuest: async () => false,
       ids: { generate: () => asEntityId(ID) },
       clock: { now: () => NOW },
     })

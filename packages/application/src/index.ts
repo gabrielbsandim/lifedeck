@@ -71,6 +71,7 @@ export {
   NotFoundError,
   ForbiddenError,
   QuotaExceededError,
+  RegistrationRequiredError,
   MediaUnderstandingUnavailableError,
   SlotTakenError,
   UnsupportedVideoAccountError,
