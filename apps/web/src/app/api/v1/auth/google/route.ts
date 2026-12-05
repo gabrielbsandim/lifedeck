@@ -10,17 +10,14 @@ import {
   OAUTH_STATE_COOKIE,
   oauthStateCookieOptions,
 } from '@/server/session/oauth-state'
-import { isPkceChallenge, nativeAuthState } from '@/server/session/native-auth'
+import { nativeAuthState } from '@/server/session/native-auth'
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams
   // `platform=native` marks the state so the callback hands the session to the
   // app over a single-use code instead of setting a browser cookie.
   const native = params.get('platform') === 'native'
-  const challenge = params.get('challenge')
-  const state = native
-    ? nativeAuthState(isPkceChallenge(challenge) ? challenge : undefined)
-    : randomUUID()
+  const state = native ? nativeAuthState(params.get('challenge')) : randomUUID()
   const url = getContainer().getGoogleAuthUrl(state)
 
   const response = NextResponse.redirect(url)
