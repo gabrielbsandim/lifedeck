@@ -590,7 +590,7 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
           variant="ghost"
           className="border-line h-9 border"
           isLoading={signOut.isPending}
-          onPress={() => signOut.mutate(undefined, { onSuccess: onSignedOut })}
+          onPress={() => signOut.mutate('device', { onSuccess: onSignedOut })}
         >
           {messages.auth.signOut}
         </Button>

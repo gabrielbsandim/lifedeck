@@ -168,7 +168,7 @@ describe('account hooks', () => {
     const fetchMock = mockFetchOnce({ data: { signedOut: true } })
     const { Wrapper } = createWrapper()
     const { result } = renderHook(() => useSignOut(), { wrapper: Wrapper })
-    await result.current.mutateAsync(undefined)
+    await result.current.mutateAsync('device')
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/sessions',
       expect.objectContaining({ method: 'DELETE' }),
