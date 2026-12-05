@@ -7,7 +7,10 @@ import { appConfig } from '@/server/config'
 // The URL is public, so anyone can send a bad signature: one report per
 // provider per window keeps a flood from becoming a flood of alerts.
 const QUIET_MS = 10 * 60_000
-const COUNT_TTL_SECONDS = 8 * 24 * 60 * 60
+const COUNT_DAYS = 8
+const COUNT_TTL_SECONDS = COUNT_DAYS * 24 * 60 * 60
+const DAY_MS = 24 * 60 * 60_000
+export const BILLING_PROVIDERS = ['stripe', 'asaas'] as const
 const lastReport = new Map<string, number>()
 
 let client: Redis | null | undefined
@@ -69,6 +72,37 @@ export async function reportRejectedWebhook(
     extra: { rejectedToday },
     fingerprint: ['billing-webhook-rejected', provider],
   })
+}
+
+export type RejectedWebhookDay = {
+  day: string
+  provider: string
+  rejected: number
+}
+
+// Every day a counter can still exist for, newest first, zeros included, so a
+// quiet week reads as quiet and not as missing. Null when nothing is counting.
+export async function readRejectedWebhooks(
+  now = Date.now(),
+): Promise<RejectedWebhookDay[] | null> {
+  const redis = getRedis()
+  if (!redis) {
+    return null
+  }
+  const slots = Array.from({ length: COUNT_DAYS }, (_, back) =>
+    BILLING_PROVIDERS.map(provider => ({
+      provider,
+      key: rejectedWebhookKey(provider, now - back * DAY_MS),
+    })),
+  ).flat()
+  const counts = await redis.mget<(number | string | null)[]>(
+    ...slots.map(slot => slot.key),
+  )
+  return slots.map(({ provider, key }, index) => ({
+    day: key.slice(key.lastIndexOf('/') + 1),
+    provider,
+    rejected: Number(counts[index] ?? 0),
+  }))
 }
 
 export function resetWebhookAlerts(): void {
