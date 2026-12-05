@@ -1,7 +1,5 @@
 import { type VideoProviderName } from '@lifedeck/domain'
 import {
-  makeAssistantTools,
-  makeBookingAssistantTools,
   makeAudited,
   makeDeliverReminder,
   makeSendProactiveMessage,
@@ -10,10 +8,6 @@ import {
   makeSendDailyBrief,
   makeEnqueueNudges,
   makeSendNudge,
-  makeStartWhatsappPairing,
-  makeGetWhatsappChannel,
-  makeHandleInboundWhatsApp,
-  makeHandleInAppMessage,
   makeBookingCalendarSync,
   DAILY_DIGEST_JOB,
   DAILY_BRIEF_JOB,
@@ -29,9 +23,6 @@ import {
   makeSetCarryOverMode,
   makeSetReminderPreferences,
   makeSetTimezone,
-  makeSetAssistantProfile,
-  makeGetAssistantHistory,
-  makeClearAssistantHistory,
   makeSetAvatar,
   makeRemoveAvatar,
   type AnalyticsRepository,
@@ -118,12 +109,9 @@ import {
   NoopJobScheduler,
   createDispatchWatermark,
   createMessagingChannel,
-  createAgentRunner,
   createConversationStore,
   createWhatsappSessionWindow,
   createTurnLock,
-  createPairingGuessLimiter,
-  createPendingActionStore,
   createTranscriber,
   createVisionReader,
   createPushSender,
@@ -154,11 +142,9 @@ import {
   whatsappTemplate,
 } from '@/server/whatsapp-templates'
 import { log } from '@/server/api/logger'
-import { assistantTracer } from '@/server/assistant-tracer'
 import { auditContainer, withRequestId } from '@/server/audit'
 import { SITE_NAME, siteUrl } from '@/lib/site'
 import { buildBooking, type BookingContainer } from '@/server/booking-container'
-import { isFeatureEnabled } from '@/server/api/features'
 import {
   buildAppleGrants,
   buildAppleIdentityVerifier,
@@ -168,6 +154,10 @@ import {
 } from '@/server/identity-container'
 import { buildTasks, type TasksContainer } from '@/server/tasks-container'
 import { buildHabits, type HabitsContainer } from '@/server/habits-container'
+import {
+  buildAssistant,
+  type AssistantContainer,
+} from '@/server/assistant-container'
 import {
   buildNotifications,
   type NotificationsContainer,
@@ -183,15 +173,13 @@ export type Container = IdentityContainer &
   BillingContainer &
   CalendarContainer &
   HabitsContainer &
+  AssistantContainer &
   TasksContainer & {
     deleteUser: ReturnType<typeof makeDeleteUser>
     exportUserData: ReturnType<typeof makeExportUserData>
     setCarryOverMode: ReturnType<typeof makeSetCarryOverMode>
     setReminderPreferences: ReturnType<typeof makeSetReminderPreferences>
     setTimezone: ReturnType<typeof makeSetTimezone>
-    setAssistantProfile: ReturnType<typeof makeSetAssistantProfile>
-    getAssistantHistory: ReturnType<typeof makeGetAssistantHistory>
-    clearAssistantHistory: ReturnType<typeof makeClearAssistantHistory>
     setAvatar: ReturnType<typeof makeSetAvatar>
     removeAvatar: ReturnType<typeof makeRemoveAvatar>
     sendNudge: ReturnType<typeof makeSendNudge>
@@ -208,10 +196,6 @@ export type Container = IdentityContainer &
       checkins: number
       nudges: number
     }>
-    startWhatsappPairing: ReturnType<typeof makeStartWhatsappPairing>
-    getWhatsappChannel: ReturnType<typeof makeGetWhatsappChannel>
-    handleInboundWhatsApp: ReturnType<typeof makeHandleInboundWhatsApp>
-    handleInAppMessage: ReturnType<typeof makeHandleInAppMessage>
     booking: BookingContainer
   }
 
@@ -511,7 +495,6 @@ function build(
   const { consumeCredits, refundCredits } = billing
   const entitlementService = billing.entitlements
   const weatherProvider = new OpenMeteoWeatherProvider()
-  const setAssistantProfile = makeSetAssistantProfile({ users })
   const proactiveDailyCap = Number(process.env.PROACTIVE_DAILY_CAP?.trim()) || 3
   const proactiveSendGuard = createProactiveSendGuard(proactiveDailyCap)
   const sendDailyBrief = makeSendDailyBrief({
@@ -612,51 +595,47 @@ function build(
       ...booking.jobHandlers,
     },
   })
-  const bookingAssistantTools = makeBookingAssistantTools({
+  const assistant = buildAssistant({
     users,
-    clock,
-    appUrl: siteUrl(),
-    getBookingSetup: booking.getSetup,
-    listBookingClients: booking.listClients,
-    upsertBookingClient: booking.upsertClient,
-    listHostBookingSlots: booking.listHostSlots,
-    listBookings: booking.listBookings,
-    createBookingForClient: booking.createForClient,
-    cancelBooking: booking.cancel,
-    rescheduleBooking: booking.reschedule,
-    bookingSeries: booking.series,
-  })
-  const assistantTools = makeAssistantTools({
-    users,
-    clock,
+    channelIdentities,
+    conversations,
+    messaging,
+    whatsappSession,
+    turnLock,
+    transcriber,
+    visionReader,
     weather: weatherProvider,
-    getDailyBoard,
-    listUserLists,
-    listListTasks,
-    listCalendarEvents,
-    findFreeSlots,
-    createTask,
-    updateTask,
-    deleteTask,
-    bringTaskToToday,
-    createList,
-    createSubtask,
-    updateSubtask,
-    createCalendarEvent,
-    updateCalendarEvent,
-    updateCalendarOccurrence,
-    deleteCalendarOccurrence,
-    deleteCalendarEvent,
-    setAssistantProfile,
-    createHabit,
-    listHabits,
-    logHabit,
-    booking: bookingAssistantTools,
-  })
-  const agent = createAgentRunner(assistantTools, {
-    disabled: isFeatureEnabled('booking') ? [] : ['booking'],
-    pendingActions: createPendingActionStore(),
-    tracer: assistantTracer,
+    entitlements: entitlementService,
+    consumeCredits,
+    refundCredits,
+    codes,
+    ids,
+    clock,
+    logger: appLogger,
+    appUrl: siteUrl(),
+    booking,
+    tools: {
+      getDailyBoard,
+      listUserLists,
+      listListTasks,
+      listCalendarEvents,
+      findFreeSlots,
+      createTask,
+      updateTask,
+      deleteTask,
+      bringTaskToToday,
+      createList,
+      createSubtask,
+      updateSubtask,
+      createCalendarEvent,
+      updateCalendarEvent,
+      updateCalendarOccurrence,
+      deleteCalendarOccurrence,
+      deleteCalendarEvent,
+      createHabit,
+      listHabits,
+      logHabit,
+    },
   })
   const identity = buildIdentity({
     users,
@@ -679,6 +658,7 @@ function build(
     ...taskBoard,
     ...notificationCenter,
     ...identity,
+    ...assistant,
     deleteUser: makeDeleteUser({
       users,
       conversations,
@@ -702,9 +682,6 @@ function build(
     setCarryOverMode: makeSetCarryOverMode({ users }),
     setReminderPreferences: makeSetReminderPreferences({ users }),
     setTimezone: makeSetTimezone({ users }),
-    setAssistantProfile,
-    getAssistantHistory: makeGetAssistantHistory({ conversations }),
-    clearAssistantHistory: makeClearAssistantHistory({ conversations }),
     setAvatar: makeSetAvatar({ users, fileStorage }),
     removeAvatar: makeRemoveAvatar({ users, fileStorage }),
     ...habitTracker,
@@ -729,41 +706,6 @@ function build(
     ...billing,
     ...calendar,
     runScheduledFanOut,
-    startWhatsappPairing: makeStartWhatsappPairing({
-      channelIdentities,
-      codes,
-      ids,
-      clock,
-    }),
-    getWhatsappChannel: makeGetWhatsappChannel({ channelIdentities }),
-    handleInboundWhatsApp: makeHandleInboundWhatsApp({
-      channelIdentities,
-      users,
-      messaging,
-      entitlements: entitlementService,
-      consumeCredits,
-      refundCredits,
-      agent,
-      conversations,
-      transcriber,
-      visionReader,
-      clock,
-      logger: appLogger,
-      whatsappSession,
-      turnLock,
-      pairingGuesses: createPairingGuessLimiter(),
-    }),
-    handleInAppMessage: makeHandleInAppMessage({
-      entitlements: entitlementService,
-      consumeCredits,
-      refundCredits,
-      agent,
-      conversations,
-      transcriber,
-      visionReader,
-      logger: appLogger,
-      turnLock,
-    }),
     booking,
   })
 }
