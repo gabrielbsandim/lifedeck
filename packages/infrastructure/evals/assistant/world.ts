@@ -279,16 +279,21 @@ export async function createWorld() {
   // A tool that throws reaches the model as an error it can only apologize for,
   // so the failures are kept to tell a harness bug from a model mistake.
   const toolErrors: string[] = []
+  // Every call with its arguments: a wrong answer is often a right tool called
+  // with an invented id or a too narrow range, which the tool names alone hide.
+  const toolTrace: string[] = []
   const tools = new Proxy(real, {
     get: (target, name: keyof AssistantTools) => {
       const method = target[name] as (...args: unknown[]) => Promise<unknown>
-      return async (...args: unknown[]) =>
-        method(...args).catch((error: unknown) => {
+      return async (...args: unknown[]) => {
+        toolTrace.push(`${String(name)}(${JSON.stringify(args.slice(1))})`)
+        return method(...args).catch((error: unknown) => {
           toolErrors.push(
             `${String(name)}(${JSON.stringify(args.slice(1))}): ${error instanceof Error ? error.message : String(error)}`,
           )
           throw error
         })
+      }
     },
   })
 
@@ -297,6 +302,7 @@ export async function createWorld() {
     strangerId,
     tools,
     toolErrors,
+    toolTrace,
     // Ids a seed hands to a later message or check of the same scenario.
     refs: {} as Record<string, string>,
     openBookingPage,

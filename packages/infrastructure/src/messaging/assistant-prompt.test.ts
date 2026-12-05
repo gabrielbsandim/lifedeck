@@ -13,7 +13,7 @@ describe('prompt version', () => {
     expect({
       version: PROMPT_VERSION,
       fingerprint: promptFingerprint(),
-    }).toEqual({ version: '2026-12-04.1', fingerprint: '2ebcac95caa3' })
+    }).toEqual({ version: '2026-12-05.1', fingerprint: '62fd4ba8d314' })
   })
 })
 

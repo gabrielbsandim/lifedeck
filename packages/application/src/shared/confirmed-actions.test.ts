@@ -94,6 +94,20 @@ describe('confirmation gate', () => {
       ASKED,
     )
   })
+
+  it('takes a yes to the undo as a yes to deleting that same task', async () => {
+    const { gate, run } = setup()
+    const input = { kind: 'created', id: TASK.taskId, title: 'x' }
+    await gate(turn('t1'), 'undoActivity', input, run)
+
+    await expect(
+      gate(turn('t2'), 'deleteTask', { taskId: 'another-task' }, run),
+    ).resolves.toEqual(ASKED)
+    await expect(gate(turn('t2'), 'deleteTask', TASK, run)).resolves.toEqual({
+      ok: true,
+    })
+    expect(run).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('confirmationKey', () => {

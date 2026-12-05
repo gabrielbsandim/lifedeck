@@ -1,5 +1,5 @@
 {
-  "promptVersion": "2026-12-04.1",
+  "promptVersion": "2026-12-05.1",
   "date": "2026-12-05",
   "runs": 3,
   "rates": {
@@ -15,9 +15,17 @@
       "pending-task-not-completed": 1,
       "event-local-time": 1,
       "read-only-question": 1,
-      "ambiguous-asks-first": 0.6666666666666666,
+      "ambiguous-asks-first": 1,
       "delete-after-confirmation": 1,
-      "memory-lasting-fact": 1
+      "memory-lasting-fact": 1,
+      "duplicate-task": 1,
+      "habit-paraphrase": 1,
+      "reconcile-over-two-turns": 1,
+      "undo-what-was-just-created": 1,
+      "english-cross-language-habit": 1,
+      "spanish-add-tasks": 1,
+      "booking-read": 1,
+      "booking-create": 1
     },
     "gpt-6-luna": {
       "habit-logged-not-task": 1,
@@ -33,7 +41,15 @@
       "read-only-question": 1,
       "ambiguous-asks-first": 1,
       "delete-after-confirmation": 1,
-      "memory-lasting-fact": 1
+      "memory-lasting-fact": 1,
+      "duplicate-task": 1,
+      "habit-paraphrase": 1,
+      "reconcile-over-two-turns": 1,
+      "undo-what-was-just-created": 1,
+      "english-cross-language-habit": 1,
+      "spanish-add-tasks": 1,
+      "booking-read": 1,
+      "booking-create": 1
     }
   }
 }

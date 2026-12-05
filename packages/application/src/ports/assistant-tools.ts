@@ -326,7 +326,14 @@ export interface AssistantTools extends BookingAssistantTools {
   // a confirmation with nothing recorded at all).
   logActivity(
     userId: string,
-    input: { title: string; date?: string; as?: AssistantActivityTarget },
+    input: {
+      title: string
+      date?: string
+      as?: AssistantActivityTarget
+      // The same activity in other words or languages, tried when the title
+      // itself matches nothing ("went to the gym" against the habit "Academia").
+      alsoKnownAs?: readonly string[]
+    },
   ): Promise<AssistantActivityLog>
   // Reverts one logActivity result, so "no, that was the walk" undoes the habit
   // log instead of leaving it and adding a second record next to it.

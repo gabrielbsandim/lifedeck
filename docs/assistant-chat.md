@@ -227,7 +227,9 @@ model out of it. The server enforces it instead
   model cannot ask and answer for itself, however many steps it takes.
 - The pending action is keyed by user, tool and target (the id, plus the scope
   or the new time). Free text such as a cancel reason is left out. It is used
-  once.
+  once. Undoing a task `logActivity` created deletes that task, so it shares
+  its key with `deleteTask` on the same id: models ask with one and come back
+  with the other.
 - A confirmation request is not an action: no card, no action log entry, and a
   reply that claims the deletion happened is caught by the unbacked claim check.
 
