@@ -550,6 +550,7 @@ function build(
   })
 
   const videoProviders = buildVideoProviders(config)
+  const videoConnections = new PrismaVideoConnectionRepository(db)
   const booking = buildBooking({
     db,
     featureTrials,
@@ -678,7 +679,7 @@ function build(
           appleCalendar,
           calcomCalendar,
         }),
-        videoConnections: new PrismaVideoConnectionRepository(db),
+        videoConnections,
         videoProviders,
         logger: appLogger,
       }),
@@ -695,6 +696,18 @@ function build(
       calendarEvents,
       channelIdentities,
       booking: booking.repos,
+      subtasks,
+      account: {
+        habits,
+        habitLogs,
+        memberships,
+        calendarConnections,
+        videoConnections,
+        pushDevices,
+        conversations,
+        featureTrials,
+        auditTrail: auditLog,
+      },
     }),
     setCarryOverMode: makeSetCarryOverMode({ users }),
     setReminderPreferences: makeSetReminderPreferences({ users }),

@@ -26,6 +26,14 @@ import type { ApiKeyRepository } from '@/ports/api-key-repository'
 import type { SubscriptionRepository } from '@/ports/subscription-repository'
 import type { CalendarEventRepository } from '@/ports/calendar-event-repository'
 import type { ChannelIdentityRepository } from '@/ports/channel-identity-repository'
+import type { SubtaskView } from '@/dtos/subtask-dto'
+import { toSubtaskView } from '@/mappers/subtask-mapper'
+import type { SubtaskRepository } from '@/ports/subtask-repository'
+import {
+  exportAccountData,
+  type AccountDataExport,
+  type AccountExportDeps,
+} from '@/shared/account-export'
 import {
   exportBookingData,
   type BookingDataExport,
@@ -50,7 +58,12 @@ export type ChannelExport = {
 export type UserDataExport = {
   exportedAt: string
   profile: UserView
-  lists: Array<ListView & { tasks: TaskView[]; shareLinks: ShareLinkView[] }>
+  lists: Array<
+    ListView & {
+      tasks: Array<TaskView & { steps: SubtaskView[] }>
+      shareLinks: ShareLinkView[]
+    }
+  >
   recurringTasks: RecurringTaskView[]
   notifications: NotificationView[]
   apiKeys: ApiKeyView[]
@@ -60,12 +73,13 @@ export type UserDataExport = {
   // Pages, services, hours, the host's clients and every booking; null when the
   // user never used booking.
   booking: BookingDataExport | null
-}
+} & AccountDataExport
 
 type Dependencies = {
   users: UserRepository
   lists: ListRepository
   tasks: TaskRepository
+  subtasks: Pick<SubtaskRepository, 'listByTask'>
   recurringTasks: RecurringTaskRepository
   shareLinks: ShareLinkRepository
   notifications: NotificationRepository
@@ -74,12 +88,14 @@ type Dependencies = {
   calendarEvents: CalendarEventRepository
   channelIdentities: ChannelIdentityRepository
   booking?: BookingExportDeps
+  account: AccountExportDeps
 }
 
 export function makeExportUserData({
   users,
   lists,
   tasks,
+  subtasks,
   recurringTasks,
   shareLinks,
   notifications,
@@ -88,6 +104,7 @@ export function makeExportUserData({
   calendarEvents,
   channelIdentities,
   booking,
+  account,
 }: Dependencies) {
   return async function exportUserData(
     userId: string,
@@ -106,9 +123,15 @@ export function makeExportUserData({
           tasks.listByList(list.id),
           shareLinks.listByList(list.id),
         ])
+        const steps = await Promise.all(
+          listTasks.map(task => subtasks.listByTask(task.id)),
+        )
         return {
           ...toListView(list),
-          tasks: listTasks.map(task => toTaskView(task)),
+          tasks: listTasks.map((task, index) => ({
+            ...toTaskView(task),
+            steps: (steps[index] ?? []).map(toSubtaskView),
+          })),
           shareLinks: links.map(toShareLinkView),
         }
       }),
@@ -122,6 +145,7 @@ export function makeExportUserData({
       events,
       whatsapp,
       bookingData,
+      accountData,
     ] = await Promise.all([
       recurringTasks.listByOwner(owner),
       notifications.listByUser(owner, NOTIFICATION_EXPORT_LIMIT),
@@ -130,6 +154,7 @@ export function makeExportUserData({
       calendarEvents.listByOwner(owner),
       channelIdentities.findByUser(owner, 'whatsapp'),
       booking ? exportBookingData(booking, owner) : Promise.resolve(null),
+      exportAccountData(account, owner),
     ])
 
     return {
@@ -159,6 +184,7 @@ export function makeExportUserData({
           ]
         : [],
       booking: bookingData,
+      ...accountData,
     }
   }
 }

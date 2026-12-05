@@ -6,6 +6,7 @@ export {
   type AuditEvent,
   type AuditLog,
   type AuditRetention,
+  type AuditTrail,
 } from '@/ports/audit-log'
 export {
   failureReason,

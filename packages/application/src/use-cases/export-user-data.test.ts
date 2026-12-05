@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import {
   ApiKey,
+  CalendarConnection,
   CalendarEvent,
   ChannelIdentity,
+  Habit,
+  HabitLog,
   List,
+  ListMember,
   Notification,
+  PushDevice,
   Subscription,
+  Subtask,
   Task,
   User,
+  VideoConnection,
+  asEntityId,
 } from '@lifedeck/domain'
 import { makeExportUserData } from '@/use-cases/export-user-data'
 import { NotFoundError } from '@/errors/use-case-error'
@@ -22,6 +30,16 @@ import { InMemorySubscriptionRepository } from '@/testing/in-memory-subscription
 import { InMemoryCalendarEventRepository } from '@/testing/in-memory-calendar-event-repository'
 import { InMemoryChannelIdentityRepository } from '@/testing/in-memory-channel-identity-repository'
 import { ID } from '@/testing/fakes'
+import type { AuditEvent } from '@/ports/audit-log'
+import { InMemoryCalendarConnectionRepository } from '@/testing/in-memory-calendar-connection-repository'
+import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+import { InMemoryFeatureTrialRepository } from '@/testing/in-memory-feature-trial-repository'
+import { InMemoryHabitLogRepository } from '@/testing/in-memory-habit-log-repository'
+import { InMemoryHabitRepository } from '@/testing/in-memory-habit-repository'
+import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { InMemoryPushDeviceRepository } from '@/testing/in-memory-push-device-repository'
+import { InMemorySubtaskRepository } from '@/testing/in-memory-subtask-repository'
+import { InMemoryVideoConnectionRepository } from '@/testing/in-memory-video-connection-repository'
 import {
   InMemoryAvailabilityRepository,
   InMemoryBookingClientRepository,
@@ -31,6 +49,14 @@ import {
 } from '@/testing/in-memory-booking-repositories'
 
 const NOW = new Date('2026-06-22T10:00:00.000Z')
+const HABIT = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc1')
+const LOG_A = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc2')
+const LOG_B = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc3')
+const MEMBERSHIP = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc4')
+const OTHER_LIST = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc5')
+const CONNECTION = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc6')
+const VIDEO = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc7')
+const DEVICE = asEntityId('cccccccc-cccc-4ccc-8ccc-ccccccccccc8')
 
 function setup(withBooking = false) {
   const users = new InMemoryUserRepository()
@@ -43,6 +69,19 @@ function setup(withBooking = false) {
   const subscriptions = new InMemorySubscriptionRepository()
   const calendarEvents = new InMemoryCalendarEventRepository()
   const channelIdentities = new InMemoryChannelIdentityRepository()
+  const subtasks = new InMemorySubtaskRepository()
+  const auditEvents: AuditEvent[] = []
+  const account = {
+    habits: new InMemoryHabitRepository(),
+    habitLogs: new InMemoryHabitLogRepository(),
+    memberships: new InMemoryMembershipRepository(),
+    calendarConnections: new InMemoryCalendarConnectionRepository(),
+    videoConnections: new InMemoryVideoConnectionRepository(),
+    pushDevices: new InMemoryPushDeviceRepository(),
+    conversations: new InMemoryConversationStore(),
+    featureTrials: new InMemoryFeatureTrialRepository(),
+    auditTrail: { listByUser: async () => auditEvents },
+  }
   return {
     users,
     lists,
@@ -54,6 +93,9 @@ function setup(withBooking = false) {
     subscriptions,
     calendarEvents,
     channelIdentities,
+    subtasks,
+    account,
+    auditEvents,
     exportUserData: makeExportUserData({
       users,
       lists,
@@ -65,6 +107,8 @@ function setup(withBooking = false) {
       subscriptions,
       calendarEvents,
       channelIdentities,
+      subtasks,
+      account,
       booking: withBooking
         ? {
             pages: new InMemoryBookingPageRepository(),
@@ -229,5 +273,173 @@ describe('exportUserData', () => {
     await expect(
       ctx.exportUserData(ID.user as string, NOW),
     ).rejects.toBeInstanceOf(NotFoundError)
+  })
+
+  it('exports habits, steps, memberships, connections and the account trail without a token', async () => {
+    const ctx = setup()
+    await ctx.users.save(
+      User.createGuest({
+        id: ID.user,
+        displayName: 'Gabriel',
+        locale: 'en',
+        createdAt: NOW,
+      }),
+    )
+    await ctx.lists.save(
+      List.create({
+        id: ID.list,
+        ownerId: ID.user,
+        title: 'Wedding',
+        type: 'standalone',
+        visibility: 'private',
+        referenceDate: null,
+        createdAt: NOW,
+      }),
+    )
+    await ctx.tasks.save(
+      Task.create({
+        id: ID.task,
+        listId: ID.list,
+        title: 'Book venue',
+        createdAt: NOW,
+      }),
+    )
+    await ctx.subtasks.save(
+      Subtask.create({
+        id: ID.subtask,
+        taskId: ID.task,
+        title: 'Call the venue',
+        createdAt: NOW,
+      }),
+    )
+    const habit = Habit.create({
+      id: HABIT,
+      ownerId: ID.user,
+      title: 'Read',
+      cadence: { kind: 'daily' },
+      createdAt: NOW,
+    })
+    await ctx.account.habits.save(habit)
+    for (const [id, date] of [
+      [LOG_B, '2026-06-21'],
+      [LOG_A, '2026-06-20'],
+    ] as const) {
+      await ctx.account.habitLogs.save(
+        HabitLog.create({ id, habitId: HABIT, date, createdAt: NOW }),
+      )
+    }
+    await ctx.account.memberships.save(
+      ListMember.create({
+        id: MEMBERSHIP,
+        listId: OTHER_LIST,
+        userId: ID.user,
+        role: 'editor',
+        addedAt: NOW,
+      }),
+    )
+    await ctx.account.calendarConnections.save(
+      CalendarConnection.create({
+        id: CONNECTION,
+        ownerId: ID.user,
+        provider: 'google',
+        accessToken: 'calendar-access-secret',
+        refreshToken: 'calendar-refresh-secret',
+        tokenExpiresAt: NOW,
+        now: NOW,
+      }),
+    )
+    await ctx.account.videoConnections.save(
+      VideoConnection.create({
+        id: VIDEO,
+        ownerId: ID.user,
+        provider: 'zoom',
+        externalAccountId: 'zoom-account',
+        accountEmail: 'gab@example.com',
+        accessToken: 'video-access-secret',
+        refreshToken: 'video-refresh-secret',
+        tokenExpiresAt: NOW,
+        now: NOW,
+      }),
+    )
+    await ctx.account.pushDevices.save(
+      PushDevice.create({
+        id: DEVICE,
+        userId: ID.user,
+        token: 'push-token-secret',
+        platform: 'android',
+        createdAt: NOW,
+      }),
+    )
+    await ctx.account.conversations.append(ID.user, [
+      {
+        role: 'user',
+        content: 'add milk',
+        actions: [{ tool: 'createTask', id: 'task-1', title: 'Milk' }],
+      },
+    ])
+    await ctx.account.featureTrials.start(ID.user, {
+      entitlement: 'booking',
+      startedAt: NOW,
+      endsAt: NOW,
+    })
+    ctx.auditEvents.push({
+      id: 'event-1',
+      action: 'auth.signed_in',
+      userId: ID.user,
+      metadata: { method: 'email' },
+      requestId: 'req-1',
+      occurredAt: NOW,
+    })
+    ctx.auditEvents.push({
+      id: 'event-2',
+      action: 'account.data_exported',
+      userId: ID.user,
+      occurredAt: NOW,
+    })
+
+    const result = await ctx.exportUserData(ID.user, NOW)
+    const at = NOW.toISOString()
+
+    expect(result.lists[0]?.tasks[0]?.steps).toMatchObject([
+      { id: ID.subtask, title: 'Call the venue' },
+    ])
+    expect(result.habits).toEqual([
+      {
+        id: HABIT,
+        title: 'Read',
+        cadence: { kind: 'daily' },
+        checkinHour: null,
+        active: true,
+        createdAt: at,
+        doneDates: ['2026-06-20', '2026-06-21'],
+      },
+    ])
+    expect(result.memberships).toEqual([
+      { listId: OTHER_LIST, role: 'editor', addedAt: at },
+    ])
+    expect(result.calendarConnections).toMatchObject([
+      { provider: 'google', connectedAt: at },
+    ])
+    expect(result.videoConnections).toEqual([
+      { provider: 'zoom', accountEmail: 'gab@example.com', connectedAt: at },
+    ])
+    expect(result.pushDevices).toEqual([
+      { platform: 'android', createdAt: at, lastSeenAt: at },
+    ])
+    expect(result.assistantConversation).toEqual([
+      { role: 'user', content: 'add milk' },
+    ])
+    expect(result.featureTrials).toEqual([
+      { entitlement: 'booking', startedAt: at, endsAt: at },
+    ])
+    expect(result.auditEvents).toEqual([
+      {
+        action: 'auth.signed_in',
+        occurredAt: at,
+        metadata: { method: 'email' },
+      },
+      { action: 'account.data_exported', occurredAt: at, metadata: null },
+    ])
+    expect(JSON.stringify(result)).not.toMatch(/secret|req-1/)
   })
 })
