@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, ok } from '@/server/api/respond'
 import {
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
-  getUserIdFromRequest,
   readSessionToken,
   sessionCookieOptions,
 } from '@/server/session/session'
@@ -13,14 +12,11 @@ import {
   webHandoffDestination,
   webHandoffUrl,
 } from '@/server/session/web-handoff'
+import { route } from '@/server/api/route'
 
 // The signed-in app asks for a URL that opens a web page as the same account.
-export async function POST(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const body = (await request.json().catch(() => ({}))) as { next?: unknown }
     const destination = webHandoffDestination(body.next)
     if (!destination) {
@@ -36,9 +32,7 @@ export async function POST(request: Request) {
     }
     const origin = new URL(request.url).origin
     return ok({ url: webHandoffUrl(origin, code, destination) })
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
 // The system browser lands here, trades the code for a session cookie and goes

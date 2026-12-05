@@ -26,6 +26,8 @@ export default mergeConfig(
       'src/app/api/v1/sessions/me/**/*.ts',
       'src/app/api/v1/sessions/route.ts',
       'src/app/api/v1/auth/web-handoff/**/*.ts',
+      'src/app/api/v1/auth/resend-code/**/*.ts',
+      'src/app/api/v1/auth/verify/**/*.ts',
       'src/app/api/v1/auth/apple/**/*.ts',
       'src/app/api/v1/auth/google/**/*.ts',
       'src/app/api/v1/auth/guest-claim/**/*.ts',
