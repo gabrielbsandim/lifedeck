@@ -13,6 +13,7 @@ import {
   Subscription,
   Subtask,
   Task,
+  UsageEvent,
   User,
   VideoConnection,
   asEntityId,
@@ -37,8 +38,10 @@ import { InMemoryFeatureTrialRepository } from '@/testing/in-memory-feature-tria
 import { InMemoryHabitLogRepository } from '@/testing/in-memory-habit-log-repository'
 import { InMemoryHabitRepository } from '@/testing/in-memory-habit-repository'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { InMemoryNudgeLogRepository } from '@/testing/in-memory-nudge-log-repository'
 import { InMemoryPushDeviceRepository } from '@/testing/in-memory-push-device-repository'
 import { InMemorySubtaskRepository } from '@/testing/in-memory-subtask-repository'
+import { InMemoryUsageEventLedger } from '@/testing/in-memory-usage-event-ledger'
 import { InMemoryVideoConnectionRepository } from '@/testing/in-memory-video-connection-repository'
 import {
   InMemoryAvailabilityRepository,
@@ -81,6 +84,8 @@ function setup(withBooking = false) {
     conversations: new InMemoryConversationStore(),
     featureTrials: new InMemoryFeatureTrialRepository(),
     auditTrail: { listByUser: async () => auditEvents },
+    usageEvents: new InMemoryUsageEventLedger(),
+    nudgeLogs: new InMemoryNudgeLogRepository(),
   }
   return {
     users,
@@ -396,6 +401,39 @@ describe('exportUserData', () => {
       userId: ID.user,
       occurredAt: NOW,
     })
+    const usage = (id: string, userId: string, credits: number) =>
+      UsageEvent.create({
+        id: asEntityId(id),
+        userId: asEntityId(userId),
+        operation: 'assistantText',
+        credits,
+        now: NOW,
+      })
+    await ctx.account.usageEvents.record(
+      usage('c3e0f4a6-7d8f-4e90-8b12-3c4d5e6f7001', ID.user, 1),
+    )
+    await ctx.account.usageEvents.record(
+      usage('c3e0f4a6-7d8f-4e90-8b12-3c4d5e6f7002', ID.user, 2),
+    )
+    await ctx.account.usageEvents.record(
+      usage('c3e0f4a6-7d8f-4e90-8b12-3c4d5e6f7003', ID.otherUser, 9),
+    )
+    const nudge = (id: string, userId: string, date: string) => ({
+      id: asEntityId(id),
+      userId: asEntityId(userId),
+      key: 'overdue',
+      date,
+      createdAt: NOW,
+    })
+    await ctx.account.nudgeLogs.record(
+      nudge('c3e0f4a6-7d8f-4e90-8b12-3c4d5e6f7004', ID.user, '2026-06-21'),
+    )
+    await ctx.account.nudgeLogs.record(
+      nudge('c3e0f4a6-7d8f-4e90-8b12-3c4d5e6f7005', ID.user, '2026-06-22'),
+    )
+    await ctx.account.nudgeLogs.record(
+      nudge('c3e0f4a6-7d8f-4e90-8b12-3c4d5e6f7006', ID.otherUser, '2026-06-22'),
+    )
 
     const result = await ctx.exportUserData(ID.user, NOW)
     const at = NOW.toISOString()
@@ -439,6 +477,14 @@ describe('exportUserData', () => {
         metadata: { method: 'email' },
       },
       { action: 'account.data_exported', occurredAt: at, metadata: null },
+    ])
+    expect(result.aiUsage).toEqual([
+      { operation: 'assistantText', credits: 2, occurredAt: at },
+      { operation: 'assistantText', credits: 1, occurredAt: at },
+    ])
+    expect(result.nudges).toEqual([
+      { key: 'overdue', date: '2026-06-22', sentAt: at },
+      { key: 'overdue', date: '2026-06-21', sentAt: at },
     ])
     expect(JSON.stringify(result)).not.toMatch(/secret|req-1/)
   })

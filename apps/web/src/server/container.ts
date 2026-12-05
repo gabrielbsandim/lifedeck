@@ -612,6 +612,8 @@ function build(
         conversations,
         featureTrials,
         auditTrail: auditLog,
+        usageEvents,
+        nudgeLogs,
       },
     }),
     listAccountActivity: makeListAccountActivity({ auditTrail: auditLog }),

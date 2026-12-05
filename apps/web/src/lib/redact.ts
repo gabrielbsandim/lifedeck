@@ -40,6 +40,30 @@ export function redactText(text: string): string {
   )
 }
 
+// An error from a provider or the database quotes the value it choked on, and
+// that value can be a name or an address. A quoted identifier (a column, a
+// constraint, a code) is kept, since it is what makes the error readable.
+const ERROR_KEY = /^(error|cause|detail|reason)$/i
+const IDENTIFIER = /^[a-z_][a-z0-9_.:/-]*$/
+const QUOTED = /(?<!\w)(["'`])([^"'`\n]{1,200})\1(?!\w)/g
+const KEY_VALUE = /=\(([^()\n]{1,200})\)/g
+
+function quotedValue(content: string): string {
+  return IDENTIFIER.test(content)
+    ? content
+    : `[quoted, ${content.length} chars]`
+}
+
+export function redactErrorText(text: string): string {
+  return redactText(text)
+    .replace(
+      QUOTED,
+      (_, quote: string, content: string) =>
+        `${quote}${quotedValue(content)}${quote}`,
+    )
+    .replace(KEY_VALUE, (_, content: string) => `=(${quotedValue(content)})`)
+}
+
 export function redact(value: unknown, depth = 0, freeText = false): unknown {
   if (typeof value === 'string') {
     return redactText(value)
@@ -51,7 +75,7 @@ export function redact(value: unknown, depth = 0, freeText = false): unknown {
     return '[truncated]'
   }
   if (value instanceof Error) {
-    return { name: value.name, message: redactText(value.message) }
+    return { name: value.name, message: redactErrorText(value.message) }
   }
   if (Array.isArray(value)) {
     return value.map(item => redact(item, depth + 1, freeText))
@@ -78,6 +102,9 @@ function redactEntry(
   }
   if (freeText && FREE_TEXT_KEY.test(key)) {
     return `[text, ${entry.length} chars]`
+  }
+  if (ERROR_KEY.test(key)) {
+    return redactErrorText(entry)
   }
   return redactText(entry)
 }
@@ -138,7 +165,7 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
       ...event.exception,
       values: event.exception.values.map(value => ({
         ...value,
-        ...(value.value ? { value: redactText(value.value) } : {}),
+        ...(value.value ? { value: redactErrorText(value.value) } : {}),
       })),
     }
   }

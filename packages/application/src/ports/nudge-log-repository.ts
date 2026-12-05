@@ -16,4 +16,6 @@ export interface NudgeLogRepository {
   // The most recent civil date this exact nudge (user + key) was sent, or null.
   lastSentDate(userId: EntityId, key: string): Promise<string | null>
   record(entry: NudgeLogEntry): Promise<void>
+  // Newest first.
+  listByUser(userId: EntityId, limit: number): Promise<NudgeLogEntry[]>
 }

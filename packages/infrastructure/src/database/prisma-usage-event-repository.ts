@@ -1,7 +1,10 @@
-import type { UsageEvent } from '@lifedeck/domain'
+import type { AiOperation, EntityId, UsageEvent } from '@lifedeck/domain'
 import type { UsageEventLedger } from '@lifedeck/application'
 import type { PrismaClient } from '@prisma/client'
-import { toUsageEventRecord } from '@/database/usage-event-record'
+import {
+  toDomainUsageEvent,
+  toUsageEventRecord,
+} from '@/database/usage-event-record'
 
 export class PrismaUsageEventRepository implements UsageEventLedger {
   constructor(private readonly prisma: PrismaClient) {}
@@ -17,5 +20,16 @@ export class PrismaUsageEventRepository implements UsageEventLedger {
         createdAt: record.createdAt,
       },
     })
+  }
+
+  async listByUser(userId: EntityId, limit: number): Promise<UsageEvent[]> {
+    const rows = await this.prisma.usageEvent.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    })
+    return rows.map(row =>
+      toDomainUsageEvent({ ...row, operation: row.operation as AiOperation }),
+    )
   }
 }

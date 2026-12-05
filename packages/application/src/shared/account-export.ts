@@ -11,11 +11,14 @@ import type { FeatureTrialRepository } from '@/ports/feature-trial-repository'
 import type { HabitLogRepository } from '@/ports/habit-log-repository'
 import type { HabitRepository } from '@/ports/habit-repository'
 import type { MembershipRepository } from '@/ports/membership-repository'
+import type { NudgeLogRepository } from '@/ports/nudge-log-repository'
 import type { PushDeviceRepository } from '@/ports/push-device-repository'
+import type { UsageEventLedger } from '@/ports/usage-event-ledger'
 import type { VideoConnectionRepository } from '@/ports/video-connection-repository'
 
 const ALL_SINCE = '1970-01-01'
 const AUDIT_EXPORT_LIMIT = 1000
+const LEDGER_EXPORT_LIMIT = 1000
 
 // What the account holds beyond lists and the calendar. A connection or a
 // device is described, never handed over: no token leaves in an export.
@@ -52,6 +55,8 @@ export type AccountDataExport = {
     occurredAt: string
     metadata: Record<string, string> | null
   }>
+  aiUsage: Array<{ operation: string; credits: number; occurredAt: string }>
+  nudges: Array<{ key: string; date: string; sentAt: string }>
 }
 
 export type AccountExportDeps = {
@@ -64,6 +69,8 @@ export type AccountExportDeps = {
   conversations: Pick<ConversationStore, 'load'>
   featureTrials: Pick<FeatureTrialRepository, 'listByUser'>
   auditTrail: AuditTrail
+  usageEvents: Pick<UsageEventLedger, 'listByUser'>
+  nudgeLogs: Pick<NudgeLogRepository, 'listByUser'>
 }
 
 async function exportHabits(
@@ -105,6 +112,8 @@ export async function exportAccountData(
     turns,
     trials,
     events,
+    usage,
+    nudges,
   ] = await Promise.all([
     exportHabits(deps, owner),
     deps.memberships.listByUser(owner),
@@ -114,6 +123,8 @@ export async function exportAccountData(
     deps.conversations.load(owner),
     deps.featureTrials.listByUser(owner),
     deps.auditTrail.listByUser(owner, AUDIT_EXPORT_LIMIT),
+    deps.usageEvents.listByUser(owner, LEDGER_EXPORT_LIMIT),
+    deps.nudgeLogs.listByUser(owner, LEDGER_EXPORT_LIMIT),
   ])
   return {
     habits,
@@ -148,6 +159,15 @@ export async function exportAccountData(
       action: event.action,
       occurredAt: event.occurredAt.toISOString(),
       metadata: event.metadata ?? null,
+    })),
+    aiUsage: usage.map(event => {
+      const { operation, credits, createdAt } = event.toJSON()
+      return { operation, credits, occurredAt: createdAt.toISOString() }
+    }),
+    nudges: nudges.map(entry => ({
+      key: entry.key,
+      date: entry.date,
+      sentAt: entry.createdAt.toISOString(),
     })),
   }
 }

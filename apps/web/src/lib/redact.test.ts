@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ErrorEvent } from '@sentry/nextjs'
 import {
   redact,
+  redactErrorText,
   redactLog,
   redactText,
   scrubEvent,
@@ -38,6 +39,41 @@ describe('redactText', () => {
     ['took 1234 ms across 3 steps'],
   ])('leaves %s alone', text => {
     expect(redactText(text)).toBe(text)
+  })
+})
+
+describe('redactErrorText', () => {
+  it.each([
+    [
+      'Invalid value "Ana Souza" for field "display_name"',
+      'Invalid value "[quoted, 9 chars]" for field "display_name"',
+    ],
+    [
+      "Calendar 'Família Souza' not found",
+      "Calendar '[quoted, 13 chars]' not found",
+    ],
+    [
+      'Key (title)=(Rua das Flores 12) already exists.',
+      'Key (title)=([quoted, 17 chars]) already exists.',
+    ],
+    [
+      'Key (email)=(ana@example.com) already exists.',
+      'Key (email)=([quoted, 7 chars]) already exists.',
+    ],
+    [
+      'duplicate key value violates unique constraint "users_email_key"',
+      'duplicate key value violates unique constraint "users_email_key"',
+    ],
+    [
+      "can't read the user's calendar: code `invalid_grant`",
+      "can't read the user's calendar: code `invalid_grant`",
+    ],
+    [
+      'Key (user_id)=(cm4x1k2j30000abcd) is missing',
+      'Key (user_id)=(cm4x1k2j30000abcd) is missing',
+    ],
+  ])('%s', (input, output) => {
+    expect(redactErrorText(input)).toBe(output)
   })
 })
 
@@ -97,13 +133,17 @@ describe('redactLog', () => {
         message: 'task_created',
         title: 'Call Ana Souza about the house on Rua das Flores 12',
         task: { notes: 'she prefers mornings', id: 'task-1' },
-        error: 'failed for ana@example.com',
+        error: 'failed for ana@example.com: no calendar "Casa da Ana"',
+        detail: 'Key (name)=(Ana Souza) exists',
+        status: 'said "Ana Souza"',
       }),
     ).toEqual({
       message: 'task_created',
       title: '[text, 51 chars]',
       task: { notes: '[text, 20 chars]', id: 'task-1' },
-      error: 'failed for [email]',
+      error: 'failed for [email]: no calendar "[quoted, 11 chars]"',
+      detail: 'Key (name)=([quoted, 9 chars]) exists',
+      status: 'said "Ana Souza"',
     })
   })
 
