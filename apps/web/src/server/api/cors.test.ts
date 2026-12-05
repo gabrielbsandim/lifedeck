@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { corsHeaders, isPublicApiPath } from '@/server/api/cors'
+import {
+  allowsCrossOrigin,
+  corsHeaders,
+  isPublicApiPath,
+} from '@/server/api/cors'
 
 describe('cors', () => {
   it('allows any origin without exposing credentials', () => {
@@ -15,5 +19,19 @@ describe('cors', () => {
     expect(isPublicApiPath('/api/v1/calendar/events')).toBe(true)
     expect(isPublicApiPath('/docs')).toBe(false)
     expect(isPublicApiPath('/api/health')).toBe(false)
+  })
+
+  it('answers cross-origin only where an API key is accepted', () => {
+    expect(allowsCrossOrigin('/api/v1/tasks')).toBe(true)
+    expect(allowsCrossOrigin('/api/v1/calendar/events')).toBe(true)
+    expect(allowsCrossOrigin('/api/v1/health')).toBe(true)
+    expect(allowsCrossOrigin('/api/v1/auth/sign-in')).toBe(false)
+    expect(allowsCrossOrigin('/api/v1/sessions/me')).toBe(false)
+    expect(allowsCrossOrigin('/api/v1/account/export')).toBe(false)
+    expect(allowsCrossOrigin('/api/v1/billing/checkout')).toBe(false)
+    expect(allowsCrossOrigin('/api/v1/internal/dispatch-jobs')).toBe(false)
+    expect(allowsCrossOrigin('/api/v1/webhooks/stripe')).toBe(false)
+    expect(allowsCrossOrigin('/api/v1/')).toBe(false)
+    expect(allowsCrossOrigin('/docs')).toBe(false)
   })
 })

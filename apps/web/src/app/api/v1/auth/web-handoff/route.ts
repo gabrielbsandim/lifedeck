@@ -3,6 +3,7 @@ import { fail, ok } from '@/server/api/respond'
 import {
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
+  getUserIdFromRequest,
   readSessionToken,
   sessionCookieOptions,
 } from '@/server/session/session'
@@ -49,6 +50,13 @@ export async function GET(request: Request) {
     return NextResponse.redirect(signIn, 303)
   }
   const response = NextResponse.redirect(new URL(destination, request.url), 303)
+  // A link made by one account and opened in a browser signed in as another
+  // must not swap the session under that person: the code is spent, they go on
+  // as themselves.
+  const current = await getUserIdFromRequest(request)
+  if (current && current !== userId) {
+    return response
+  }
   response.cookies.set(
     SESSION_COOKIE,
     token,

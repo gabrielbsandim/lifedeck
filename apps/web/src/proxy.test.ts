@@ -36,3 +36,35 @@ describe('proxy request id', () => {
     )
   })
 })
+
+describe('proxy cross-origin', () => {
+  it('answers a preflight and sends the headers where an API key works', () => {
+    const preflight = proxy(
+      new NextRequest('https://lifedeck.test/api/v1/tasks', {
+        method: 'OPTIONS',
+      }),
+    )
+
+    expect(preflight.status).toBe(204)
+    expect(preflight.headers.get('access-control-allow-origin')).toBe('*')
+    expect(
+      send('/api/v1/tasks').headers.get('access-control-allow-origin'),
+    ).toBe('*')
+  })
+
+  it('sends no cross-origin header on first-party routes', () => {
+    const preflight = proxy(
+      new NextRequest('https://lifedeck.test/api/v1/auth/sign-in', {
+        method: 'OPTIONS',
+      }),
+    )
+
+    expect(preflight.headers.get('access-control-allow-origin')).toBeNull()
+    expect(
+      send('/api/v1/account/export').headers.get('access-control-allow-origin'),
+    ).toBeNull()
+    expect(send('/api/v1/sessions/me').headers.get('x-request-id')).toMatch(
+      /^[0-9a-f-]{36}$/,
+    )
+  })
+})
