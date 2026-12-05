@@ -5,16 +5,14 @@ left for a reason; none is a surprise.
 
 ## Security
 
-- **No key rotation for the token cipher.** Calendar and video tokens are
-  encrypted with one key (`CALENDAR_TOKEN_KEY`). Rotating it means re-encrypting
+- **No key rotation for the token cipher.** Calendar and video tokens, client
+  notes and booking notes are encrypted with one key (`CALENDAR_TOKEN_KEY`). Rotating it means re-encrypting
   production tokens, and a failed run disconnects every calendar. Needs a
   versioned ciphertext format first.
 - **Native sign-in code is not bound to a verifier (PKCE).** A code
   intercepted on the device could be redeemed by another app.
 - **Login CSRF on `web-handoff`** and one `safeReturnTo` case with a tab
   character are unconfirmed: they need a browser reproduction before a fix.
-- **`BookingClient.notes` is stored in plain text.** A host can write health or
-  personal details there.
 - **Provider tokens are not revoked on account deletion.** The rows are
   deleted, but the Google grant stays valid until it expires or the user
   removes it.
