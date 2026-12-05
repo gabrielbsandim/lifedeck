@@ -41,11 +41,15 @@
   "pnpm": {
     "overrides": {
       "@types/node": "22.10.2",
-      "@types/react": "19.2.0"
+      "@types/react": "19.2.0",
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.2",
+      "ws@>=8.0.0 <8.23.0": "8.23.1",
+      "zod@>=4.0.0 <4.6.6": "4.6.7"
     },
     "auditConfig": {
       "ignoreGhsas": [
-        "GHSA-fx2h-pf6j-xcff"
+        "GHSA-fx2h-pf6j-xcff",
+        "GHSA-qr28-fpjm-wq7f"
       ]
     }
   },

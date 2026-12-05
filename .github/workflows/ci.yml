@@ -62,10 +62,8 @@ jobs:
         run: pnpm build
 
       - name: Audit production dependencies
-        # Non-blocking: npm retired the audit endpoint pnpm 9.15 calls (HTTP 410),
-        # so this cannot gate merges until we upgrade pnpm / switch audit tooling.
-        # It still runs and logs any advisories it can fetch.
-        continue-on-error: true
+        # Fails on a high or critical advisory. An advisory that cannot be fixed
+        # yet is listed in package.json (pnpm.auditConfig) and in docs/security.md.
         run: pnpm audit --prod --audit-level high
 
   dependency-review:
