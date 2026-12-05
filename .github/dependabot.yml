@@ -21,9 +21,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-    # The Expo SDK pins these to versions its native code was built against, so
-    # they move with `expo install --fix` on an SDK upgrade, not one at a time.
     ignore:
+      # The Expo SDK pins these to versions its native code was built against,
+      # so they move with `expo install --fix` on an SDK upgrade.
       - dependency-name: expo
       - dependency-name: 'expo-*'
       - dependency-name: '@expo/*'
@@ -34,3 +34,7 @@ updates:
       - dependency-name: 'react-native-*'
       - dependency-name: '@react-native/*'
       - dependency-name: '@react-native-community/*'
+      # eslint-plugin-react, which eslint-config-expo loads, has no release that
+      # runs on ESLint 10 (it still calls context.getFilename).
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
