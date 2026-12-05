@@ -80,6 +80,47 @@ describe('AiSdkAgentRunner.run', () => {
     expect(JSON.stringify(reply.actions)).not.toContain('⟦')
   })
 
+  it('traces each model step and each tool call of the turn', async () => {
+    const span = vi.fn()
+    const traced = new AiSdkAgentRunner(
+      'flash-model',
+      'pro-model',
+      spyTools({ getToday: vi.fn().mockResolvedValue({ tasks: [] }) }),
+      [],
+      undefined,
+      undefined,
+      { span },
+    )
+    generateTextMock.mockImplementationOnce((async (options: {
+      tools: Record<string, { execute: (i: unknown, o: unknown) => unknown }>
+      onStepFinish: (step: unknown) => void
+    }) => {
+      await options.tools.getToday!.execute({}, {})
+      options.onStepFinish({
+        usage: { inputTokens: 900, outputTokens: 30 },
+        finishReason: 'stop',
+        response: { modelId: 'flash-model' },
+      })
+      return { text: 'Nada para hoje.' }
+    }) as never)
+
+    await traced.run({ userId: USER_ID, message: 'hoje?', history: [] })
+
+    const spans = span.mock.calls.map(call => call[0])
+    expect(spans).toMatchObject([
+      { kind: 'tool', name: 'getToday', ok: true },
+      {
+        kind: 'step',
+        name: 'step 0',
+        model: 'flash-model',
+        inputTokens: 900,
+        outputTokens: 30,
+        promptVersion: PROMPT_VERSION,
+      },
+    ])
+    expect(new Set(spans.map(s => s.turnId)).size).toBe(1)
+  })
+
   it('offers the booking tools and rules to a plan that grants booking', async () => {
     await runner().run({
       userId: USER_ID,

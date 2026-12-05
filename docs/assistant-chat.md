@@ -261,3 +261,24 @@ tool result cannot hold a user's lock or run up cost
 A turn that hits the deadline throws; both message use cases already refund the
 credit and release the lock on any failure. Webhook bodies are parsed with Zod
 after the signature check: the signature proves the sender, not the shape.
+
+## Tracing
+
+Every turn emits one span per model step and one per tool call, through the
+`AgentTracer` port (`packages/application/src/ports/agent-tracer.ts`).
+
+| Field | Step | Tool |
+|---|---|---|
+| `turnId`, `promptVersion`, `startedAt`, `latencyMs` | yes | yes |
+| `model`, `inputTokens`, `outputTokens`, `finishReason` | yes | no |
+| `ok` (false when the tool threw) | no | yes |
+
+- A step's latency runs from the end of the previous step, so it includes the
+  tools the model called in it. The corrective retry and the closing call are
+  further steps of the same `turnId`.
+- A span describes how the turn went, never what was said: no prompt, no reply,
+  no tool argument.
+- The web adapter (`apps/web/src/server/assistant-tracer.ts`) writes each span as
+  an `assistant_span` log line and as a Sentry span (`gen_ai.chat`,
+  `gen_ai.execute_tool`) when the request is sampled.
+- A tracer that throws is ignored. Tracing never fails a turn.
