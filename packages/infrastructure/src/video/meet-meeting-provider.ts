@@ -4,6 +4,7 @@ import type {
   VideoMeetingProvider,
   VideoTokens,
 } from '@lifedeck/application'
+import { revokeGoogleGrant } from '@/http/revoke-google-grant'
 import {
   callJson,
   expiryOf,
@@ -101,6 +102,10 @@ export class MeetMeetingProvider implements VideoMeetingProvider {
       expiresAt: expiryOf(reply),
       accountEmail: null,
     }
+  }
+
+  revokeGrant(refreshToken: string): Promise<void> {
+    return revokeGoogleGrant(refreshToken)
   }
 
   async createMeeting(accessToken: string): Promise<VideoMeeting> {

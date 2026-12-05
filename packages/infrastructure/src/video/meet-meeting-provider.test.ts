@@ -109,4 +109,14 @@ describe('MeetMeetingProvider', () => {
     })
     await expect(meet.createMeeting('at')).rejects.toThrow('no space')
   })
+
+  it('revokes the grant at Google', async () => {
+    fetchMock.mockResolvedValueOnce(reply({}))
+
+    await meet.revokeGrant('refresh-1')
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://oauth2.googleapis.com/revoke')
+    expect(String(init.body)).toBe('token=refresh-1')
+  })
 })

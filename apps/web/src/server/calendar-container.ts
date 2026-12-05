@@ -55,6 +55,26 @@ export type CalendarDependencies = {
   webhookUrl: string
 }
 
+// One adapter per provider; sync use cases resolve by connection.provider so a
+// user's Google, Apple, and cal.com calendars all flow through one path.
+export function calendarProviderRegistry({
+  googleCalendar,
+  appleCalendar,
+  calcomCalendar,
+}: Pick<
+  CalendarDependencies,
+  'googleCalendar' | 'appleCalendar' | 'calcomCalendar'
+>): CalendarProviderRegistry {
+  return {
+    get(provider) {
+      if (provider === 'google') return googleCalendar
+      if (provider === 'apple') return appleCalendar
+      if (provider === 'calcom') return calcomCalendar
+      throw new Error(`No calendar provider registered for "${provider}".`)
+    },
+  }
+}
+
 export function buildCalendar({
   calendarEvents,
   calendarConnections,
@@ -70,16 +90,11 @@ export function buildCalendar({
   logger,
   webhookUrl,
 }: CalendarDependencies) {
-  // One adapter per provider; sync use cases resolve by connection.provider so a
-  // user's Google, Apple, and cal.com calendars all flow through one path.
-  const providers: CalendarProviderRegistry = {
-    get(provider) {
-      if (provider === 'google') return googleCalendar
-      if (provider === 'apple') return appleCalendar
-      if (provider === 'calcom') return calcomCalendar
-      throw new Error(`No calendar provider registered for "${provider}".`)
-    },
-  }
+  const providers = calendarProviderRegistry({
+    googleCalendar,
+    appleCalendar,
+    calcomCalendar,
+  })
   const pullCalendarChanges = makePullCalendarChanges({
     calendarConnections,
     calendarEvents,

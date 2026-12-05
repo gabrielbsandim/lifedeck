@@ -204,6 +204,19 @@ describe('GoogleCalendarProvider', () => {
     })
   })
 
+  describe('revokeGrant', () => {
+    it('revokes the grant at Google', async () => {
+      const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({}))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await provider().revokeGrant('refresh-token')
+
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+      expect(url).toBe('https://oauth2.googleapis.com/revoke')
+      expect(String(init.body)).toBe('token=refresh-token')
+    })
+  })
+
   describe('listChanges', () => {
     it('maps a timed event, an all-day event, and a no-title fallback', async () => {
       fetchMock.mockResolvedValueOnce(

@@ -43,9 +43,11 @@ async function setup(withPassword = true) {
   }
   const appleClient = new FakeAppleTokenClient()
   const appleStore = new InMemoryAppleGrantStore()
+  const revokeProviderGrants = vi.fn(async (_userId: string) => {})
   return {
     appleClient,
     appleStore,
+    revokeProviderGrants,
     subscriptions,
     gateways,
     users,
@@ -61,6 +63,7 @@ async function setup(withPassword = true) {
       subscriptions,
       gateways,
       appleGrants: { client: appleClient, store: appleStore },
+      revokeProviderGrants,
     }),
   }
 }
@@ -79,6 +82,16 @@ describe('deleteUser apple grant', () => {
     await ctx.appleStore.save(ID.user, 'refresh-1')
     ctx.appleClient.failWith = new Error('down')
     await ctx.deleteUser(ID.user)
+    expect(await ctx.users.findById(ID.user)).toBeNull()
+  })
+
+  it('revokes the calendar and video grants before the rows are gone', async () => {
+    const ctx = await setup()
+    ctx.revokeProviderGrants.mockImplementation(async () => {
+      expect(await ctx.users.findById(ID.user)).not.toBeNull()
+    })
+    await ctx.deleteUser(ID.user)
+    expect(ctx.revokeProviderGrants).toHaveBeenCalledWith(ID.user)
     expect(await ctx.users.findById(ID.user)).toBeNull()
   })
 

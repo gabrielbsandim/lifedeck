@@ -5,6 +5,7 @@ import type {
   VideoMeetingProvider,
   VideoTokens,
 } from '@lifedeck/application'
+import { httpFetch } from '@/http/http-fetch'
 import {
   callJson,
   expiryOf,
@@ -14,6 +15,7 @@ import {
 
 const AUTH_ENDPOINT = 'https://zoom.us/oauth/authorize'
 const TOKEN_ENDPOINT = 'https://zoom.us/oauth/token'
+const REVOKE_ENDPOINT = 'https://zoom.us/oauth/revoke'
 const API = 'https://api.zoom.us/v2'
 const MINUTE_MS = 60_000
 const SCHEDULED_MEETING = 2
@@ -90,6 +92,23 @@ export class ZoomMeetingProvider implements VideoMeetingProvider {
       refreshToken: refreshTokenOf(reply, refreshToken),
       expiresAt: expiryOf(reply),
       accountEmail: null,
+    }
+  }
+
+  // Zoom revokes by access token only, and the stored one has usually expired.
+  // Refreshing also rotates the stored refresh token out of use.
+  async revokeGrant(refreshToken: string): Promise<void> {
+    const { accessToken } = await this.refreshTokens(refreshToken)
+    const response = await httpFetch(REVOKE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        ...this.basicAuth(),
+      },
+      body: new URLSearchParams({ token: accessToken }),
+    })
+    if (!response.ok) {
+      throw new Error(`Zoom revocation failed (${response.status})`)
     }
   }
 
