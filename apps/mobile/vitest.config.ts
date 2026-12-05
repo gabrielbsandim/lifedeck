@@ -18,6 +18,7 @@ export default mergeConfig(
         'src/lib/calendar/**/*.ts',
         'src/lib/weekdays.ts',
         'src/lib/cn.ts',
+        'src/lib/auth/pkce.ts',
         'src/lib/billing/web-checkout.ts',
         'src/lib/billing/plan-display.ts',
         'src/lib/billing/prices.ts',
