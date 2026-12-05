@@ -102,6 +102,9 @@ export class AiSdkAgentRunner implements AgentRunner {
     // since the confirming turn can land on another instance.
     pendingActions: PendingActionStore = new InMemoryPendingActionStore(),
     private readonly tracer: AgentTracer = NO_TRACER,
+    // Another provider's model, tried once when the first one fails before
+    // anything was done.
+    private readonly fallbackModel?: LanguageModel,
   ) {
     this.confirmed = makeConfirmationGate({
       pendingActions,
@@ -139,6 +142,9 @@ export class AiSdkAgentRunner implements AgentRunner {
     ]
     const tierModel = input.model === 'pro' ? this.proModel : this.flashModel
     const model = (input.audio && this.audioModel) || tierModel
+    // A voice note stays where audio was evaluated: no second provider for it.
+    const spare = input.audio ? undefined : this.fallbackModel
+    const state = { model, toolsRun: 0 }
     const providerOptions = {
       openai: { reasoningEffort: reasoningEffortFor(input.entitlements ?? []) },
     }
@@ -159,6 +165,7 @@ export class AiSdkAgentRunner implements AgentRunner {
     const trace = startTurnTrace(this.tracer, turn.turnId)
     const tools = trace.tools(
       wrapTools(fenced, (name, args, run, options) => {
+        state.toolsRun += 1
         const clean = unfence(args)
         return this.confirmed(turn, name, clean, async () =>
           run(clean, options),
@@ -173,9 +180,9 @@ export class AiSdkAgentRunner implements AgentRunner {
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       maxRetries: MAX_MODEL_RETRIES,
     }
-    const run = (systemPrompt: string) =>
+    const attempt = (systemPrompt: string) =>
       generateText({
-        model,
+        model: state.model,
         system: systemPrompt,
         messages,
         tools,
@@ -187,6 +194,26 @@ export class AiSdkAgentRunner implements AgentRunner {
         stopWhen: stepCountIs(MAX_STEPS),
         onStepFinish: trace.step,
       })
+    // Redoing a turn after a tool ran could do the same thing twice, so the
+    // second provider only gets a turn in which nothing has happened yet.
+    const run = async (systemPrompt: string) => {
+      try {
+        return await attempt(systemPrompt)
+      } catch (error) {
+        const usable =
+          spare !== undefined &&
+          state.model !== spare &&
+          state.toolsRun === 0 &&
+          !limits.abortSignal.aborted
+        if (!usable) {
+          throw error
+        }
+        state.model = spare
+        return attempt(systemPrompt)
+      }
+    }
+
+    const fallbackMark = () => (state.model === spare ? { fallback: true } : {})
 
     // Gemini sometimes ends a turn on the tool result with no words, which left
     // a read like "quais são minhas listas?" answered by the bare "Done." copy.
@@ -198,7 +225,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         return stripActionLog(stripMarks(result.text))
       }
       const closing = await generateText({
-        model,
+        model: state.model,
         system: systemPrompt,
         messages: [...messages, ...(result.response?.messages ?? [])],
         tools,
@@ -220,6 +247,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         recorded: collectRecordedActions(result.steps),
         toolCalls,
         promptVersion: PROMPT_VERSION,
+        ...fallbackMark(),
       }
     }
 
@@ -234,6 +262,7 @@ export class AiSdkAgentRunner implements AgentRunner {
       recorded: collectRecordedActions(retry.steps),
       toolCalls: retryToolCalls,
       promptVersion: PROMPT_VERSION,
+      ...fallbackMark(),
       // Still unbacked after the correction: the caller logs it, since a second
       // empty confirmation is a real defect and otherwise invisible.
       unverifiedClaim: claimsUnbackedAction(
@@ -276,14 +305,17 @@ export function createAgentRunner(
     const model = openai(
       process.env.OPENAI_MODEL_ID?.trim() || DEFAULT_OPENAI_MODEL,
     )
+    // Gemini covers two jobs here: voice notes, and a turn OpenAI failed.
+    const gemini = google?.(flashId)
     return new AiSdkAgentRunner(
       model,
       model,
       tools,
       disabled,
-      google?.(flashId),
+      gemini,
       pendingActions,
       tracer,
+      gemini,
     )
   }
   if (google) {
