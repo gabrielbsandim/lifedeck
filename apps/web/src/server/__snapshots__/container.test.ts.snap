@@ -95,6 +95,7 @@ exports[`container > exposes a stable surface > container 1`] = `
   "inviteToList",
   "joinListByToken",
   "leaveList",
+  "listAccountActivity",
   "listApiKeys",
   "listCalendarConnections",
   "listCalendarEvents",

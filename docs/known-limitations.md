@@ -84,8 +84,11 @@ left for a reason; none is a surprise.
   goes to the collector as one trace. HTTP requests and database queries are
   in Sentry only, sampled at 10%, and the exported spans are siblings: no span
   stands for the turn as a whole. A failed export is logged and dropped.
-- **The audit trail has no screen.** Rows are read with SQL. A refusal raised
-  by a route that is not on `route()` yet is not recorded.
+- **The audit trail is shown on the web only, and without its detail.**
+  Settings, Security lists a person's newest 50 events by name and time. The
+  metadata (which key, which reason) and the events of other accounts are read
+  with SQL, and the mobile app has no such list. A refusal raised by a route
+  that is not on `route()` yet is not recorded.
 - **Every preview shares one database and production's other services.** The
   Preview environment runs on the `preview` branch of the production Neon
   project, emptied of user data, with a role that cannot change the schema.

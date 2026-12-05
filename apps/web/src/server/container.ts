@@ -14,6 +14,7 @@ import {
   makeGenerateList,
   makeGetAnalytics,
   type makeSendDailyDigest,
+  makeListAccountActivity,
   makeSetCarryOverMode,
   makeSetReminderPreferences,
   makeSetTimezone,
@@ -173,6 +174,7 @@ export type Container = IdentityContainer &
   TasksContainer & {
     deleteUser: ReturnType<typeof makeDeleteUser>
     exportUserData: ReturnType<typeof makeExportUserData>
+    listAccountActivity: ReturnType<typeof makeListAccountActivity>
     setCarryOverMode: ReturnType<typeof makeSetCarryOverMode>
     setReminderPreferences: ReturnType<typeof makeSetReminderPreferences>
     setTimezone: ReturnType<typeof makeSetTimezone>
@@ -612,6 +614,7 @@ function build(
         auditTrail: auditLog,
       },
     }),
+    listAccountActivity: makeListAccountActivity({ auditTrail: auditLog }),
     setCarryOverMode: makeSetCarryOverMode({ users }),
     setReminderPreferences: makeSetReminderPreferences({ users }),
     setTimezone: makeSetTimezone({ users }),

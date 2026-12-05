@@ -514,6 +514,25 @@ export type Messages = {
     hubConfig: string
     hubTools: string
     hubAccount: string
+    activityTitle: string
+    activityHint: string
+    activityEmpty: string
+    activity: Record<
+      | 'auth.signed_in'
+      | 'auth.sign_in_failed'
+      | 'auth.password_changed'
+      | 'auth.password_change_failed'
+      | 'auth.password_reset'
+      | 'api_key.created'
+      | 'api_key.revoked'
+      | 'api_key.rejected'
+      | 'access.denied'
+      | 'account.data_exported'
+      | 'account.deleted'
+      | 'calendar.connected'
+      | 'video.connected',
+      string
+    >
     planWord: string
     teaserFree: string
     teaserPaid: string

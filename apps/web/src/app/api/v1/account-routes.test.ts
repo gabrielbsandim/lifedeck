@@ -10,6 +10,7 @@ const container = {
   removeAvatar: vi.fn(),
   setCarryOverMode: vi.fn(),
   exportUserData: vi.fn(),
+  listAccountActivity: vi.fn(),
   setReminderPreferences: vi.fn(),
   renameUser: vi.fn(),
   deleteUser: vi.fn(),
@@ -55,6 +56,7 @@ const account = await import('@/app/api/v1/account/route')
 const profile = await import('@/app/api/v1/account/assistant-profile/route')
 const avatar = await import('@/app/api/v1/account/avatar/route')
 const carryOver = await import('@/app/api/v1/account/carry-over/route')
+const activity = await import('@/app/api/v1/account/activity/route')
 const dataExport = await import('@/app/api/v1/account/export/route')
 const reminders = await import('@/app/api/v1/account/reminders/route')
 const timezone = await import('@/app/api/v1/account/timezone/route')
@@ -124,6 +126,14 @@ const cases: Case[] = [
     body: BODY,
     calls: 'setCarryOverMode',
     with: ['user-1', BODY],
+  },
+  {
+    name: 'list account activity',
+    handler: activity.GET,
+    method: 'GET',
+    path: '/account/activity',
+    calls: 'listAccountActivity',
+    with: ['user-1'],
   },
   {
     name: 'export data',
