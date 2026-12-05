@@ -47,7 +47,10 @@ test('a registered person reads their security activity in settings', async ({
   await expect(
     page.getByRole('heading', { name: 'Recent activity' }),
   ).toBeVisible()
-  await expect(page.getByText('Password changed')).toBeVisible()
+  // The section is mounted for both layouts; a role query sees the shown one.
+  await expect(
+    page.getByRole('listitem').filter({ hasText: 'Password changed' }),
+  ).toBeVisible()
   await expect(page.getByText('never-shown')).toHaveCount(0)
 
   const response = await page.request.get('/api/v1/account/activity')
