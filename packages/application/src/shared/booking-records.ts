@@ -37,7 +37,12 @@ type ClientDependencies = {
   clock: Clock
 }
 
-/** Finds the host's client by phone, then email; a repeat only fills gaps. */
+export type ContactTrust = 'host' | 'public'
+
+/**
+ * Finds the host's client by phone, then email. The host's word updates the
+ * record; the public form is unauthenticated, so it never changes a stored one.
+ */
 export function makeUpsertBookingClient({
   clients,
   ids,
@@ -46,6 +51,7 @@ export function makeUpsertBookingClient({
   return async function upsertBookingClient(
     ownerId: EntityId,
     contact: ClientContact,
+    trust: ContactTrust = 'host',
   ): Promise<BookingClient> {
     const candidate = BookingClient.create({
       id: ids.generate(),
@@ -64,6 +70,9 @@ export function makeUpsertBookingClient({
     if (!existing) {
       await clients.save(candidate)
       return candidate
+    }
+    if (trust === 'public') {
+      return existing
     }
     existing.mergeContact(contact, clock.now())
     await clients.save(existing)
@@ -92,6 +101,7 @@ export type OpenBookingInput = {
   source: BookingSource
   requiresApproval: boolean
   clientTimezone?: string | null
+  contactEmail?: string | null
   note?: string | null
   byClient: boolean
   calendarStale?: boolean
@@ -181,6 +191,7 @@ export function makeBookingLifecycle({
         requiresApproval: input.requiresApproval,
         source: input.source,
         clientTimezone: input.clientTimezone,
+        contactEmail: input.contactEmail,
         note: input.note,
         seriesId: input.seriesId,
         now,

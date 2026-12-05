@@ -84,6 +84,7 @@ const BOOKING_RECORD: BookingRecord = {
   meetingUrl: null,
   seriesId: null,
   clientTimezone: 'Europe/Lisbon',
+  contactEmail: null,
   note: null,
   cancelReason: null,
   createdAt: NOW,

@@ -153,10 +153,11 @@ export function makeBookingMailer({
     const calendarUrl = await meetingUrl(booking, service)
     const videoUrl =
       calendarUrl ?? (await videoMeetingUrl(booking, kind, parts))
-    if (!client.email) {
+    const props = booking.toJSON()
+    const recipient = props.contactEmail ?? client.email
+    if (!recipient) {
       return
     }
-    const props = booking.toJSON()
     const notice: BookingNotice = {
       kind,
       bookingId: props.id as string,
@@ -174,7 +175,7 @@ export function makeBookingMailer({
       sessions: options.series ? await seriesSessions(booking) : [],
     }
     await emailSender.sendBookingNotice(
-      client.email,
+      recipient,
       notice,
       toEmailLocale(page.locale),
     )

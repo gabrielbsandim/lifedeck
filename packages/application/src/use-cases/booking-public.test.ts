@@ -14,6 +14,7 @@ import { CALENDAR_PUSH_JOB } from '@/use-cases/calendar-sync-jobs'
 import { makeGetPublicBookingPage } from '@/use-cases/get-public-booking-page'
 import { makeListBookableSlots } from '@/use-cases/list-bookable-slots'
 import { makeRequestBooking } from '@/use-cases/request-booking'
+import { makeDeliverBookingNotice } from '@/use-cases/deliver-booking-notice'
 
 const MONDAY = {
   from: '2026-06-22T00:00:00.000Z',
@@ -209,7 +210,7 @@ describe('requestBooking', () => {
     expect(fx.jobs.map(job => job.type)).not.toContain(BOOKING_REMINDER_JOB)
   })
 
-  it('reuses the client found by phone and fills the gaps', async () => {
+  it('never rewrites a stored client from the public form', async () => {
     const { fx, request } = setup()
     await fx.seedPage()
     await fx.seedClient()
@@ -220,8 +221,37 @@ describe('requestBooking', () => {
     })
     const all = await fx.clients.listByOwner(OWNER)
     expect(all.map(client => [client.name, client.email])).toEqual([
-      ['João Pedro', 'jp@mail.com'],
+      ['João', 'joao@mail.com'],
     ])
+  })
+
+  it('sends that booking’s notices to the address typed on the form', async () => {
+    const { fx, request } = setup()
+    await fx.seedPage()
+    await fx.seedClient()
+    await request('ana', { ...input, email: 'JP@mail.com' })
+
+    const notice = fx.jobs.find(job => job.type === BOOKING_NOTICE_JOB)
+    await makeDeliverBookingNotice(fx)(notice?.payload ?? {})
+
+    expect(fx.emailSender.bookingNotices.map(sent => sent.to)).toEqual([
+      'jp@mail.com',
+    ])
+  })
+
+  it('keeps no separate address when the form matches the stored client', async () => {
+    const { fx, request } = setup()
+    await fx.seedPage()
+    await fx.seedClient()
+    const result = await request('ana', input)
+
+    const [booking] = await fx.bookings.listByOwnerInRange(
+      OWNER,
+      new Date(TUESDAY.from),
+      new Date(TUESDAY.to),
+    )
+    expect(booking?.id).toBe(result.bookingId)
+    expect(booking?.toJSON().contactEmail).toBeNull()
   })
 
   it('reuses a client found by email when no phone is given', async () => {

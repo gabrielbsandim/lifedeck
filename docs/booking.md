@@ -19,7 +19,11 @@ scope.
   zone. An override replaces the weekly hours of one civil date; no windows means
   closed all day.
 - `BookingClient`: the host's client (third-party personal data). Needs an email
-  or a phone; reused by phone or email on the next booking.
+  or a phone; reused by phone or email on the next booking. Only the host
+  changes a stored client. The public form is unauthenticated, so a request
+  that matches an existing client never edits it: an address that differs is
+  kept on that booking (`contactEmail`) and only that booking's notices go
+  there. Knowing someone's phone is not enough to redirect their reminders.
 - `Booking`: `pending`, `confirmed`, `cancelled`, `declined`, `completed`,
   `no_show`. `holdsSlot` is true for pending and confirmed. `source` is `public`,
   `host` or `assistant`.
