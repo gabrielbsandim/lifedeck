@@ -86,9 +86,10 @@ left for a reason; none is a surprise.
   still goes through.
 - **Only the assistant is exported as OpenTelemetry.** With
   `OTEL_EXPORTER_OTLP_ENDPOINT` set, every model step and tool call of a turn
-  goes to the collector as one trace. HTTP requests and database queries are
-  in Sentry only, sampled at 10%, and the exported spans are siblings: no span
-  stands for the turn as a whole. A failed export is logged and dropped.
+  goes to the collector as one trace, under one span for the turn that says
+  whether it ended well. HTTP requests and database queries are in Sentry only,
+  sampled at 10%, and the turn's trace is not joined to the request's. A failed
+  export is logged and dropped.
 - **The audit trail is shown on the web only, and without its detail.**
   Settings, Security lists a person's newest 50 events by name and time. The
   metadata (which key, which reason) and the events of other accounts are read

@@ -8,7 +8,11 @@ import {
   PROMPT_VERSION,
   buildSystemPrompt,
 } from '@/messaging/assistant-prompt'
-import { NO_TRACER, startTurnTrace } from '@/messaging/agent-trace'
+import {
+  NO_TRACER,
+  startTurnTrace,
+  type TurnTrace,
+} from '@/messaging/agent-trace'
 import { withModelErrors } from '@/messaging/model-errors'
 import { buildAssistantToolset } from '@/messaging/assistant-toolset'
 import {
@@ -132,6 +136,25 @@ export class AiSdkAgentRunner implements AgentRunner {
   }
 
   private async runTurn(input: AgentRunInput): Promise<AgentReply> {
+    // One id per run, so the claim-correction retry below is the same turn
+    // and cannot confirm what the first attempt proposed.
+    const turn = { userId: input.userId, turnId: randomUUID() }
+    const trace = startTurnTrace(this.tracer, turn.turnId)
+    let ok = false
+    try {
+      const reply = await this.tracedTurn(input, turn, trace)
+      ok = true
+      return reply
+    } finally {
+      trace.end(ok)
+    }
+  }
+
+  private async tracedTurn(
+    input: AgentRunInput,
+    turn: { userId: string; turnId: string },
+    trace: TurnTrace,
+  ): Promise<AgentReply> {
     // A voice note goes in as audio the model understands directly, with the
     // full assistant context in the system prompt — so it disambiguates domain
     // words (e.g. "checkout") far better than a context-free transcription.
@@ -148,9 +171,6 @@ export class AiSdkAgentRunner implements AgentRunner {
     const providerOptions = {
       openai: { reasoningEffort: reasoningEffortFor(input.entitlements ?? []) },
     }
-    // One id per run, so the claim-correction retry below is the same turn
-    // and cannot confirm what the first attempt proposed.
-    const turn = { userId: input.userId, turnId: randomUUID() }
     const gated = gateTools(
       this.toolsFor(input.userId),
       input.entitlements ?? [],
@@ -162,7 +182,6 @@ export class AiSdkAgentRunner implements AgentRunner {
         capToolResult(await run(args, options)),
       ),
     )
-    const trace = startTurnTrace(this.tracer, turn.turnId)
     const tools = trace.tools(
       wrapTools(fenced, (name, args, run, options) => {
         state.toolsRun += 1

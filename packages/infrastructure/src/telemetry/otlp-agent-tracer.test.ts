@@ -36,6 +36,16 @@ const tool: AgentSpan = {
   ok: false,
 }
 
+const turn: AgentSpan = {
+  kind: 'turn',
+  name: 'turn',
+  turnId: 'turn-1',
+  promptVersion: 'v9',
+  startedAt: STARTED,
+  latencyMs: 900,
+  ok: true,
+}
+
 function spansOf(payload: ReturnType<typeof toOtlpPayload>) {
   return payload.resourceSpans[0]!.scopeSpans[0]!.spans
 }
@@ -59,6 +69,36 @@ describe('toOtlpPayload', () => {
       { key: 'service.name', value: { stringValue: 'lifedeck-web' } },
       { key: 'service.version', value: { stringValue: 'abc1234' } },
     ])
+  })
+
+  it('writes the turn as the root the steps and tools hang from', () => {
+    const [root, child, later] = spansOf(
+      toOtlpPayload([turn, step, tool], SETTINGS, () => 'feedfacefeedface'),
+    )
+
+    expect(root!.name).toBe('invoke_agent lifedeck-assistant')
+    expect(root!.spanId).toMatch(/^[0-9a-f]{16}$/)
+    expect(root).not.toHaveProperty('parentSpanId')
+    expect(root!.status).toEqual({ code: 1 })
+    expect(attributesOf(root!)).toMatchObject({
+      'gen_ai.operation.name': 'invoke_agent',
+      'gen_ai.agent.name': 'lifedeck-assistant',
+    })
+    expect(child).toMatchObject({
+      spanId: 'feedfacefeedface',
+      parentSpanId: root!.spanId,
+    })
+    expect(later).toMatchObject({ parentSpanId: root!.spanId })
+  })
+
+  it('gives another turn another root', () => {
+    const ids = ['turn-1', 'turn-2'].map(
+      turnId =>
+        spansOf(toOtlpPayload([{ ...turn, turnId }], SETTINGS, () => 'x'))[0]!
+          .spanId,
+    )
+
+    expect(ids[0]).not.toBe(ids[1])
   })
 
   it('puts the spans of one turn in one trace, with valid ids', () => {

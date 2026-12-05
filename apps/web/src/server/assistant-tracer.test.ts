@@ -104,6 +104,31 @@ describe('assistantTracer', () => {
       }),
     )
   })
+
+  it('sends the turn as an agent span that says how it ended', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+
+    assistantTracer.span({
+      kind: 'turn',
+      name: 'turn',
+      turnId: 'turn-1',
+      promptVersion: 'v9',
+      startedAt: STARTED,
+      latencyMs: 900,
+      ok: true,
+    })
+
+    expect(Sentry.startInactiveSpan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'turn',
+        op: 'gen_ai.invoke_agent',
+        attributes: expect.objectContaining({
+          'lifedeck.turn_ok': true,
+          'lifedeck.tool_ok': undefined,
+        }),
+      }),
+    )
+  })
 })
 
 describe('buildAssistantTracer', () => {

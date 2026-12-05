@@ -30,8 +30,13 @@ const EXPORT_TIMEOUT_MS = 5_000
 // Spans of one turn arrive within milliseconds of each other; waiting this
 // long sends them as one request.
 const DEFAULT_WINDOW_MS = 250
-const SPAN_KIND = { step: 3, tool: 1 } as const
-const OPERATION = { step: 'chat', tool: 'execute_tool' } as const
+const SPAN_KIND = { step: 3, tool: 1, turn: 1 } as const
+const OPERATION = {
+  step: 'chat',
+  tool: 'execute_tool',
+  turn: 'invoke_agent',
+} as const
+const AGENT_NAME = 'lifedeck-assistant'
 const STATUS_OK = 1
 const STATUS_ERROR = 2
 
@@ -67,9 +72,17 @@ function tracesUrl(endpoint: string): string {
   return `${endpoint.slice(0, end)}/v1/traces`
 }
 
-// Every span of a turn lands in one trace without the turn carrying a trace id.
+// Every span of a turn lands in one trace, under the span of the turn, without
+// the turn carrying either id: both are derived from the turn id.
 function traceIdOf(turnId: string): string {
   return createHash('sha256').update(turnId).digest('hex').slice(0, 32)
+}
+
+function turnSpanIdOf(turnId: string): string {
+  return createHash('sha256')
+    .update(`turn:${turnId}`)
+    .digest('hex')
+    .slice(0, 16)
 }
 
 function toValue(value: Exclude<AttributeValue, undefined>): OtlpValue {
@@ -97,9 +110,24 @@ function nanos(ms: number): string {
   return `${Math.round(ms)}000000`
 }
 
+const SUBJECT: Record<AgentSpan['kind'], (span: AgentSpan) => string> = {
+  step: span => span.model ?? 'model',
+  tool: span => span.name,
+  turn: () => AGENT_NAME,
+}
+
 function spanName(span: AgentSpan): string {
-  const subject = span.kind === 'tool' ? span.name : (span.model ?? 'model')
-  return `${OPERATION[span.kind]} ${subject}`
+  return `${OPERATION[span.kind]} ${SUBJECT[span.kind](span)}`
+}
+
+// The turn is the root; its span id is known before it ends, so the steps and
+// tools sent in earlier requests already point at it.
+function lineage(span: AgentSpan, spanId: () => string) {
+  const turnSpanId = turnSpanIdOf(span.turnId)
+  if (span.kind === 'turn') {
+    return { spanId: turnSpanId }
+  }
+  return { spanId: spanId(), parentSpanId: turnSpanId }
 }
 
 function status(ok: boolean | undefined) {
@@ -109,11 +137,11 @@ function status(ok: boolean | undefined) {
   return { code: ok ? STATUS_OK : STATUS_ERROR }
 }
 
-function toOtlpSpan(span: AgentSpan, spanId: string) {
+function toOtlpSpan(span: AgentSpan, spanId: () => string) {
   const startedAt = span.startedAt.getTime()
   return {
     traceId: traceIdOf(span.turnId),
-    spanId,
+    ...lineage(span, spanId),
     name: spanName(span),
     kind: SPAN_KIND[span.kind],
     startTimeUnixNano: nanos(startedAt),
@@ -128,6 +156,7 @@ function toOtlpSpan(span: AgentSpan, spanId: string) {
         span.finishReason ? [span.finishReason] : undefined,
       ],
       ['gen_ai.tool.name', span.kind === 'tool' ? span.name : undefined],
+      ['gen_ai.agent.name', span.kind === 'turn' ? AGENT_NAME : undefined],
       ['lifedeck.step', span.kind === 'step' ? span.name : undefined],
       ['lifedeck.turn_id', span.turnId],
       ['lifedeck.prompt_version', span.promptVersion],
@@ -153,7 +182,7 @@ export function toOtlpPayload(
         scopeSpans: [
           {
             scope: { name: 'lifedeck.assistant' },
-            spans: spans.map(span => toOtlpSpan(span, spanId())),
+            spans: spans.map(span => toOtlpSpan(span, spanId)),
           },
         ],
       },

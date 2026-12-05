@@ -13,15 +13,16 @@ type FinishedStep = {
 
 export const NO_TRACER: AgentTracer = { span: () => {} }
 
-// Emits one span per model step and one per tool call of a turn. A step's
-// latency runs from the end of the previous step, so it includes the tools the
-// model called in it; each tool also gets a span of its own.
+// Emits one span per model step, one per tool call and one for the turn they
+// belong to. A step's latency runs from the end of the previous step, so it
+// includes the tools the model called in it; each tool also gets its own span.
 export function startTurnTrace(
   tracer: AgentTracer,
   turnId: string,
   now: () => number = Date.now,
 ) {
-  let stepStartedAt = now()
+  const turnStartedAt = now()
+  let stepStartedAt = turnStartedAt
   let stepIndex = 0
 
   // Tracing observes the turn. A tracer that throws must not break it.
@@ -69,5 +70,17 @@ export function startTurnTrace(
         }
       })
     },
+
+    end(ok: boolean): void {
+      emit({
+        kind: 'turn',
+        name: 'turn',
+        startedAt: new Date(turnStartedAt),
+        latencyMs: now() - turnStartedAt,
+        ok,
+      })
+    },
   }
 }
+
+export type TurnTrace = ReturnType<typeof startTurnTrace>

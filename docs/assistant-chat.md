@@ -304,8 +304,10 @@ note, which stays on the model the audio path was evaluated on.
 
 ## Tracing
 
-Every turn emits one span per model step and one per tool call, through the
-`AgentTracer` port (`packages/application/src/ports/agent-tracer.ts`).
+Every turn emits one span per model step, one per tool call and one for the
+turn itself, through the `AgentTracer` port
+(`packages/application/src/ports/agent-tracer.ts`). The turn span carries the
+shared fields and `ok`; in the OTLP export it is the parent of the other two.
 
 | Field | Step | Tool |
 |---|---|---|
