@@ -8,6 +8,7 @@ import {
   PROMPT_VERSION,
   buildSystemPrompt,
 } from '@/messaging/assistant-prompt'
+import { NO_TRACER, startTurnTrace } from '@/messaging/agent-trace'
 import { withModelErrors } from '@/messaging/model-errors'
 import { buildAssistantToolset } from '@/messaging/assistant-toolset'
 import {
@@ -41,6 +42,7 @@ import {
   type AgentReply,
   type AgentRunInput,
   type AgentRunner,
+  type AgentTracer,
   type AssistantTools,
   type ConfirmationGate,
   type PendingActionStore,
@@ -75,6 +77,7 @@ export class AiSdkAgentRunner implements AgentRunner {
     // Lives as long as the runner. Production passes the shared Redis store,
     // since the confirming turn can land on another instance.
     pendingActions: PendingActionStore = new InMemoryPendingActionStore(),
+    private readonly tracer: AgentTracer = NO_TRACER,
   ) {
     this.confirmed = makeConfirmationGate({
       pendingActions,
@@ -144,10 +147,15 @@ export class AiSdkAgentRunner implements AgentRunner {
         capToolResult(await run(args, options)),
       ),
     )
-    const tools = wrapTools(fenced, (name, args, run, options) => {
-      const clean = unfence(args)
-      return this.confirmed(turn, name, clean, async () => run(clean, options))
-    })
+    const trace = startTurnTrace(this.tracer, turn.turnId)
+    const tools = trace.tools(
+      wrapTools(fenced, (name, args, run, options) => {
+        const clean = unfence(args)
+        return this.confirmed(turn, name, clean, async () =>
+          run(clean, options),
+        )
+      }),
+    )
     const system = await this.systemPromptFor(input.userId, tools)
     // One deadline for the whole turn, the corrective retry and the closing
     // call included: past it the caller refunds the credit and frees the lock.
@@ -168,6 +176,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         // read, two actions and the closing sentence; five steps cut those off
         // halfway, leaving the work half done.
         stopWhen: stepCountIs(MAX_STEPS),
+        onStepFinish: trace.step,
       })
 
     // Gemini sometimes ends a turn on the tool result with no words, which left
@@ -187,6 +196,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         providerOptions,
         toolChoice: 'none',
         ...limits,
+        onStepFinish: trace.step,
       })
       return stripActionLog(stripMarks(closing.text))
     }
@@ -241,10 +251,11 @@ export function createAgentRunner(
   options: {
     disabled?: readonly Entitlement[]
     pendingActions?: PendingActionStore
+    tracer?: AgentTracer
   } = {},
 ): AgentRunner {
   const disabled = options.disabled ?? []
-  const { pendingActions } = options
+  const { pendingActions, tracer } = options
   const geminiKey = process.env.GEMINI_API_KEY?.trim()
   const google = geminiKey
     ? createGoogleGenerativeAI({ apiKey: geminiKey })
@@ -263,6 +274,7 @@ export function createAgentRunner(
       disabled,
       google?.(flashId),
       pendingActions,
+      tracer,
     )
   }
   if (google) {
@@ -275,6 +287,7 @@ export function createAgentRunner(
       disabled,
       undefined,
       pendingActions,
+      tracer,
     )
   }
   const model = process.env.AI_MODEL?.trim()
@@ -286,6 +299,7 @@ export function createAgentRunner(
       disabled,
       undefined,
       pendingActions,
+      tracer,
     )
   }
   return new StubAgentRunner()
