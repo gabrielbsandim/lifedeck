@@ -37,6 +37,7 @@ import {
   SegmentedControl,
   Toggle,
 } from '@/components/settings/settings-ui'
+import { AccountActivityCard } from '@/components/settings/account-activity-card'
 import { AssistantMemoryCard } from '@/components/settings/assistant-memory-card'
 import {
   planName,
@@ -364,46 +365,49 @@ export function SecuritySection() {
   }
 
   return (
-    <SectionCard className="max-w-lg">
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <span className="text-ink-900 text-sm font-semibold">
-          {messages.auth.changePassword}
-        </span>
-        <input
-          type="password"
-          value={currentPassword}
-          onChange={event => setCurrentPassword(event.target.value)}
-          placeholder={messages.auth.currentPassword}
-          aria-label={messages.auth.currentPassword}
-          autoComplete="current-password"
-          className={inputClass}
-        />
-        <input
-          type="password"
-          value={newPassword}
-          onChange={event => setNewPassword(event.target.value)}
-          placeholder={messages.auth.newPassword}
-          aria-label={messages.auth.newPassword}
-          autoComplete="new-password"
-          className={inputClass}
-        />
-        {changePassword.isError && (
-          <p className="text-danger text-xs">
-            {errorText(changePassword.error, messages.common.error)}
-          </p>
-        )}
-        <Button
-          type="submit"
-          className="h-[42px] self-start px-5"
-          isLoading={changePassword.isPending}
-          disabled={!currentPassword || newPassword.length < 8}
-        >
-          {changePassword.isSuccess
-            ? messages.auth.saved
-            : messages.auth.changePassword}
-        </Button>
-      </form>
-    </SectionCard>
+    <div className="flex flex-col gap-4">
+      <SectionCard className="max-w-lg">
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <span className="text-ink-900 text-sm font-semibold">
+            {messages.auth.changePassword}
+          </span>
+          <input
+            type="password"
+            value={currentPassword}
+            onChange={event => setCurrentPassword(event.target.value)}
+            placeholder={messages.auth.currentPassword}
+            aria-label={messages.auth.currentPassword}
+            autoComplete="current-password"
+            className={inputClass}
+          />
+          <input
+            type="password"
+            value={newPassword}
+            onChange={event => setNewPassword(event.target.value)}
+            placeholder={messages.auth.newPassword}
+            aria-label={messages.auth.newPassword}
+            autoComplete="new-password"
+            className={inputClass}
+          />
+          {changePassword.isError && (
+            <p className="text-danger text-xs">
+              {errorText(changePassword.error, messages.common.error)}
+            </p>
+          )}
+          <Button
+            type="submit"
+            className="h-[42px] self-start px-5"
+            isLoading={changePassword.isPending}
+            disabled={!currentPassword || newPassword.length < 8}
+          >
+            {changePassword.isSuccess
+              ? messages.auth.saved
+              : messages.auth.changePassword}
+          </Button>
+        </form>
+      </SectionCard>
+      <AccountActivityCard />
+    </div>
   )
 }
 

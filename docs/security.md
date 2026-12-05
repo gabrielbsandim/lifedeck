@@ -108,6 +108,9 @@ method, the provider, the key id), never a secret, an email or free text.
   root with `makeAudited`. The use cases themselves do not know about it.
 - A failed audit write is logged and never fails the request, and never turns a
   refusal into anything else.
+- A person sees their own newest 50 events, by name and time, under Settings,
+  Security (`GET /api/v1/account/activity`, session only). The metadata is not
+  sent to the browser.
 - Refusals are recorded too, by the code the use case failed with and never by
   its message: a failed sign-in (`auth.sign_in_failed`, with no user id and
   without the address typed), a failed password change, an API key that does

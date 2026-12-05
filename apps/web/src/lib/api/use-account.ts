@@ -1,8 +1,12 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { SetAssistantProfileInput, UserView } from '@lifedeck/application'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type {
+  AccountActivityView,
+  SetAssistantProfileInput,
+  UserView,
+} from '@lifedeck/application'
 import { apiRequest } from '@/lib/api/client'
 import { browserTimeZone } from '@/lib/api/dates'
 import { sessionKey } from '@/lib/api/use-session'
@@ -152,6 +156,16 @@ export function useRemoveAvatar() {
     mutationFn: () =>
       apiRequest<UserView>('/api/v1/account/avatar', { method: 'DELETE' }),
     onSuccess: user => queryClient.setQueryData(sessionKey, user),
+  })
+}
+
+export const accountActivityKey = ['account', 'activity'] as const
+
+export function useAccountActivity() {
+  return useQuery({
+    queryKey: accountActivityKey,
+    queryFn: () =>
+      apiRequest<AccountActivityView[]>('/api/v1/account/activity'),
   })
 }
 

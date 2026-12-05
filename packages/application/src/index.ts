@@ -622,6 +622,11 @@ export {
 } from '@/use-cases/export-user-data'
 export { makeCreateApiKey } from '@/use-cases/create-api-key'
 export { makeListApiKeys } from '@/use-cases/list-api-keys'
+export {
+  ACCOUNT_ACTIVITY_LIMIT,
+  makeListAccountActivity,
+  type AccountActivityView,
+} from '@/use-cases/list-account-activity'
 export { makeRevokeApiKey } from '@/use-cases/revoke-api-key'
 export {
   makeAuthenticateApiKey,

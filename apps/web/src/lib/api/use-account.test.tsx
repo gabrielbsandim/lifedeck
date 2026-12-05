@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import {
+  useAccountActivity,
   useChangePassword,
   useDeleteAccount,
   useRenameUser,
@@ -55,6 +56,25 @@ describe('account hooks', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     localStorage.clear()
+  })
+
+  it('loads the account activity', async () => {
+    const events = [
+      {
+        id: 'e-1',
+        action: 'auth.signed_in',
+        occurredAt: '2026-12-04T08:30:00.000Z',
+      },
+    ]
+    const fetchMock = mockFetchOnce({ data: events })
+    const { Wrapper } = createWrapper()
+
+    const { result } = renderHook(() => useAccountActivity(), {
+      wrapper: Wrapper,
+    })
+
+    await waitFor(() => expect(result.current.data).toEqual(events))
+    expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/account/activity')
   })
 
   it('renames via PATCH', async () => {

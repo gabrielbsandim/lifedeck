@@ -9,6 +9,7 @@ import { openApiDocument } from '@/server/api/openapi'
 const NOT_FOR_API_KEYS: Record<string, string[]> = {
   'needs a browser session': [
     '/account',
+    '/account/activity',
     '/account/assistant-profile',
     '/account/avatar',
     '/account/carry-over',
