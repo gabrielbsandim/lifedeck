@@ -1,30 +1,16 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok, readJson } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { ok, readJson } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function GET(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
-    const keys = await getContainer().listApiKeys(userId)
-    return ok(keys)
-  } catch (error) {
-    return handleError(error)
-  }
+export function GET(request: Request) {
+  return route(request, { auth: 'session' }, async userId =>
+    ok(await getContainer().listApiKeys(userId)),
+  )
 }
 
-export async function POST(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const body = await readJson(request)
-    const created = await getContainer().createApiKey(userId, body)
-    return ok(created, 201)
-  } catch (error) {
-    return handleError(error)
-  }
+    return ok(await getContainer().createApiKey(userId, body), 201)
+  })
 }
