@@ -79,9 +79,11 @@ left for a reason; none is a surprise.
   that holds typed text (`title`, `notes`, `text` and the like) is replaced by
   its length. A person's name or an address quoted inside an error string from
   a provider or the database still goes through.
-- **Assistant spans are logs and Sentry spans, not OpenTelemetry.** There is no
-  trace export to another backend, and a span is only in Sentry when the request
-  was sampled (10%).
+- **Only the assistant is exported as OpenTelemetry.** With
+  `OTEL_EXPORTER_OTLP_ENDPOINT` set, every model step and tool call of a turn
+  goes to the collector as one trace. HTTP requests and database queries are
+  in Sentry only, sampled at 10%, and the exported spans are siblings: no span
+  stands for the turn as a whole. A failed export is logged and dropped.
 - **The audit trail has no screen.** Rows are read with SQL. A refusal raised
   by a route that is not on `route()` yet is not recorded.
 - **Every preview shares one database and production's other services.** The

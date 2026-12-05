@@ -31,7 +31,7 @@ import {
   type UpstashConfig,
 } from '@lifedeck/infrastructure'
 import { isFeatureEnabled } from '@/server/api/features'
-import { assistantTracer } from '@/server/assistant-tracer'
+import { buildAssistantTracer } from '@/server/assistant-tracer'
 import { type BillingContainer } from '@/server/billing-container'
 import { type BookingContainer } from '@/server/booking-container'
 
@@ -115,7 +115,7 @@ export function buildAssistant({
     {
       disabled: isFeatureEnabled('booking') ? [] : ['booking'],
       pendingActions: createPendingActionStore(redis),
-      tracer: assistantTracer,
+      tracer: buildAssistantTracer(),
     },
   )
   const turn = {

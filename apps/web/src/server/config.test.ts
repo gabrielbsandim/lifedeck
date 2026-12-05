@@ -36,6 +36,27 @@ describe('loadConfig', () => {
     ).toEqual({ nudgeHour: 20, dailyCap: 3 })
   })
 
+  it('leaves the span export off until a collector is named', () => {
+    expect(loadConfig(env({})).otel).toEqual({
+      endpoint: undefined,
+      headers: undefined,
+      serviceName: 'lifedeck-web',
+    })
+    expect(
+      loadConfig(
+        env({
+          OTEL_EXPORTER_OTLP_ENDPOINT: 'https://collector.test',
+          OTEL_EXPORTER_OTLP_HEADERS: 'x-key=1',
+          OTEL_SERVICE_NAME: 'lifedeck-preview',
+        }),
+      ).otel,
+    ).toEqual({
+      endpoint: 'https://collector.test',
+      headers: 'x-key=1',
+      serviceName: 'lifedeck-preview',
+    })
+  })
+
   it('shortens the commit sha to the release tag', () => {
     expect(
       loadConfig(env({ VERCEL_GIT_COMMIT_SHA: '0123456789abcdef' })).release,

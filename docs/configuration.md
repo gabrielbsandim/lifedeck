@@ -71,6 +71,9 @@ credit metering become a no-op.
 | --- | --- | --- |
 | `SENTRY_DSN` | Server-side DSN. | https://sentry.io → project → Settings → Client Keys (DSN). |
 | `NEXT_PUBLIC_SENTRY_DSN` | Client-side DSN. | Same DSN. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Base URL of an OpenTelemetry collector. When set, every assistant span is also sent to `<endpoint>/v1/traces` as OTLP/HTTP JSON. Unset turns the export off. | Your tracing backend. |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Headers for the collector, `key=value,key=value`, values percent-encoded. | Same place, usually the API key. |
+| `OTEL_SERVICE_NAME` | Service name on the exported spans. Defaults to `lifedeck-web`. | Your choice. |
 
 ## V2: feature flags (optional)
 

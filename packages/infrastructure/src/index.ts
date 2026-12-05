@@ -237,6 +237,14 @@ export {
   type MeetConfig,
 } from '@/video/meet-meeting-provider'
 export { verifyZoomSignature, zoomUrlValidation } from '@/video/zoom-webhook'
+export {
+  createOtlpAgentTracer,
+  parseOtlpHeaders,
+} from '@/telemetry/otlp-agent-tracer'
+export type {
+  OtlpSettings,
+  OtlpTracerOptions,
+} from '@/telemetry/otlp-agent-tracer'
 export { createTokenCipher } from '@/crypto/token-cipher'
 export type { TokenCipher, TokenCipherOptions } from '@/crypto/token-cipher'
 export type { UpstashConfig } from '@/config/upstash'
