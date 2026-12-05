@@ -10,6 +10,7 @@ export default mergeConfig(
       'src/lib/**/*.{ts,tsx}',
       'src/server/**/*.{ts,tsx}',
       'src/app/api/**/*.ts',
+      'src/components/**/*.tsx',
     ],
     coverageExclude: [
       'src/**/*.test.{ts,tsx}',

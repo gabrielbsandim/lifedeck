@@ -43,9 +43,9 @@ includes. Read it as "95% of the logic", not "95% of the repository":
 - `infrastructure`: everything except the 30 Prisma files listed by name in
   its config. Every adapter that talks to a provider over the network is inside
   the gate, tested against a stubbed `fetch` or SDK.
-- `apps/web`: `src/lib`, `src/server` and the route files, all but
-  `auth/native`. Every React component and page is outside the gate; 6 of 72
-  components have a test.
+- `apps/web`: `src/lib`, `src/server`, the route files and every React
+  component under `src/components`. The pages (`page.tsx`) are outside the
+  gate and are exercised by the e2e suite.
 
 Outside the gate, three other nets exist: 10 integration suites against a real
 Postgres (`pnpm --filter @lifedeck/infrastructure test:integration`), the
