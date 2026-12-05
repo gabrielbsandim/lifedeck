@@ -1,7 +1,8 @@
 import { FakeUnitOfWork } from '@/testing/fakes'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CalendarConnection, CalendarEvent, asEntityId } from '@lifedeck/domain'
 import { NotFoundError } from '@/errors/use-case-error'
+import type { CalendarProvider } from '@/ports/calendar-provider'
 import { InMemoryCalendarConnectionRepository } from '@/testing/in-memory-calendar-connection-repository'
 import { InMemoryCalendarEventRepository } from '@/testing/in-memory-calendar-event-repository'
 import { makeDisconnectCalendar } from '@/use-cases/disconnect-calendar'
@@ -24,6 +25,12 @@ function connection(id: string, isDefault: boolean) {
     tokenExpiresAt: NOW,
     now: NOW,
   })
+}
+
+const revokeGrant = vi.fn(async (_token: string) => {})
+const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn() }
+const calendarProviders = {
+  get: () => ({ revokeGrant }) as unknown as CalendarProvider,
 }
 
 function event(id: string, connectionId: string) {
@@ -53,6 +60,8 @@ describe('disconnectCalendar', () => {
       calendarConnections: connections,
       calendarEvents: events,
       clock: { now: () => LATER },
+      calendarProviders,
+      logger,
     })
 
     await disconnect(OWNER_ID, A)
@@ -73,6 +82,8 @@ describe('disconnectCalendar', () => {
       calendarConnections: connections,
       calendarEvents: new InMemoryCalendarEventRepository(),
       clock: { now: () => LATER },
+      calendarProviders,
+      logger,
     })
 
     await disconnect(OWNER_ID, A)
@@ -90,11 +101,87 @@ describe('disconnectCalendar', () => {
       calendarConnections: connections,
       calendarEvents: new InMemoryCalendarEventRepository(),
       clock: { now: () => LATER },
+      calendarProviders,
+      logger,
     })
 
     await disconnect(OWNER_ID, A)
 
     expect(await connections.listByOwner(asEntityId(OWNER_ID))).toEqual([])
+  })
+
+  describe('the grant at the provider', () => {
+    async function setup(saved: CalendarConnection[]) {
+      const connections = new InMemoryCalendarConnectionRepository()
+      for (const each of saved) {
+        await connections.save(each)
+      }
+      revokeGrant.mockReset()
+      logger.warn.mockReset()
+      return makeDisconnectCalendar({
+        unitOfWork: new FakeUnitOfWork(),
+        calendarConnections: connections,
+        calendarEvents: new InMemoryCalendarEventRepository(),
+        clock: { now: () => LATER },
+        calendarProviders,
+        logger,
+      })
+    }
+
+    it('is revoked with the refresh token once the account is gone', async () => {
+      const disconnect = await setup([connection(A, true)])
+
+      await disconnect(OWNER_ID, A)
+
+      expect(revokeGrant.mock.calls).toEqual([['r']])
+    })
+
+    it('stays while another connection is on the same account', async () => {
+      const other = CalendarConnection.create({
+        id: asEntityId(B),
+        ownerId: asEntityId('cccccccc-cccc-4ccc-8ccc-cccccccccccc'),
+        provider: 'google',
+        accountEmail: `${A}@example.com`,
+        accessToken: 'a2',
+        refreshToken: 'r2',
+        tokenExpiresAt: NOW,
+        now: NOW,
+      })
+      const disconnect = await setup([connection(A, true), other])
+
+      await disconnect(OWNER_ID, A)
+
+      expect(revokeGrant).not.toHaveBeenCalled()
+    })
+
+    it('stays when the account of the connection is not known', async () => {
+      const unnamed = CalendarConnection.create({
+        id: asEntityId(A),
+        ownerId: asEntityId(OWNER_ID),
+        provider: 'google',
+        accessToken: 'a',
+        refreshToken: 'r',
+        tokenExpiresAt: NOW,
+        now: NOW,
+      })
+      const disconnect = await setup([unnamed])
+
+      await disconnect(OWNER_ID, A)
+
+      expect(revokeGrant).not.toHaveBeenCalled()
+    })
+
+    it('does not fail the disconnect when the provider refuses', async () => {
+      const disconnect = await setup([connection(A, true)])
+      revokeGrant.mockRejectedValue(new Error('provider down'))
+
+      await expect(disconnect(OWNER_ID, A)).resolves.toBeUndefined()
+
+      expect(logger.warn).toHaveBeenCalledWith('provider grant not revoked', {
+        provider: 'google',
+        error: 'Error: provider down',
+      })
+    })
   })
 
   it('throws for a missing connection', async () => {
@@ -103,6 +190,8 @@ describe('disconnectCalendar', () => {
       calendarConnections: new InMemoryCalendarConnectionRepository(),
       calendarEvents: new InMemoryCalendarEventRepository(),
       clock: { now: () => LATER },
+      calendarProviders,
+      logger,
     })
     await expect(disconnect(OWNER_ID, A)).rejects.toBeInstanceOf(NotFoundError)
   })

@@ -15,10 +15,12 @@ left for a reason; none is a surprise.
   account that made the link.** That is the feature, and also what a link sent
   to someone else would do; the code lasts 60 seconds, works once, opens only
   the billing page, and never replaces a session that is already there.
-- **Account deletion revokes Google and Zoom grants only.** Microsoft has no
+- **Only Google and Zoom grants are revoked.** Microsoft has no
   call that ends one app's grant, and an Apple app password or a cal.com key
-  is revoked by its owner. Revocation is best effort, and disconnecting one
-  calendar or video account does not revoke anything.
+  is revoked by its owner. Disconnecting one calendar or video account revokes
+  its grant the same way, unless another connection is on the same provider
+  account or the account of the connection is not known. Revocation is best
+  effort: a provider that refuses is logged and the disconnect goes through.
 - **The data export leaves out three things.** The queue's job log and the
   provider ids of the billing customer are operational and hold nothing the
   person typed. A list shared with the user is named by id, without its tasks,

@@ -212,6 +212,8 @@ export function buildCalendar({
     disconnectCalendar: makeDisconnectCalendar({
       calendarConnections,
       calendarEvents,
+      calendarProviders: providers,
+      logger,
       clock,
       unitOfWork,
     }),

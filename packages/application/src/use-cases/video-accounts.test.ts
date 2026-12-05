@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { asEntityId } from '@lifedeck/domain'
 import { NotFoundError } from '@/errors/use-case-error'
 import {
@@ -12,6 +12,8 @@ import { makeVideoAccounts } from '@/use-cases/video-accounts'
 const NOW = new Date('2026-11-29T12:00:00.000Z')
 const OWNER = '11111111-0000-4000-8000-0000000000a1'
 
+const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn() }
+
 function setup() {
   const zoom = new FakeVideoMeetingProvider('zoom')
   const videoConnections = new InMemoryVideoConnectionRepository()
@@ -23,6 +25,7 @@ function setup() {
       asEntityId('11111111-0000-4000-8000-000000000002'),
     ]),
     clock: new FixedClock(NOW),
+    logger,
   })
   return { zoom, videoConnections, accounts }
 }
@@ -48,6 +51,7 @@ describe('video accounts', () => {
         asEntityId('11111111-0000-4000-8000-000000000001'),
       ]),
       clock: new FixedClock(NOW),
+      logger,
     })
     const other = '11111111-0000-4000-8000-0000000000a2'
     expect(accounts.authUrl('meet', 's1', OWNER)).toBe(
@@ -89,6 +93,32 @@ describe('video accounts', () => {
       id: '11111111-0000-4000-8000-000000000001',
       accountEmail: 'host@example.com',
       connectedAt: NOW.toISOString(),
+    })
+  })
+
+  it('revokes the grant at the provider on disconnect', async () => {
+    const { accounts, zoom } = setup()
+    const revokeGrant = vi.fn(async (_token: string) => {})
+    Object.assign(zoom, { revokeGrant })
+    await accounts.connect(OWNER, 'zoom', 'c1')
+
+    await accounts.disconnect(OWNER, 'zoom')
+
+    expect(revokeGrant.mock.calls).toEqual([['refresh-1']])
+  })
+
+  it('does not fail the disconnect when the provider refuses', async () => {
+    const { accounts, zoom } = setup()
+    Object.assign(zoom, {
+      revokeGrant: vi.fn().mockRejectedValue(new Error('provider down')),
+    })
+    await accounts.connect(OWNER, 'zoom', 'c1')
+
+    await expect(accounts.disconnect(OWNER, 'zoom')).resolves.toBeUndefined()
+
+    expect(logger.warn).toHaveBeenCalledWith('provider grant not revoked', {
+      provider: 'zoom',
+      error: 'Error: provider down',
     })
   })
 

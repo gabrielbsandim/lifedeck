@@ -256,6 +256,7 @@ export function buildBooking(deps: BookingDependencies) {
       videoProviders: deps.videoProviders,
       ids: deps.ids,
       clock,
+      logger,
     }),
   }
 }
