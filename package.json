@@ -32,10 +32,10 @@
     "@lifedeck/config": "workspace:*",
     "@types/node": "22.10.2",
     "lint-staged": "15.3.0",
-    "prettier": "3.4.2",
-    "prettier-plugin-tailwindcss": "0.6.9",
-    "simple-git-hooks": "2.11.1",
-    "turbo": "2.3.3",
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "simple-git-hooks": "2.14.0",
+    "turbo": "2.11.13",
     "typescript": "5.7.2"
   },
   "pnpm": {
