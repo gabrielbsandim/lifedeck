@@ -1,5 +1,12 @@
 export type { Clock } from '@/ports/clock'
 export type { Logger } from '@/ports/logger'
+export {
+  AUDIT_ACTIONS,
+  type AuditAction,
+  type AuditEvent,
+  type AuditLog,
+} from '@/ports/audit-log'
+export { makeAudited, type Audited } from '@/shared/audited'
 export type { UnitOfWork } from '@/ports/unit-of-work'
 export type { IdGenerator } from '@/ports/id-generator'
 export type { TaskRepository } from '@/ports/task-repository'

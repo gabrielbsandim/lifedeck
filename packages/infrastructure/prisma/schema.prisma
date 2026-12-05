@@ -342,6 +342,20 @@ model AppleGrant {
   @@map("apple_grants")
 }
 
+// No relation to User on purpose: the record of an account deletion has to
+// outlive the account.
+model AuditEvent {
+  id        String   @id
+  userId    String?  @map("user_id")
+  action    String
+  metadata  Json?
+  requestId String?  @map("request_id")
+  createdAt DateTime @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("audit_events")
+}
+
 model FeatureTrial {
   id          String   @id @default(uuid())
   userId      String   @map("user_id")

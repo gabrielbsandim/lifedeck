@@ -91,6 +91,24 @@ Security is a first-class requirement, not a later hardening pass.
 - **Data rights:** `GET /api/v1/account/export` returns a JSON copy of all of a
   user's data; account deletion cascades to every owned record.
 
+## Audit trail
+
+Security-relevant account actions leave a row in `audit_events`: sign-in (email,
+Google, Apple), password change and reset, API key creation and revocation, data
+export, account deletion, and connecting a calendar or a video account. Each row
+has the action, the user id, the time, the request id when there is one, and a
+small `metadata` object that holds identifiers and enum values only (the sign-in
+method, the provider, the key id), never a secret, an email or free text.
+
+- The list of actions lives in one place, `auditContainer`
+  (`apps/web/src/server/audit.ts`), which wraps the use cases in the composition
+  root with `makeAudited`. The use cases themselves do not know about it.
+- An event is written only after the action succeeded. A failed audit write is
+  logged and never fails the request.
+- The table has no foreign key to `users`, so the record of an account deletion
+  outlives the account. It keeps the opaque user id and nothing else personal.
+- Failed attempts are not recorded yet; rate limiting covers them.
+
 ## Supply chain
 
 - `actions/dependency-review-action` blocks a PR that adds a dependency with a
