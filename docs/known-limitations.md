@@ -123,11 +123,10 @@ left for a reason; none is a surprise.
 
 ## Testing
 
-- **The 95% gate covers logic and routes, not the screens.** The 30 Prisma
-  files (run against Postgres by the integration suites instead), all 72 React
-  components and the 30 pages are outside it; the components sit
-  at about 11% line coverage and are exercised by the e2e suite. One route
-  file, `auth/native`, is outside too. See [testing.md](./testing.md).
+- **The 95% gate covers logic, routes and components, not the pages.** The 30
+  Prisma files (run against Postgres by the integration suites instead) and
+  the 22 pages (`page.tsx`) are outside it; they are exercised by the e2e suite. See
+  [testing.md](./testing.md).
 - **The OpenAPI document covers only what an API key can call.** 60 of 114
   route files are in it. The other 54 (session only, sign-in, OAuth redirects,
   webhooks, cron, the operator's read) are named with their reason in `openapi-inventory.test.ts`,
