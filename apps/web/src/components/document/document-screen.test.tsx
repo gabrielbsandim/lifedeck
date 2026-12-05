@@ -23,7 +23,7 @@ describe('DocumentScreen', () => {
         title: 'Basics',
         blocks: [
           { kind: 'p' as const, text: 'One paragraph.' },
-          { kind: 'ul' as const, items: ['First', '[Second](/second)'] },
+          { kind: 'list' as const, items: ['First', '[Second](/second)'] },
         ],
       },
     ],

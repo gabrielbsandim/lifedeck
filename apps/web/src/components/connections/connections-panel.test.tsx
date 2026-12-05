@@ -204,7 +204,11 @@ describe('ConnectionsPanel', () => {
       )
     })
 
-    it.each([
+    type Linked = {
+      channel?: { status: string }
+      pairing?: { status: string }
+    }
+    it.each<[string, Linked]>([
       ['the channel', { channel: { status: 'linked' } }],
       ['the pairing', { pairing: { status: 'linked' } }],
     ])('says it is connected once %s reports it', (_, state) => {
