@@ -10,17 +10,16 @@ async function handlePost(request: Request) {
     if (!isFeatureEnabled('calendar')) {
       return new NextResponse(null, { status: 404 })
     }
-    // When a channel token is configured we set it on every watch channel, so
-    // a notification missing it did not originate from a channel we created.
-    // Fail closed in production: without a configured token, anyone who learns a
-    // channel id could trigger sync jobs, so refuse rather than accept blindly.
-    // In dev/preview the token stays optional.
-    const expectedToken = appConfig().google.calendarWebhookToken
-    if (!expectedToken) {
-      if (process.env.NODE_ENV === 'production') {
-        return new NextResponse(null, { status: 401 })
-      }
-    } else if (request.headers.get('x-goog-channel-token') !== expectedToken) {
+    // Every watch channel is opened with this token, so a notification
+    // without it did not come from a channel we created. Production fails
+    // closed when no token is set; elsewhere the token stays optional.
+    const { google, production } = appConfig()
+    const expected = google.calendarWebhookToken
+    if (!expected && production) {
+      return new NextResponse(null, { status: 401 })
+    }
+    const provided = request.headers.get('x-goog-channel-token')
+    if (expected && provided !== expected) {
       return new NextResponse(null, { status: 401 })
     }
     const channelId = request.headers.get('x-goog-channel-id')

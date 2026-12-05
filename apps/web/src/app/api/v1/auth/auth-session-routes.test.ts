@@ -5,6 +5,7 @@ import { NotFoundError } from '@lifedeck/application'
 
 const container = {
   requestEmailVerification: vi.fn(),
+  registerWithEmail: vi.fn(),
   verifyEmail: vi.fn(),
 }
 const getUserIdFromRequest = vi.fn()
@@ -22,6 +23,7 @@ vi.mock('@/server/api/auth-guard', () => ({
 
 const resend = await import('@/app/api/v1/auth/resend-code/route')
 const verify = await import('@/app/api/v1/auth/verify/route')
+const register = await import('@/app/api/v1/auth/register/route')
 
 const ORIGIN = 'https://lifedeck.test/api/v1/auth'
 const BODY = { code: '123456' }
@@ -51,6 +53,14 @@ const cases: Case[] = [
     action: 'verify',
     calls: 'verifyEmail',
     with: ['user-1', BODY],
+  },
+  {
+    name: 'register with email',
+    handler: register.POST,
+    path: '/register',
+    action: 'register',
+    calls: 'registerWithEmail',
+    with: ['user-1', BODY, 'pt'],
   },
 ]
 

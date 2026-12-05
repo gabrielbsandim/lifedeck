@@ -100,13 +100,12 @@ left for a reason; none is a surprise.
 
 ## Testing
 
-- **The 95% gate covers logic, not the repository.** 40 adapter files, 74 of
-  112 route files and all React components are outside it. See
-  [testing.md](./testing.md).
+- **The 95% gate covers logic and routes, not the screens.** 40 adapter files,
+  all 72 React components and the 30 pages are outside it; the components sit
+  at about 11% line coverage and are exercised by the e2e suite. One route
+  file, `auth/native`, is outside too. See [testing.md](./testing.md).
 - **15 Prisma repositories have no integration test.** Their queries are
   exercised only through e2e.
 - **The OpenAPI document covers 50 of 112 route paths.**
 - **`pnpm audit` gates on high and critical only**, with two advisories
   ignored for a written reason. See [security.md](./security.md).
-- **`apps/mobile` is outside the boundary lint rules.** It uses the Expo
-  config.

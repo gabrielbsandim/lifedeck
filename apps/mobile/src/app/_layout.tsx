@@ -1,4 +1,4 @@
-import '../global.css'
+import '@/global.css'
 
 import { Text, useColorScheme, View } from 'react-native'
 import { Stack, type ErrorBoundaryProps } from 'expo-router'
