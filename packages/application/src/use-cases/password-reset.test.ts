@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { User, asEntityId } from '@lifedeck/domain'
+import { describe, expect, it, vi } from 'vitest'
+import { MAX_CODE_ATTEMPTS, User, asEntityId } from '@lifedeck/domain'
 import { makeRequestPasswordReset } from '@/use-cases/request-password-reset'
 import { makeConfirmPasswordReset } from '@/use-cases/confirm-password-reset'
 import { InMemoryUserRepository } from '@/testing/in-memory-user-repository'
@@ -184,6 +184,35 @@ describe('confirmPasswordReset', () => {
       ctx.confirmPasswordReset({ ...input, code: '000000' }),
     ).rejects.toThrow('invalid or has expired')
     expect(await ctx.sessions.validFrom(asEntityId(ID.user))).toBeNull()
+    await expect(ctx.confirmPasswordReset(input)).resolves.toBeDefined()
+  })
+
+  it('kills the code after five wrong attempts, even for the right one', async () => {
+    const ctx = await requested()
+    const save = vi.spyOn(ctx.emailVerifications, 'save')
+    for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+      await expect(
+        ctx.confirmPasswordReset({ ...input, code: '000000' }),
+      ).rejects.toThrow('invalid or has expired')
+    }
+    expect(save).toHaveBeenCalledTimes(MAX_CODE_ATTEMPTS)
+
+    await expect(ctx.confirmPasswordReset(input)).rejects.toThrow(
+      'invalid or has expired',
+    )
+    expect(await ctx.sessions.validFrom(asEntityId(ID.user))).toBeNull()
+  })
+
+  it('gives a newly requested code a fresh set of attempts', async () => {
+    const ctx = await requested()
+    for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+      await expect(
+        ctx.confirmPasswordReset({ ...input, code: '000000' }),
+      ).rejects.toThrow()
+    }
+
+    await ctx.requestPasswordReset({ email: 'gab@example.com' })
+
     await expect(ctx.confirmPasswordReset(input)).resolves.toBeDefined()
   })
 

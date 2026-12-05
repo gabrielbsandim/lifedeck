@@ -15,13 +15,34 @@ const productionEnvSchema = z.object({
   CRON_SECRET: z.string().min(1, 'CRON_SECRET is required'),
 })
 
+// Each of these has a fallback that is right for a laptop and wrong for real
+// users: no rate limit, an in-memory turn lock and conversation store, reset
+// codes written to the log, calendar tokens that cannot be decrypted.
+const deployedEnvSchema = productionEnvSchema.extend({
+  UPSTASH_REDIS_REST_URL: z
+    .string()
+    .url('UPSTASH_REDIS_REST_URL must be an absolute URL'),
+  UPSTASH_REDIS_REST_TOKEN: z
+    .string()
+    .min(1, 'UPSTASH_REDIS_REST_TOKEN is required'),
+  RESEND_API_KEY: z.string().min(1, 'RESEND_API_KEY is required'),
+  CALENDAR_TOKEN_KEY: z.string().min(1, 'CALENDAR_TOKEN_KEY is required'),
+  GOOGLE_CALENDAR_WEBHOOK_TOKEN: z
+    .string()
+    .min(1, 'GOOGLE_CALENDAR_WEBHOOK_TOKEN is required'),
+})
+
 export function assertProductionEnv(
   source: NodeJS.ProcessEnv = process.env,
 ): void {
   if (source.NODE_ENV !== 'production') {
     return
   }
-  const result = productionEnvSchema.safeParse(source)
+  // A local `next start` and the e2e run are production builds with no real
+  // users behind them, so only the live deployment gets the stricter list.
+  const schema =
+    source.VERCEL_ENV === 'production' ? deployedEnvSchema : productionEnvSchema
+  const result = schema.safeParse(source)
   if (result.success) {
     return
   }

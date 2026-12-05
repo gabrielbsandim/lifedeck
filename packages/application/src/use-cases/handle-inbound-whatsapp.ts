@@ -18,6 +18,7 @@ import type { ChannelIdentityRepository } from '@/ports/channel-identity-reposit
 import type { ConversationStore } from '@/ports/conversation-store'
 import type { EntitlementService } from '@/ports/entitlement-service'
 import type { MessagingChannel } from '@/ports/messaging-channel'
+import type { PairingGuessLimiter } from '@/ports/pairing-guess-limiter'
 import type { Transcriber } from '@/ports/transcriber'
 import type { TurnLock } from '@/ports/turn-lock'
 import type { UserRepository } from '@/ports/user-repository'
@@ -183,6 +184,7 @@ export type InboundWhatsappAction =
   | 'linked'
   | 'guidance'
   | 'mismatch'
+  | 'blocked'
   | 'denied'
   | 'quota'
   | 'unconfigured'
@@ -268,6 +270,7 @@ type Dependencies = {
   // (no template) while the user is in an active conversation.
   whatsappSession: WhatsappSessionWindow
   turnLock: TurnLock
+  pairingGuesses: PairingGuessLimiter
 }
 
 export function makeHandleInboundWhatsApp({
@@ -285,6 +288,7 @@ export function makeHandleInboundWhatsApp({
   logger,
   whatsappSession,
   turnLock,
+  pairingGuesses,
 }: Dependencies) {
   return async function handleInboundWhatsApp(
     message: InboundWhatsappMessage,
@@ -326,6 +330,10 @@ export function makeHandleInboundWhatsApp({
 
     const now = clock.now()
     const code = message.kind === 'text' ? extractPairingCode(message.text) : ''
+    // Silent on purpose: a reply would tell the guesser the cap was reached.
+    if (code && (await pairingGuesses.isBlocked(address))) {
+      return { action: 'blocked' }
+    }
     const pending = code
       ? await channelIdentities.findPendingByCode('whatsapp', code)
       : null
@@ -335,6 +343,7 @@ export function makeHandleInboundWhatsApp({
       // The code is valid, but it only links the number the user declared in
       // the app. A correct code sent from any other number is refused.
       if (!pending.matchesTarget(message.from)) {
+        await pairingGuesses.recordMiss(address)
         await messaging.sendText(message.from, pairing.pairWrongNumber)
         return { action: 'mismatch' }
       }
@@ -344,6 +353,9 @@ export function makeHandleInboundWhatsApp({
       return { action: 'linked' }
     }
 
+    if (code) {
+      await pairingGuesses.recordMiss(address)
+    }
     await messaging.sendText(message.from, copy.pairGuidance)
     return { action: 'guidance' }
   }

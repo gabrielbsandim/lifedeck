@@ -6,6 +6,7 @@ export type EmailVerificationRecord = {
   codeHash: string
   expiresAt: Date
   createdAt: Date
+  failedAttempts: number
 }
 
 export function toDomainEmailVerification(
@@ -17,6 +18,7 @@ export function toDomainEmailVerification(
     codeHash: record.codeHash,
     expiresAt: record.expiresAt,
     createdAt: record.createdAt,
+    failedAttempts: record.failedAttempts,
   })
 }
 
@@ -30,5 +32,6 @@ export function toEmailVerificationRecord(
     codeHash: props.codeHash,
     expiresAt: props.expiresAt,
     createdAt: props.createdAt,
+    failedAttempts: props.failedAttempts,
   }
 }

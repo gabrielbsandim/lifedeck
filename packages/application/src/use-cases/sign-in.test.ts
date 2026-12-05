@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { User, asEntityId } from '@lifedeck/domain'
 import { makeSignInWithEmail } from '@/use-cases/sign-in-with-email'
 import { makeSignInWithGoogle } from '@/use-cases/sign-in-with-google'
@@ -66,6 +66,22 @@ describe('signInWithEmail', () => {
     await expect(
       ctx.signIn({ email: 'nobody@example.com', password: 'whatever' }),
     ).rejects.toThrow(/invalid/i)
+  })
+
+  it('spends a hash verification on an unknown email, like a real account', async () => {
+    const ctx = setup()
+    const verify = vi.spyOn(ctx.hasher, 'verify')
+    const hash = vi.spyOn(ctx.hasher, 'hash')
+
+    await expect(
+      ctx.signIn({ email: 'nobody@example.com', password: 'whatever' }),
+    ).rejects.toThrow(/invalid/i)
+    await expect(
+      ctx.signIn({ email: 'nobody@example.com', password: 'whatever' }),
+    ).rejects.toThrow(/invalid/i)
+
+    expect(verify).toHaveBeenCalledTimes(2)
+    expect(hash).toHaveBeenCalledTimes(1)
   })
 
   it('rejects a wrong password', async () => {

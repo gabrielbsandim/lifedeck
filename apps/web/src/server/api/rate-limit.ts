@@ -8,6 +8,7 @@ type LimiterConfig = {
   requests: number
   window: WindowSpec
   prefix: string
+  failClosed?: boolean
 }
 
 const API_LIMIT: LimiterConfig = {
@@ -16,10 +17,13 @@ const API_LIMIT: LimiterConfig = {
   prefix: 'lifedeck/ratelimit/api',
 }
 
+// Credential endpoints refuse while Redis is down: failing open there would
+// hand a password or code guesser an unlimited budget for the whole outage.
 const AUTH_LIMIT: LimiterConfig = {
   requests: 8,
   window: '300 s',
   prefix: 'lifedeck/ratelimit/auth',
+  failClosed: true,
 }
 
 const SESSION_LIMIT: LimiterConfig = {
@@ -73,11 +77,25 @@ const BOOKING_REQUEST_LIMIT: LimiterConfig = {
   prefix: 'lifedeck/ratelimit/booking-request',
 }
 
+// Each call creates a charge at the payment provider or sends a pairing code.
+const CHECKOUT_LIMIT: LimiterConfig = {
+  requests: 5,
+  window: '600 s',
+  prefix: 'lifedeck/ratelimit/checkout',
+}
+
+const PAIRING_LIMIT: LimiterConfig = {
+  requests: 5,
+  window: '600 s',
+  prefix: 'lifedeck/ratelimit/pairing',
+}
+
 export type RateLimitResult = {
   ok: boolean
   limit: number
   remaining: number
   reset: number
+  unavailable?: boolean
 }
 
 const limiters = new Map<string, Ratelimit | null>()
@@ -126,13 +144,16 @@ async function check(
       reset: result.reset,
     }
   } catch (error) {
-    // A transient Redis outage must not take down sign-in, registration and AI
-    // generation for every user. Fail open (allow the request) and record the
-    // incident so the outage is visible.
-    log('error', 'rate limit check failed; failing open', {
+    log('error', 'rate limit check failed', {
       prefix: config.prefix,
+      failClosed: config.failClosed === true,
       error: error instanceof Error ? error.message : String(error),
     })
+    if (config.failClosed) {
+      return { ...open, ok: false, remaining: 0, unavailable: true }
+    }
+    // Everywhere else a transient Redis outage must not take the product down
+    // for every user, so the request is allowed and the incident is logged.
     return open
   }
 }
@@ -193,6 +214,18 @@ export function checkBookingRequestRateLimit(
   identifier: string,
 ): Promise<RateLimitResult> {
   return check(BOOKING_REQUEST_LIMIT, identifier)
+}
+
+export function checkCheckoutRateLimit(
+  identifier: string,
+): Promise<RateLimitResult> {
+  return check(CHECKOUT_LIMIT, identifier)
+}
+
+export function checkPairingRateLimit(
+  identifier: string,
+): Promise<RateLimitResult> {
+  return check(PAIRING_LIMIT, identifier)
 }
 
 export function clientIp(request: Request): string {

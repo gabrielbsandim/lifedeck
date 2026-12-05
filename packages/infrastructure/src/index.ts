@@ -212,6 +212,7 @@ export {
 export { createConversationStore } from '@/messaging/redis-conversation-store'
 export { createWhatsappSessionWindow } from '@/messaging/redis-whatsapp-session'
 export { createTurnLock } from '@/messaging/redis-turn-lock'
+export { createPairingGuessLimiter } from '@/messaging/redis-pairing-guess-limiter'
 export { createPendingActionStore } from '@/messaging/redis-pending-action-store'
 export {
   GeminiTranscriber,

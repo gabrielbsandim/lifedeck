@@ -21,6 +21,7 @@ export class PrismaEmailVerificationRepository
         codeHash: record.codeHash,
         expiresAt: record.expiresAt,
         createdAt: record.createdAt,
+        failedAttempts: record.failedAttempts,
       },
     })
   }

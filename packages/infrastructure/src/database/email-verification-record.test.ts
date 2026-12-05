@@ -11,6 +11,7 @@ const RECORD: EmailVerificationRecord = {
   codeHash: 'code-hash',
   expiresAt: new Date('2026-06-22T10:15:00.000Z'),
   createdAt: new Date('2026-06-22T10:00:00.000Z'),
+  failedAttempts: 3,
 }
 
 describe('email-verification-record mapping', () => {

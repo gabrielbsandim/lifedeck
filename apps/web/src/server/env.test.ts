@@ -39,4 +39,44 @@ describe('assertProductionEnv', () => {
       }),
     ).toThrow(/NEXT_PUBLIC_SITE_URL must be an absolute URL/)
   })
+
+  const DEPLOYED = {
+    ...VALID,
+    VERCEL_ENV: 'production',
+    UPSTASH_REDIS_REST_URL: 'https://redis.example.com',
+    UPSTASH_REDIS_REST_TOKEN: 'token',
+    RESEND_API_KEY: 'key',
+    CALENDAR_TOKEN_KEY: 'key',
+    GOOGLE_CALENDAR_WEBHOOK_TOKEN: 'token',
+  } satisfies NodeJS.ProcessEnv
+
+  it('passes on the live deployment when the stricter list is complete', () => {
+    expect(() => assertProductionEnv(DEPLOYED)).not.toThrow()
+  })
+
+  it('refuses the live deployment without the services that have unsafe fallbacks', () => {
+    expect(() =>
+      assertProductionEnv({ ...VALID, VERCEL_ENV: 'production' }),
+    ).toThrow(
+      /UPSTASH_REDIS_REST_URL[\s\S]*UPSTASH_REDIS_REST_TOKEN[\s\S]*RESEND_API_KEY[\s\S]*CALENDAR_TOKEN_KEY[\s\S]*GOOGLE_CALENDAR_WEBHOOK_TOKEN/,
+    )
+  })
+
+  it.each([
+    'UPSTASH_REDIS_REST_URL',
+    'UPSTASH_REDIS_REST_TOKEN',
+    'RESEND_API_KEY',
+    'CALENDAR_TOKEN_KEY',
+    'GOOGLE_CALENDAR_WEBHOOK_TOKEN',
+  ])('names %s when only it is missing', name => {
+    expect(() =>
+      assertProductionEnv({ ...DEPLOYED, [name]: undefined }),
+    ).toThrow(new RegExp(name))
+  })
+
+  it('keeps a preview deployment on the base list', () => {
+    expect(() =>
+      assertProductionEnv({ ...VALID, VERCEL_ENV: 'preview' }),
+    ).not.toThrow()
+  })
 })

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
 import { handleError, okSession } from '@/server/api/respond'
-import { enforceAuthRateLimit } from '@/server/api/auth-guard'
+import {
+  enforceAuthRateLimit,
+  enforceIdentityRateLimit,
+} from '@/server/api/auth-guard'
 import {
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
@@ -14,7 +17,11 @@ export async function POST(request: Request) {
     const body = await request.json()
     const email =
       typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
-    const limited = await enforceAuthRateLimit(request, 'sign-in', email)
+    // The second budget counts the account across every IP, so spreading the
+    // guesses over many addresses buys nothing.
+    const limited =
+      (await enforceAuthRateLimit(request, 'sign-in', email)) ??
+      (email ? await enforceIdentityRateLimit('sign-in-account', email) : null)
     if (limited instanceof NextResponse) {
       return limited
     }

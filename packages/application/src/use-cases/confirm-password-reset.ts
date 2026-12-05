@@ -36,10 +36,12 @@ export function makeConfirmPasswordReset({
       throw invalidCode()
     }
     const pending = await emailVerifications.findByUserId(asEntityId(user.id))
-    if (!pending || pending.isExpired(clock.now())) {
+    if (!pending || pending.isExpired(clock.now()) || pending.isExhausted()) {
       throw invalidCode()
     }
     if (!(await hasher.verify(code, pending.codeHash))) {
+      pending.recordFailedAttempt()
+      await emailVerifications.save(pending)
       throw invalidCode()
     }
 

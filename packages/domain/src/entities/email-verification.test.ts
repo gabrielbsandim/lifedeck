@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { EmailVerification } from '@/entities/email-verification'
+import {
+  EmailVerification,
+  MAX_CODE_ATTEMPTS,
+} from '@/entities/email-verification'
 import { asEntityId } from '@/shared/id'
 import { ValidationError } from '@/shared/domain-error'
 
@@ -38,6 +41,19 @@ describe('EmailVerification', () => {
     expect(verification.isExpired(new Date('2026-06-22T10:20:00.000Z'))).toBe(
       true,
     )
+  })
+
+  it('is exhausted at the attempt cap and not one attempt earlier', () => {
+    const verification = create()
+    for (let attempt = 1; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+      verification.recordFailedAttempt()
+    }
+    expect(verification.isExhausted()).toBe(false)
+
+    verification.recordFailedAttempt()
+
+    expect(verification.failedAttempts).toBe(MAX_CODE_ATTEMPTS)
+    expect(verification.isExhausted()).toBe(true)
   })
 
   it('restores from persisted props', () => {

@@ -382,6 +382,11 @@ export type {
 } from '@/ports/conversation-store'
 export type { TurnLock, ReleaseTurnLock } from '@/ports/turn-lock'
 export { InMemoryTurnLock } from '@/testing/in-memory-turn-lock'
+export type { PairingGuessLimiter } from '@/ports/pairing-guess-limiter'
+export {
+  InMemoryPairingGuessLimiter,
+  MAX_PAIRING_MISSES,
+} from '@/testing/in-memory-pairing-guess-limiter'
 export type {
   PendingAction,
   PendingActionStore,

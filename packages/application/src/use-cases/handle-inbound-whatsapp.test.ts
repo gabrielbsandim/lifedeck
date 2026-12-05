@@ -9,6 +9,10 @@ import { InMemoryChannelIdentityRepository } from '@/testing/in-memory-channel-i
 import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
 import { InMemoryUserRepository } from '@/testing/in-memory-user-repository'
 import { InMemoryTurnLock } from '@/testing/in-memory-turn-lock'
+import {
+  InMemoryPairingGuessLimiter,
+  MAX_PAIRING_MISSES,
+} from '@/testing/in-memory-pairing-guess-limiter'
 import type { AgentReply, AgentRunInput } from '@/ports/agent-runner'
 import type { TurnLock } from '@/ports/turn-lock'
 import {
@@ -66,6 +70,7 @@ function setup(options: Options = {}) {
   const describe = vi.fn().mockResolvedValue('a photo of a receipt')
   const mediaAvailable = options.mediaAvailable ?? true
   const markActive = vi.fn().mockResolvedValue(undefined)
+  const pairingGuesses = new InMemoryPairingGuessLimiter()
   const handleInboundWhatsApp = makeHandleInboundWhatsApp({
     channelIdentities,
     users,
@@ -95,6 +100,7 @@ function setup(options: Options = {}) {
     logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
     whatsappSession: { markActive, isOpen: async () => false },
     turnLock: options.turnLock ?? new InMemoryTurnLock(),
+    pairingGuesses,
   })
   return {
     channelIdentities,
@@ -490,6 +496,70 @@ describe('handleInboundWhatsApp', () => {
       '+5511999990000',
     )
     expect(stored).toBeNull()
+  })
+
+  it('stops answering a number that keeps sending wrong codes, even once it sends the right one', async () => {
+    const ctx = setup()
+    await ctx.channelIdentities.save(pending('123456'))
+    for (let guess = 0; guess < MAX_PAIRING_MISSES; guess++) {
+      const miss = await ctx.handleInboundWhatsApp({
+        from: FROM,
+        kind: 'text',
+        text: `00000${guess}`,
+      })
+      expect(miss).toEqual({ action: 'guidance' })
+    }
+    ctx.sendText.mockClear()
+
+    const result = await ctx.handleInboundWhatsApp({
+      from: FROM,
+      kind: 'text',
+      text: '123456',
+    })
+
+    expect(result).toEqual({ action: 'blocked' })
+    expect(ctx.sendText).not.toHaveBeenCalled()
+    expect(
+      await ctx.channelIdentities.findByAddress('whatsapp', '+5511999990000'),
+    ).toBeNull()
+  })
+
+  it('counts a right code sent from the wrong number as a miss', async () => {
+    const ctx = setup()
+    await ctx.channelIdentities.save(
+      pending('123456', undefined, '5511777770000'),
+    )
+    for (let guess = 0; guess < MAX_PAIRING_MISSES; guess++) {
+      await ctx.handleInboundWhatsApp({
+        from: FROM,
+        kind: 'text',
+        text: '123456',
+      })
+    }
+
+    const result = await ctx.handleInboundWhatsApp({
+      from: FROM,
+      kind: 'text',
+      text: '123456',
+    })
+
+    expect(result).toEqual({ action: 'blocked' })
+  })
+
+  it('never counts a message with no code against the sender', async () => {
+    const ctx = setup()
+    await ctx.channelIdentities.save(pending('123456'))
+    for (let turn = 0; turn <= MAX_PAIRING_MISSES; turn++) {
+      await ctx.handleInboundWhatsApp({ from: FROM, kind: 'text', text: 'oi' })
+    }
+
+    const result = await ctx.handleInboundWhatsApp({
+      from: FROM,
+      kind: 'text',
+      text: '123456',
+    })
+
+    expect(result).toEqual({ action: 'linked' })
   })
 
   it('guides instead of linking when the code has expired', async () => {

@@ -6,6 +6,7 @@ import {
   InMemoryChannelIdentityRepository,
   InMemoryConversationStore,
   InMemoryTurnLock,
+  InMemoryPairingGuessLimiter,
   InMemoryNotificationRepository,
   FakeDispatchWatermark,
   InMemoryScheduledJobRepository,
@@ -216,6 +217,7 @@ describe('V2 whatsapp assistant happy path', () => {
       logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
       whatsappSession: new NoopWhatsappSessionWindow(),
       turnLock: new InMemoryTurnLock(),
+      pairingGuesses: new InMemoryPairingGuessLimiter(),
     })
 
     const pairing = await startPairing(USER_ID, PHONE)

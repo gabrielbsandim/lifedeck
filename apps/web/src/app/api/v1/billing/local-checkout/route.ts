@@ -1,6 +1,8 @@
 import { localCheckoutRequestSchema } from '@lifedeck/application'
 import { getContainer } from '@/server/container'
 import { fail, handleError, ok } from '@/server/api/respond'
+import { tooManyRequests } from '@/server/api/auth-guard'
+import { checkCheckoutRateLimit } from '@/server/api/rate-limit'
 import { requireFeature } from '@/server/api/entitlement-guard'
 import { getUserIdFromRequest } from '@/server/session/session'
 
@@ -20,6 +22,10 @@ export async function POST(request: Request) {
     const userId = await getUserIdFromRequest(request)
     if (!userId) {
       return fail('UNAUTHORIZED', 'No active session.', 401)
+    }
+    const limit = await checkCheckoutRateLimit(`checkout:${userId}`)
+    if (!limit.ok) {
+      return tooManyRequests(limit)
     }
     const body = localCheckoutRequestSchema.parse(await request.json())
     const result = await getContainer().startLocalCheckout({
