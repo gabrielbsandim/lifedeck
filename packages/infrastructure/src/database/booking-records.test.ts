@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   isSlotTakenViolation,
   toBookingClientRecord,
@@ -151,6 +151,44 @@ describe('booking records', () => {
     expect(() =>
       toDomainBooking({ ...BOOKING_RECORD, source: 'email' }),
     ).toThrow('confirmed/email')
+  })
+
+  describe('with a cipher key', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    it('stores the client notes and the booking note encrypted', () => {
+      vi.stubEnv('CALENDAR_TOKEN_KEY', 'unit-test-secret')
+      const client = toDomainBookingClient({
+        ...CLIENT_RECORD,
+        notes: 'Allergic to latex.',
+      })
+      const booking = toDomainBooking({
+        ...BOOKING_RECORD,
+        note: 'First visit.',
+      })
+
+      const clientRecord = toBookingClientRecord(client)
+      const bookingRecord = toBookingRecord(booking)
+
+      expect(clientRecord.notes).toMatch(/^enc:v1:/)
+      expect(clientRecord.notes).not.toContain('latex')
+      expect(bookingRecord.note).toMatch(/^enc:v1:/)
+      expect(toDomainBookingClient(clientRecord).toJSON().notes).toBe(
+        'Allergic to latex.',
+      )
+      expect(toDomainBooking(bookingRecord).toJSON().note).toBe('First visit.')
+    })
+
+    it('reads a row written before encryption as it is', () => {
+      vi.stubEnv('CALENDAR_TOKEN_KEY', 'unit-test-secret')
+
+      expect(
+        toDomainBookingClient({ ...CLIENT_RECORD, notes: 'Plain.' }).toJSON()
+          .notes,
+      ).toBe('Plain.')
+    })
   })
 
   it('reads an override from its civil date and JSON windows', () => {

@@ -14,6 +14,7 @@ import {
   type BookingMeeting,
   type DayWindow,
 } from '@lifedeck/domain'
+import { decryptToken, encryptToken } from '@/crypto/token-cipher'
 
 export type BookingPageRecord = {
   id: string
@@ -113,13 +114,21 @@ export function toDomainBookingClient(
     ...record,
     id: asEntityId(record.id),
     ownerId: asEntityId(record.ownerId),
+    // A row written before notes were encrypted has no prefix and reads as is.
+    notes: record.notes === null ? null : decryptToken(record.notes),
   })
 }
 
 export function toBookingClientRecord(
   client: BookingClient,
 ): BookingClientRecord {
-  return { ...client.toJSON() }
+  const props = client.toJSON()
+  // A host can write health or personal details here, so it never rests in
+  // plain text.
+  return {
+    ...props,
+    notes: props.notes === null ? null : encryptToken(props.notes),
+  }
 }
 
 export type BookingRecord = {
@@ -182,6 +191,7 @@ export function toDomainBooking(record: BookingRecord): Booking {
         ? null
         : asEntityId(record.calendarEventId),
     seriesId: record.seriesId === null ? null : asEntityId(record.seriesId),
+    note: record.note === null ? null : decryptToken(record.note),
     status,
     source,
   })
@@ -191,6 +201,7 @@ export function toBookingRecord(booking: Booking): BookingRecord {
   const { meeting, ...props } = booking.toJSON()
   return {
     ...props,
+    note: props.note === null ? null : encryptToken(props.note),
     meetingProvider: meeting?.provider ?? null,
     meetingExternalId: meeting?.externalId ?? null,
     meetingUrl: meeting?.joinUrl ?? null,
