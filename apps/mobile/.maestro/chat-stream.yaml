@@ -1,0 +1,51 @@
+# The bundle id differs per platform, so the release job passes it in.
+appId: ${MAESTRO_APP_ID}
+name: Chat stream
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: onboarding-name
+    timeout: 30000
+- tapOn:
+    id: onboarding-name
+- inputText: Maestro
+- tapOn:
+    id: onboarding-start
+- extendedWaitUntil:
+    visible:
+      id: add-task-input
+    timeout: 30000
+- tapOn:
+    id: tab-assistant
+- tapOn:
+    id: assistant-input
+- inputText: What is on my list today?
+# Sent from the keyboard: on this emulator the keyboard covers the composer,
+# so the send button is not on screen to tap.
+- pressKey: Enter
+# A guest has no AI credit, so the turn ends in the sign-up card. It arrives
+# as the last event of the stream, which is what this flow is here to read.
+- scrollUntilVisible:
+    element:
+      id: assistant-upsell-guest
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- tapOn:
+    id: settings-account
+# Deleting the guest is the cleanup too: the build talks to production.
+- scrollUntilVisible:
+    element:
+      id: delete-account
+- tapOn:
+    id: delete-account
+- tapOn:
+    id: delete-account-confirm
+- extendedWaitUntil:
+    visible:
+      id: onboarding-name
+    timeout: 30000
