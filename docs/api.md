@@ -221,3 +221,18 @@ notifications, AI generation, auth, account settings (profile, password,
 timezone, carry-over, data export) and API keys) is documented in the live
 OpenAPI document. Browse it interactively at `/docs`; every entry is generated from the
 Zod DTOs, so `/docs` stays authoritative.
+
+## Route guards
+
+An authenticated route goes through `route(request, guard, handler)`
+(`apps/web/src/server/api/route.ts`), which applies the same order everywhere:
+feature flag (404 when off), caller, plan entitlement, handler, and one mapping
+of any thrown error. It also runs the handler inside the request context, so
+its log lines carry the request id.
+
+- `auth: '<scope>'` accepts an API key with that scope or a session.
+- `auth: 'session'` accepts a session only, for what a key must never reach.
+
+The booking host routes use it today, through `hostBookingRoute`. The other
+groups still repeat the sequence inline and move over one group at a time, each
+behind its own route tests (see `docs/known-limitations.md`).

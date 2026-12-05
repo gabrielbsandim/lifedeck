@@ -1,13 +1,8 @@
-import { NextResponse } from 'next/server'
 import { revalidateTag } from 'next/cache'
 import { getContainer } from '@/server/container'
 import { handleError } from '@/server/api/respond'
-import { runWithRequestId } from '@/server/api/request-context'
-import { requireScope } from '@/server/api/authenticate'
-import {
-  requireEntitlement,
-  requireFeature,
-} from '@/server/api/entitlement-guard'
+import { route } from '@/server/api/route'
+import { requireFeature } from '@/server/api/entitlement-guard'
 import type { BookingContainer } from '@/server/booking-container'
 
 // Every cached public page carries this tag, so any host edit shows at once.
@@ -33,35 +28,17 @@ export function hostBookingRoute(
   scope: 'booking:read' | 'booking:write',
   run: HostRun,
 ): Promise<Response> {
-  return runWithRequestId(request, () => hostBooking(request, scope, run))
-}
-
-async function hostBooking(
-  request: Request,
-  scope: 'booking:read' | 'booking:write',
-  run: HostRun,
-): Promise<Response> {
-  try {
-    const gate = requireFeature('booking')
-    if (gate) {
-      return gate
-    }
-    const auth = await requireScope(request, scope)
-    if (auth instanceof NextResponse) {
-      return auth
-    }
-    const entitled = await requireEntitlement(auth.userId, 'booking')
-    if (entitled) {
-      return entitled
-    }
-    const response = await run(getContainer().booking, auth.userId)
-    if (scope === 'booking:write') {
-      revalidateTag(BOOKING_PUBLIC_TAG, { expire: 0 })
-    }
-    return response
-  } catch (error) {
-    return handleError(error)
-  }
+  return route(
+    request,
+    { feature: 'booking', auth: scope, entitlement: 'booking' },
+    async userId => {
+      const response = await run(getContainer().booking, userId)
+      if (scope === 'booking:write') {
+        revalidateTag(BOOKING_PUBLIC_TAG, { expire: 0 })
+      }
+      return response
+    },
+  )
 }
 
 // Action endpoints (cancel, confirm) accept an empty body as "no fields".
