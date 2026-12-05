@@ -24,16 +24,15 @@ name: Chat stream
 - tapOn:
     id: assistant-input
 - inputText: What is on my list today?
-- tapOn:
-    id: assistant-send
+# Sent from the keyboard: on this emulator the keyboard covers the composer,
+# so the send button is not on screen to tap.
+- pressKey: Enter
 # A guest has no AI credit, so the turn ends in the sign-up card. It arrives
 # as the last event of the stream, which is what this flow is here to read.
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: assistant-upsell-guest
     timeout: 30000
-# The tab bar hides while the keyboard is up.
-- hideKeyboard
 - tapOn:
     id: tab-profile
 - tapOn:
