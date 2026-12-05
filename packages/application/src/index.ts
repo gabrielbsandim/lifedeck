@@ -5,8 +5,15 @@ export {
   type AuditAction,
   type AuditEvent,
   type AuditLog,
+  type AuditRetention,
 } from '@/ports/audit-log'
-export { makeAudited, type Audited } from '@/shared/audited'
+export {
+  failureReason,
+  makeAudited,
+  type Audited,
+  type AuditSubject,
+} from '@/shared/audited'
+export { makePurgeAuditEvents } from '@/use-cases/purge-audit-events'
 export type { UnitOfWork } from '@/ports/unit-of-work'
 export type { IdGenerator } from '@/ports/id-generator'
 export type { TaskRepository } from '@/ports/task-repository'

@@ -103,6 +103,46 @@ describe('auditContainer', () => {
     expect(JSON.stringify(events)).not.toMatch(/secret|a@b\.co|app-password/)
   })
 
+  it('records a failed sign-in and a failed password change by code', async () => {
+    const { events, plain, container } = setup()
+    const refused = Object.assign(new Error('Invalid email or password.'), {
+      code: 'VALIDATION_ERROR',
+    })
+    plain.signInWithEmail.mockRejectedValue(refused)
+    plain.signInWithGoogle.mockRejectedValue(new Error('provider is down'))
+    plain.signInWithApple.mockRejectedValue(refused)
+    plain.changePassword.mockRejectedValue(refused)
+
+    await expect(
+      container.signInWithEmail({ email: 'a@b.co', password: 'secret' }),
+    ).rejects.toBe(refused)
+    await expect(container.signInWithGoogle('code')).rejects.toThrow()
+    await expect(
+      container.signInWithApple({ identityToken: 'token' }),
+    ).rejects.toBe(refused)
+    await expect(
+      container.changePassword('user-1', { newPassword: 'secret' }),
+    ).rejects.toBe(refused)
+
+    expect(
+      events.map(({ action, userId, metadata }) => [action, userId, metadata]),
+    ).toEqual([
+      [
+        'auth.sign_in_failed',
+        null,
+        { method: 'email', reason: 'VALIDATION_ERROR' },
+      ],
+      ['auth.sign_in_failed', null, { method: 'google', reason: 'UNEXPECTED' }],
+      [
+        'auth.sign_in_failed',
+        null,
+        { method: 'apple', reason: 'VALIDATION_ERROR' },
+      ],
+      ['auth.password_change_failed', 'user-1', { reason: 'VALIDATION_ERROR' }],
+    ])
+    expect(JSON.stringify(events)).not.toMatch(/secret|a@b\.co|Invalid/)
+  })
+
   it('leaves every other member as it was', () => {
     const { plain, container } = setup()
 

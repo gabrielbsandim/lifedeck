@@ -1,9 +1,13 @@
 export const AUDIT_ACTIONS = [
   'auth.signed_in',
+  'auth.sign_in_failed',
   'auth.password_changed',
+  'auth.password_change_failed',
   'auth.password_reset',
   'api_key.created',
   'api_key.revoked',
+  'api_key.rejected',
+  'access.denied',
   'account.data_exported',
   'account.deleted',
   'calendar.connected',
@@ -24,4 +28,8 @@ export type AuditEvent = {
 
 export interface AuditLog {
   record(event: AuditEvent): Promise<void>
+}
+
+export interface AuditRetention {
+  purgeBefore(cutoff: Date): Promise<number>
 }

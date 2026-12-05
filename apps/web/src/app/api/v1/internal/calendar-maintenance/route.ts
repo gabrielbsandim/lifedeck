@@ -14,8 +14,12 @@ export async function POST(request: Request) {
     // Resume a scaled-to-zero Neon compute before reconciling, so the first
     // query does not fail on the cold start.
     await warmDb()
-    const result = await getContainer().runCalendarMaintenance()
-    return ok(result)
+    const container = getContainer()
+    const result = await container.runCalendarMaintenance()
+    // Rides this job because it is the least frequent one, not because it is
+    // about calendars.
+    const { purged } = await container.purgeAuditEvents()
+    return ok({ ...result, auditEventsPurged: purged })
   } catch (error) {
     return handleError(error)
   }

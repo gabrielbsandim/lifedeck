@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { asEntityId } from '@lifedeck/domain'
 import type { AuditEvent } from '@/ports/audit-log'
-import { makeAudited } from '@/shared/audited'
+import { failureReason, makeAudited } from '@/shared/audited'
 
 const EVENT_ID = '3f000000-0000-4000-8000-0000000000e1'
 const NOW = new Date('2026-12-05T12:00:00.000Z')
@@ -70,5 +70,54 @@ describe('audited', () => {
       action: 'account.deleted',
       error: 'Error: database is down',
     })
+  })
+
+  it('records the named failure and still throws', async () => {
+    const { audited, record } = setup()
+    const failed = Object.assign(new Error('Invalid email or password.'), {
+      code: 'VALIDATION_ERROR',
+    })
+    const signIn = audited(
+      'auth.signed_in',
+      () => ({ userId: 'user-1' }),
+      async (_email: string) => {
+        throw failed
+      },
+      {
+        action: 'auth.sign_in_failed',
+        subjectOf: (_args, error) => ({
+          userId: null,
+          metadata: { reason: failureReason(error) },
+        }),
+      },
+    )
+
+    await expect(signIn('me@lifedeck.test')).rejects.toBe(failed)
+    expect(record).toHaveBeenCalledTimes(1)
+    expect(record).toHaveBeenCalledWith({
+      id: EVENT_ID,
+      action: 'auth.sign_in_failed',
+      userId: null,
+      metadata: { reason: 'VALIDATION_ERROR' },
+      occurredAt: NOW,
+    })
+  })
+
+  it('records an event on its own', async () => {
+    const { audited, record } = setup()
+
+    await audited.record('access.denied', { userId: 'user-1' })
+
+    expect(record).toHaveBeenCalledWith({
+      id: EVENT_ID,
+      action: 'access.denied',
+      userId: 'user-1',
+      occurredAt: NOW,
+    })
+  })
+
+  it('reads an error without a code as unexpected', () => {
+    expect(failureReason(new Error('boom'))).toBe('UNEXPECTED')
+    expect(failureReason(null)).toBe('UNEXPECTED')
   })
 })

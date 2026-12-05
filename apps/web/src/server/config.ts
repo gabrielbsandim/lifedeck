@@ -17,6 +17,7 @@ const schema = z.object({
   CRON_SECRET: text,
   NUDGE_HOUR: numberOr(18),
   PROACTIVE_DAILY_CAP: numberOr(3),
+  AUDIT_RETENTION_DAYS: numberOr(365),
   GEMINI_API_KEY: text,
   GEMINI_MODEL_ID: text,
   AI_MODEL: text,
@@ -54,6 +55,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
       nudgeHour: env.NUDGE_HOUR,
       dailyCap: env.PROACTIVE_DAILY_CAP,
     },
+    audit: { retentionDays: env.AUDIT_RETENTION_DAYS },
     ai: {
       geminiApiKey: env.GEMINI_API_KEY,
       geminiModelId: env.GEMINI_MODEL_ID,

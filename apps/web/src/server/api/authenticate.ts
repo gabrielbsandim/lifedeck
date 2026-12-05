@@ -8,6 +8,7 @@ import {
   rateLimitHeaders,
 } from '@/server/api/rate-limit'
 import { getUserIdFromRequest } from '@/server/session/session'
+import { recordRefusal } from '@/server/api/audit-trail'
 
 export const API_KEY_PREFIX = 'tk_live_'
 
@@ -40,6 +41,7 @@ export async function authenticateRequest(
   if (rawKey) {
     const principal = await getContainer().authenticateApiKey(rawKey)
     if (!principal) {
+      await recordRefusal('api_key.rejected', request, null)
       return null
     }
     return { ...principal, viaApiKey: true }
@@ -64,6 +66,7 @@ export async function requireScope(
     return fail('UNAUTHORIZED', 'Authentication required.', 401)
   }
   if (!hasScope(principal, scope)) {
+    await recordRefusal('access.denied', request, principal.userId)
     return fail(
       'FORBIDDEN',
       `The API key is missing the "${scope}" scope.`,

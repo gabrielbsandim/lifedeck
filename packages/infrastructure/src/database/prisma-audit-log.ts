@@ -1,7 +1,11 @@
-import type { AuditEvent, AuditLog } from '@lifedeck/application'
+import type {
+  AuditEvent,
+  AuditLog,
+  AuditRetention,
+} from '@lifedeck/application'
 import type { PrismaClient } from '@prisma/client'
 
-export class PrismaAuditLog implements AuditLog {
+export class PrismaAuditLog implements AuditLog, AuditRetention {
   constructor(private readonly prisma: PrismaClient) {}
 
   async record(event: AuditEvent): Promise<void> {
@@ -15,5 +19,12 @@ export class PrismaAuditLog implements AuditLog {
         createdAt: event.occurredAt,
       },
     })
+  }
+
+  async purgeBefore(cutoff: Date): Promise<number> {
+    const { count } = await this.prisma.auditEvent.deleteMany({
+      where: { createdAt: { lt: cutoff } },
+    })
+    return count
   }
 }

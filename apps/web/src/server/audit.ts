@@ -1,5 +1,9 @@
 import { headers } from 'next/headers'
-import type { AuditLog, Audited } from '@lifedeck/application'
+import {
+  failureReason,
+  type AuditLog,
+  type Audited,
+} from '@lifedeck/application'
 import { currentRequestId } from '@/server/api/request-context'
 import { REQUEST_ID_HEADER } from '@/server/api/request-id'
 import type { Container } from '@/server/container'
@@ -31,6 +35,16 @@ const signedIn = (method: string) => (user: { id: string }) => ({
   metadata: { method },
 })
 
+// Who tried is not known when a sign-in fails, and the address typed is not
+// stored: the request id ties the event to the rate limiter's log line.
+const signInFailed = (method: string) => ({
+  action: 'auth.sign_in_failed' as const,
+  subjectOf: (_args: unknown[], error: unknown) => ({
+    userId: null,
+    metadata: { method, reason: failureReason(error) },
+  }),
+})
+
 // Every audited action, in one place. The use cases stay as they are; the
 // container hands out the wrapped version.
 export function auditContainer(
@@ -43,21 +57,31 @@ export function auditContainer(
       'auth.signed_in',
       signedIn('email'),
       container.signInWithEmail,
+      signInFailed('email'),
     ),
     signInWithGoogle: audited(
       'auth.signed_in',
       signedIn('google'),
       container.signInWithGoogle,
+      signInFailed('google'),
     ),
     signInWithApple: audited(
       'auth.signed_in',
       signedIn('apple'),
       container.signInWithApple,
+      signInFailed('apple'),
     ),
     changePassword: audited(
       'auth.password_changed',
       (_user, [userId]) => ({ userId }),
       container.changePassword,
+      {
+        action: 'auth.password_change_failed',
+        subjectOf: ([userId], error) => ({
+          userId,
+          metadata: { reason: failureReason(error) },
+        }),
+      },
     ),
     confirmPasswordReset: audited(
       'auth.password_reset',

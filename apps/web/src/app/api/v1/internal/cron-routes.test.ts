@@ -5,6 +5,7 @@ const dispatchDueJobs = vi.fn()
 const hasDueJobs = vi.fn()
 const runScheduledFanOut = vi.fn()
 const runCalendarMaintenance = vi.fn()
+const purgeAuditEvents = vi.fn()
 const warmDb = vi.fn()
 
 vi.mock('@/server/container', () => ({
@@ -13,6 +14,7 @@ vi.mock('@/server/container', () => ({
     hasDueJobs,
     runScheduledFanOut,
     runCalendarMaintenance,
+    purgeAuditEvents,
   }),
 }))
 
@@ -48,6 +50,7 @@ beforeEach(() => {
   dispatchDueJobs.mockResolvedValue({ processed: 3, succeeded: 3, failed: 0 })
   runScheduledFanOut.mockResolvedValue({ enqueued: 5 })
   runCalendarMaintenance.mockResolvedValue({ reconciled: 1, renewed: 0 })
+  purgeAuditEvents.mockResolvedValue({ purged: 2 })
   warmDb.mockResolvedValue(undefined)
 })
 
@@ -133,7 +136,7 @@ describe('internal cron routes', () => {
     const response = await calendarPost(cronRequest(true))
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({
-      data: { reconciled: 1, renewed: 0 },
+      data: { reconciled: 1, renewed: 0, auditEventsPurged: 2 },
     })
     expect(warmDb).toHaveBeenCalledOnce()
     expect(runCalendarMaintenance).toHaveBeenCalledOnce()

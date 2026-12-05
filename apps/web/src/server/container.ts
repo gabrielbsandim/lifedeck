@@ -1,6 +1,8 @@
 import { type VideoProviderName } from '@lifedeck/domain'
 import {
   makeAudited,
+  makePurgeAuditEvents,
+  type Audited,
   makeDeliverReminder,
   makeSendProactiveMessage,
   makeEnqueueDailyDigests,
@@ -198,6 +200,8 @@ export type Container = IdentityContainer &
       nudges: number
     }>
     booking: BookingContainer
+    recordAudit: Audited['record']
+    purgeAuditEvents: ReturnType<typeof makePurgeAuditEvents>
   }
 
 type Repositories = {
@@ -345,8 +349,9 @@ function build(
     warn: (message, meta) => log('warn', message, meta),
     info: (message, meta) => log('info', message, meta),
   }
+  const auditLog = new PrismaAuditLog(db)
   const audited = makeAudited({
-    auditLog: withRequestId(new PrismaAuditLog(db)),
+    auditLog: withRequestId(auditLog),
     ids,
     clock,
     logger: appLogger,
@@ -704,6 +709,12 @@ function build(
     ...calendar,
     runScheduledFanOut,
     booking,
+    recordAudit: audited.record,
+    purgeAuditEvents: makePurgeAuditEvents({
+      retention: auditLog,
+      clock,
+      retentionDays: config.audit.retentionDays,
+    }),
   })
 }
 
