@@ -69,7 +69,7 @@ left for a reason; none is a surprise.
   the environment on every call, so a test can change a variable.
 - **Web and mobile duplicate about 1,670 lines** of screen logic across 21 file
   pairs that should live in `@lifedeck/client`.
-- **Not every route is on the shared wrapper.** 79 of 113 route files go
+- **Not every route is on the shared wrapper.** 80 of 113 route files go
   through `route()`, each group moved behind its own route tests. The rest are
   sign-in and the other routes that run before a session exists, OAuth
   redirects, webhooks, cron and the public booking pages. The four OAuth
@@ -96,8 +96,9 @@ left for a reason; none is a surprise.
 - **The audit trail is shown on the web only, and without its detail.**
   Settings, Security lists a person's newest 50 events by name and time. The
   metadata (which key, which reason) and the events of other accounts are read
-  with SQL, and the mobile app has no such list. A refusal raised by a route
-  that is not on `route()` yet is not recorded.
+  with SQL, and the mobile app has no such list. No route outside
+  `route()` knows who is calling and can still refuse them, except the four
+  OAuth redirects, which answer a failure with a redirect and record nothing.
 - **Every preview shares one database and production's other services.** The
   Preview environment runs on the `preview` branch of the production Neon
   project, emptied of user data, with a role that cannot change the schema.
