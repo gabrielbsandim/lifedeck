@@ -167,6 +167,7 @@ import {
   buildCalendar,
   type CalendarContainer,
 } from '@/server/calendar-container'
+import { loadConfig, type AppConfig } from '@/server/config'
 
 export type Container = IdentityContainer &
   NotificationsContainer &
@@ -298,6 +299,7 @@ function build(
   }: Services,
   unitOfWork: UnitOfWork,
   db: ReturnType<typeof createTransactionalClient>,
+  config: AppConfig,
 ): Container {
   const clock = new SystemClock()
   const ids = new UuidGenerator()
@@ -308,15 +310,11 @@ function build(
   // letting the database autosuspend between real work instead of being pinned
   // awake by a minute-by-minute poll. Without a token it degrades to the
   // periodic fallback cron. Publish failures are swallowed (best-effort).
-  const qstashToken = process.env.QSTASH_TOKEN?.trim()
-  const cronSecret = process.env.CRON_SECRET?.trim()
+  const { qstashToken, qstashUrl, cronSecret } = config.jobs
   const jobScheduler =
     qstashToken && cronSecret
       ? new QStashJobScheduler({
-          // QStash is multi-region; QSTASH_URL points at the token's region.
-          // Default (qstash.upstash.io) is EU, so a US token needs QSTASH_URL.
-          baseUrl:
-            process.env.QSTASH_URL?.trim() || 'https://qstash.upstash.io',
+          baseUrl: qstashUrl,
           token: qstashToken,
           destinationUrl: `${siteUrl()}/api/v1/internal/dispatch-jobs`,
           forwardAuthorization: `Bearer ${cronSecret}`,
@@ -458,7 +456,7 @@ function build(
     jobQueue,
     clock,
   })
-  const nudgeHour = Number(process.env.NUDGE_HOUR?.trim()) || 18
+  const { nudgeHour, dailyCap: proactiveDailyCap } = config.proactive
   const enqueueNudges = makeEnqueueNudges({
     users,
     jobQueue,
@@ -480,7 +478,7 @@ function build(
     }
   }
   const featureTrials = new PrismaFeatureTrialRepository(db)
-  const appleGrants = buildAppleGrants(db)
+  const appleGrants = buildAppleGrants(db, config.apple)
   const { gateways, ...billing } = buildBilling({
     users,
     subscriptions,
@@ -495,7 +493,6 @@ function build(
   const { consumeCredits, refundCredits } = billing
   const entitlementService = billing.entitlements
   const weatherProvider = new OpenMeteoWeatherProvider()
-  const proactiveDailyCap = Number(process.env.PROACTIVE_DAILY_CAP?.trim()) || 3
   const proactiveSendGuard = createProactiveSendGuard(proactiveDailyCap)
   const sendDailyBrief = makeSendDailyBrief({
     users,
@@ -563,7 +560,7 @@ function build(
     calendarEvents,
     pushCalendarEvent,
     publishNotification,
-    videoProviders: buildVideoProviders(),
+    videoProviders: buildVideoProviders(config),
     appUrl: siteUrl(),
     env: process.env,
   })
@@ -699,7 +696,7 @@ function build(
     checkHealth: makeCheckHealth({
       probes: healthProbes,
       clock,
-      version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
+      version: config.release,
     }),
     dispatchDueJobs,
     hasDueJobs: (now: Date) => dispatchWatermark.hasWorkBefore(now),
@@ -710,19 +707,17 @@ function build(
   })
 }
 
-function buildListGenerator(): ListGenerator {
+function buildListGenerator({ ai }: AppConfig): ListGenerator {
   // Prefer a direct Gemini key (no AI Gateway credits required); fall back to
   // an AI Gateway model string, then to the offline stub.
-  const geminiKey = process.env.GEMINI_API_KEY?.trim()
-  if (geminiKey) {
+  if (ai.geminiApiKey) {
     return createGoogleListGenerator({
-      apiKey: geminiKey,
-      modelId: process.env.GEMINI_MODEL_ID?.trim() || undefined,
+      apiKey: ai.geminiApiKey,
+      modelId: ai.geminiModelId,
     })
   }
-  const model = process.env.AI_MODEL?.trim()
-  if (model) {
-    return new AiSdkListGenerator(model)
+  if (ai.gatewayModel) {
+    return new AiSdkListGenerator(ai.gatewayModel)
   }
   return new StubListGenerator()
 }
@@ -736,28 +731,30 @@ function buildHealthProbes(): HealthProbe[] {
   return probes
 }
 
-function buildEmailSender(): EmailSender {
-  const apiKey = process.env.RESEND_API_KEY
-  if (apiKey) {
-    const from =
-      process.env.EMAIL_FROM ?? `${SITE_NAME} <onboarding@resend.dev>`
-    return new ResendEmailSender(apiKey, from, SITE_NAME)
+function buildEmailSender({ email }: AppConfig): EmailSender {
+  if (!email.resendApiKey) {
+    return new ConsoleEmailSender()
   }
-  return new ConsoleEmailSender()
+  const from = email.from ?? `${SITE_NAME} <onboarding@resend.dev>`
+  return new ResendEmailSender(email.resendApiKey, from, SITE_NAME)
 }
 
-export function googleCalendarRedirectUri(): string {
+export function googleCalendarRedirectUri(
+  config: AppConfig = loadConfig(),
+): string {
   return (
-    process.env.GOOGLE_CALENDAR_REDIRECT_URI ??
+    config.google.calendarRedirectUri ??
     `${siteUrl()}/api/v1/calendar/google/callback`
   )
 }
 
-function buildGoogleCalendarProvider(): GoogleCalendarProvider {
+function buildGoogleCalendarProvider(
+  config: AppConfig,
+): GoogleCalendarProvider {
   return new GoogleCalendarProvider({
-    clientId: process.env.GOOGLE_CLIENT_ID ?? '',
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
-    redirectUri: googleCalendarRedirectUri(),
+    clientId: config.google.clientId ?? '',
+    clientSecret: config.google.clientSecret ?? '',
+    redirectUri: googleCalendarRedirectUri(config),
   })
 }
 
@@ -767,13 +764,14 @@ export function videoRedirectUri(provider: VideoProviderName): string {
 
 // A provider without app credentials stays off, so the host never sees a
 // button that leads to a broken consent screen.
-function buildVideoProviders(): VideoMeetingProviderRegistry {
-  const zoomId = process.env.ZOOM_CLIENT_ID?.trim()
-  const zoomSecret = process.env.ZOOM_CLIENT_SECRET?.trim()
-  const teamsId = process.env.MICROSOFT_CLIENT_ID?.trim()
-  const teamsSecret = process.env.MICROSOFT_CLIENT_SECRET?.trim()
-  const googleId = process.env.GOOGLE_CLIENT_ID?.trim()
-  const googleSecret = process.env.GOOGLE_CLIENT_SECRET?.trim()
+function buildVideoProviders({
+  zoom,
+  microsoft,
+  google,
+}: AppConfig): VideoMeetingProviderRegistry {
+  const { clientId: zoomId, clientSecret: zoomSecret } = zoom
+  const { clientId: teamsId, clientSecret: teamsSecret } = microsoft
+  const { clientId: googleId, clientSecret: googleSecret } = google
   const providers = {
     zoom:
       zoomId && zoomSecret
@@ -810,6 +808,7 @@ let container: Container | null = null
 export function getContainer(): Container {
   if (!container) {
     const db = createTransactionalClient(prisma)
+    const config = loadConfig()
     container = build(
       {
         tasks: new PrismaTaskRepository(db),
@@ -840,19 +839,19 @@ export function getContainer(): Container {
       {
         hasher: new Argon2PasswordHasher(new ScryptPasswordHasher()),
         keyHasher: new Sha256KeyHasher(),
-        emailSender: buildEmailSender(),
-        oauth: buildGoogleProvider(),
+        emailSender: buildEmailSender(config),
+        oauth: buildGoogleProvider(config.google),
         appleIdentity: buildAppleIdentityVerifier(),
-        listGenerator: buildListGenerator(),
+        listGenerator: buildListGenerator(config),
         healthProbes: buildHealthProbes(),
         fileStorage: new VercelBlobStorage(),
         usageMeter: createUsageMeter(),
-        googleCalendar: buildGoogleCalendarProvider(),
+        googleCalendar: buildGoogleCalendarProvider(config),
         appleCalendar: new AppleCalendarProvider({
-          baseUrl: process.env.APPLE_CALDAV_BASE_URL?.trim() || undefined,
+          baseUrl: config.apple.caldavBaseUrl,
         }),
         calcomCalendar: new CalcomCalendarProvider({
-          apiBaseUrl: process.env.CALCOM_API_BASE_URL?.trim() || undefined,
+          apiBaseUrl: config.calcom.apiBaseUrl,
         }),
         messaging: createMessagingChannel(),
         conversations: createConversationStore(),
@@ -864,6 +863,7 @@ export function getContainer(): Container {
       },
       new PrismaUnitOfWork(prisma),
       db,
+      config,
     )
   }
   return container
