@@ -374,6 +374,7 @@ export type {
   AgentAction,
   AgentModelTier,
 } from '@/ports/agent-runner'
+export type { AgentSpan, AgentTracer } from '@/ports/agent-tracer'
 export type {
   ConversationStore,
   ConversationTurn,

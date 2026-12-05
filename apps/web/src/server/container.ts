@@ -192,6 +192,7 @@ import {
   whatsappTemplate,
 } from '@/server/whatsapp-templates'
 import { log } from '@/server/api/logger'
+import { assistantTracer } from '@/server/assistant-tracer'
 import { SITE_NAME, siteUrl } from '@/lib/site'
 import { buildBooking, type BookingContainer } from '@/server/booking-container'
 import { isFeatureEnabled } from '@/server/api/features'
@@ -824,6 +825,7 @@ function build(
   const agent = createAgentRunner(assistantTools, {
     disabled: isFeatureEnabled('booking') ? [] : ['booking'],
     pendingActions: createPendingActionStore(),
+    tracer: assistantTracer,
   })
   const identity = buildIdentity({
     users,
