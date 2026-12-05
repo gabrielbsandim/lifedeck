@@ -137,4 +137,34 @@ describe('parseInboundMessages', () => {
       parseInboundMessages({ entry: [{ changes: [{ value: {} }] }] }),
     ).toEqual([])
   })
+
+  it('refuses a body whose fields are not the types it reads', () => {
+    expect(parseInboundMessages(null)).toEqual([])
+    expect(parseInboundMessages({ entry: 'x' })).toEqual([])
+    const messages = [
+      { from: { $ne: '' }, id: 'wamid.1', type: 'text', text: { body: 'a' } },
+      { from: '551199', id: 'wamid.2', type: 'text', text: { body: ['a'] } },
+      { from: '551199', id: 'wamid.3', type: 'text', text: { body: 'ok' } },
+    ]
+    expect(
+      parseInboundMessages({ entry: [{ changes: [{ value: { messages } }] }] }),
+    ).toEqual([
+      { from: '551199', messageId: 'wamid.3', kind: 'text', text: 'ok' },
+    ])
+  })
+
+  it('cuts a text at the in-app limit', () => {
+    const messages = [
+      {
+        from: '551199',
+        id: 'wamid.4',
+        type: 'text',
+        text: { body: 'a'.repeat(4096) },
+      },
+    ]
+    const [message] = parseInboundMessages({
+      entry: [{ changes: [{ value: { messages } }] }],
+    })
+    expect((message as { text: string }).text).toHaveLength(4000)
+  })
 })
