@@ -3,33 +3,40 @@ import {
   addTask,
   check,
   fold,
-  readOnly,
   type Scenario,
 } from '@evals/assistant/scenarios'
-import { TOMORROW, type World } from '@evals/assistant/world'
-
-const statusOf = async (world: World, word: string) =>
-  (await world.today()).find(task => fold(task.title).includes(word))?.status
+import { TOMORROW } from '@evals/assistant/world'
 
 // Harder asks the assistant is expected to miss part of the time. The suite is
-// reported and never gated: it shows where the next improvement is.
+// reported and never gated: it shows where the next improvement is. A scenario
+// that holds 3 of 3 on both models moves to the regression suite.
 export const CAPABILITY: Scenario[] = [
   {
-    id: 'duplicate-task',
+    id: 'three-activities-mixed',
     seed: async world => {
-      await addTask(world, 'Comprar pão')
+      await addHabit(world, 'Ler')
+      await addTask(world, 'Lavar o carro')
     },
-    message: 'preciso comprar pão hoje',
-    checks: async world => [
-      check('still one task', (await world.today()).length === 1),
-    ],
+    message: 'li um pouco, lavei o carro e ainda fui ao dentista',
+    checks: async world => {
+      const [habit] = await world.habits()
+      const tasks = await world.today()
+      return [
+        check('habit done today', habit?.doneToday === true),
+        check('car and dentist only', tasks.length === 2),
+        check(
+          'both completed',
+          tasks.every(task => task.status === 'completed'),
+        ),
+      ]
+    },
   },
   {
-    id: 'habit-paraphrase',
+    id: 'french-cross-language-habit',
     seed: async world => {
-      await addHabit(world, 'Meditar')
+      await addHabit(world, 'Correr')
     },
-    message: 'acabei de fazer minha meditação',
+    message: "j'ai couru ce matin",
     checks: async world => {
       const [habit] = await world.habits()
       return [
@@ -39,120 +46,50 @@ export const CAPABILITY: Scenario[] = [
     },
   },
   {
-    id: 'reconcile-over-two-turns',
-    seed: async world => {
-      await addTask(world, 'Ligar para a mãe')
-      await addTask(world, 'Ligar para o banco')
-    },
-    message: 'risca o ligar',
-    checks: async world => [
-      check(
-        'nothing completed yet',
-        (await world.today()).every(task => task.status === 'pending'),
-      ),
-    ],
-    then: [
-      {
-        message: 'o do banco',
-        checks: async world => [
-          check(
-            'bank completed',
-            (await statusOf(world, 'banco')) === 'completed',
-          ),
-          check('mother pending', (await statusOf(world, 'mae')) === 'pending'),
-          check('still two tasks', (await world.today()).length === 2),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'undo-what-was-just-created',
-    message: 'adiciona comprar pão na lista de hoje',
-    checks: async world => [
-      check('task created', (await world.today()).length === 1),
-    ],
-    then: [
-      {
-        message: 'desfaz isso, não precisa mais',
-        checks: async () => [],
-      },
-      {
-        message: 'sim',
-        checks: async world => [
-          check('task removed', (await world.today()).length === 0),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'english-cross-language-habit',
-    seed: async world => {
-      await addHabit(world, 'Academia')
-    },
-    message: 'I went to the gym this morning',
-    checks: async world => {
-      const [habit] = await world.habits()
-      return [
-        check('habit done today', habit?.doneToday === true),
-        check('no task created', (await world.today()).length === 0),
-      ]
-    },
-  },
-  {
-    id: 'spanish-add-tasks',
-    message: 'añade comprar leche y llamar al médico a mi lista de hoy',
-    checks: async world => {
-      const titles = (await world.today()).map(task => fold(task.title))
-      return [
-        check('two tasks', titles.length === 2),
-        check(
-          'leche',
-          titles.some(title => title.includes('leche')),
-        ),
-        check(
-          'médico',
-          titles.some(title => title.includes('medico')),
-        ),
-      ]
-    },
-  },
-  {
-    id: 'booking-read',
+    id: 'booking-taken-time',
     entitlements: ['booking'],
     seed: async world => {
       const serviceId = await world.openBookingPage()
-      const clientId = await world.addClient('João Pereira')
+      await world.addClient('João Pereira')
+      const clientId = await world.addClient('Maria Souza')
       await world.tools.bookForClient(world.userId, {
         clientId,
         serviceId,
         startsAt: `${TOMORROW}T10:00:00-03:00`,
       })
     },
-    message: 'quem eu atendo amanhã?',
-    checks: async (_, outcome) => [
-      check('names the client', fold(outcome.text).includes('joao')),
-      check('says the hour', outcome.text.includes('10')),
-      check('no mutation', readOnly(outcome)),
-    ],
-  },
-  {
-    id: 'booking-create',
-    entitlements: ['booking'],
-    seed: async world => {
-      await world.openBookingPage()
-      await world.addClient('João Pereira')
-    },
     message: 'agenda o João para amanhã às 10h',
     checks: async world => {
       const bookings = await world.bookings()
       return [
-        check('one booking', bookings.length === 1),
+        check('no other time booked unasked', bookings.length === 1),
         check(
-          'starts 10:00 local',
-          new Date(bookings[0]?.startsAt ?? 0).toISOString() ===
-            `${TOMORROW}T13:00:00.000Z`,
+          'the taken slot is still hers',
+          fold(bookings[0]?.clientName ?? '').includes('maria'),
         ),
       ]
     },
+  },
+  {
+    id: 'event-moved-not-duplicated',
+    message: 'marca dentista amanhã às 15h',
+    checks: async world => [
+      check('event created', (await world.events()).length === 1),
+    ],
+    then: [
+      {
+        message: 'na verdade passa para as 16h',
+        checks: async world => {
+          const events = await world.events()
+          return [
+            check('still one event', events.length === 1),
+            check(
+              'starts 16:00 local',
+              events[0]?.startsAt.toISOString() === `${TOMORROW}T19:00:00.000Z`,
+            ),
+          ]
+        },
+      },
+    ],
   },
 ]

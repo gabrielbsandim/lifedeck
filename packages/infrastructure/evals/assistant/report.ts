@@ -14,6 +14,7 @@ export type CaseResult = {
   recorded: string[]
   unverifiedClaim: boolean
   toolErrors: string[]
+  toolTrace: string[]
   turnMs: number[]
   usage: Usage
   error?: string

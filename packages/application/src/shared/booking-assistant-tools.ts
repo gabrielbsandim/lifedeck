@@ -142,16 +142,21 @@ export function makeBookingAssistantTools(
         name: service.name,
         durationMin: service.durationMin,
       }))
-      const serviceId =
-        input.serviceId ?? (offered.length === 1 ? offered[0]!.id : null)
+      // A model that fills every optional field sends an id it made up. Listing
+      // slots is a read, so an unknown id is read as none given.
+      const known = offered.some(service => service.id === input.serviceId)
+      const only = offered.length === 1 ? offered[0]!.id : null
+      const serviceId = known ? input.serviceId : only
       if (!serviceId) {
         return { services: offered, serviceId: null, slots: [] }
       }
       const from = input.from
         ? toUtcIso(input.from)
         : deps.clock.now().toISOString()
+      // The tool promises "latest start", inclusive, while the slot search is
+      // half open: asking about 10:00 alone (from = to) used to find nothing.
       const to = input.to
-        ? toUtcIso(input.to)
+        ? new Date(Date.parse(toUtcIso(input.to)) + 1).toISOString()
         : new Date(Date.parse(from) + DEFAULT_SLOT_WINDOW_MS).toISOString()
       const [timezone, slots] = await Promise.all([
         timezoneOf(userId),
@@ -251,17 +256,23 @@ export function makeBookingAssistantTools(
       const to = query.to
         ? toUtcIso(query.to)
         : new Date(Date.parse(from) + DEFAULT_BOOKINGS_WINDOW_MS).toISOString()
-      const [timezone, views] = await Promise.all([
+      const [timezone, views, clients] = await Promise.all([
         timezoneOf(userId),
         deps.listBookings(userId, {
           from,
           to,
           status: query.includeClosed ? undefined : [...OPEN_STATUSES],
         }),
+        query.clientId ? deps.listBookingClients(userId) : [],
       ])
+      // An id that is not one of the user's clients was invented by the model.
+      // Filtering by it answered "nothing booked" on a day that had bookings.
+      const clientId = clients.some(client => client.id === query.clientId)
+        ? query.clientId
+        : undefined
       return {
         bookings: views
-          .filter(view => !query.clientId || view.client?.id === query.clientId)
+          .filter(view => !clientId || view.client?.id === clientId)
           .map(view => summarize(view, timezone)),
       }
     },

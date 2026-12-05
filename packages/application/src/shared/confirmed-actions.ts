@@ -33,6 +33,10 @@ const TARGET_OF: Record<string, (input: ToolInput) => unknown[] | null> = {
   undoActivity: input => (input.kind === 'created' ? [input.id] : null),
 }
 
+// Undoing a task logActivity created deletes that task, so a yes to one is a
+// yes to the other: models ask with one tool and come back with the other.
+const SAME_EFFECT: Record<string, string> = { undoActivity: 'deleteTask' }
+
 export const CONFIRMED_TOOLS: readonly string[] = Object.keys(TARGET_OF)
 
 export function confirmationKey(tool: string, input: unknown): string | null {
@@ -41,7 +45,9 @@ export function confirmationKey(tool: string, input: unknown): string | null {
     return null
   }
   const target = targetOf(input as ToolInput)
-  return target === null ? null : JSON.stringify([tool, ...target])
+  return target === null
+    ? null
+    : JSON.stringify([SAME_EFFECT[tool] ?? tool, ...target])
 }
 
 export function isConfirmationRequest(

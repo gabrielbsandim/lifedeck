@@ -165,14 +165,22 @@ export function buildAssistantToolset(tools: AssistantTools, userId: string) {
           .describe(
             'auto unless the user said which one they meant, e.g. correcting a habit log that should have been a task.',
           ),
+        alsoKnownAs: z
+          .array(z.string().max(120))
+          .max(4)
+          .optional()
+          .describe(
+            'The same activity named in the other languages the user may have saved it in (Portuguese, English, Spanish), as short noun or verb phrases: for "went to the gym", ["academia", "treinar", "gimnasio"]. Saved habits and tasks are matched by name, so a translation is what finds them.',
+          ),
       }),
       // Some models fill every optional field, so a blank or padded date and an
       // "auto" kind must read as not given.
-      execute: async ({ title, date, as }) =>
+      execute: async ({ title, date, as, alsoKnownAs }) =>
         tools.logActivity(userId, {
           title,
           date: date?.match(/\d{4}-\d{2}-\d{2}/)?.[0],
           as: as === 'auto' ? undefined : as,
+          alsoKnownAs: alsoKnownAs?.filter(name => name.trim() !== ''),
         }),
     }),
     undoActivity: tool({

@@ -74,6 +74,17 @@ describe('buildAssistantToolset', () => {
       date: '2026-07-19',
     })
 
+    await run(toolset.logActivity, {
+      title: 'went to the gym',
+      alsoKnownAs: ['academia', ' '],
+    })
+    expect(tools.logActivity).toHaveBeenLastCalledWith(USER_ID, {
+      title: 'went to the gym',
+      date: undefined,
+      as: undefined,
+      alsoKnownAs: ['academia'],
+    })
+
     await run(toolset.logActivity, { title: 'passeamos', as: 'task' })
     expect(tools.logActivity).toHaveBeenLastCalledWith(USER_ID, {
       title: 'passeamos',

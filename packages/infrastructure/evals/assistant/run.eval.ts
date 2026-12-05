@@ -156,6 +156,7 @@ async function runCase(
     recorded: [],
     unverifiedClaim: false,
     toolErrors: world.toolErrors,
+    toolTrace: world.toolTrace,
     turnMs: [],
     usage,
   }

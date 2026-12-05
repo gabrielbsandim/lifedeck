@@ -300,14 +300,21 @@ export function makeAssistantTools(deps: AssistantToolsDeps): AssistantTools {
       const timezone = await timezoneOf(userId)
       const date = input.date ?? civilDate(clock.now(), timezone)
 
+      // The user's own words win; the other names only apply when those match
+      // nothing, so a translation never overrides an exact hit.
+      const names = [input.title, ...(input.alsoKnownAs ?? [])]
+      const matchAny = <T>(items: readonly T[], titleOf: (item: T) => string) =>
+        names
+          .map(name => findBestTitleMatch(items, name, titleOf))
+          .find(match => match !== null) ?? null
+
       // Habits first: a tracked habit is the more specific meaning of "I did X",
       // and logging it also keeps the streak honest.
       const habit =
         input.as === 'task'
           ? null
-          : findBestTitleMatch(
+          : matchAny(
               (await listHabits(userId)).filter(view => view.active),
-              input.title,
               view => view.title,
             )
       if (habit) {
@@ -323,7 +330,7 @@ export function makeAssistantTools(deps: AssistantToolsDeps): AssistantTools {
 
       // Then the day's board: the thing they did is usually already on it.
       const board = await getDailyBoard(userId, date)
-      const task = findBestTitleMatch(board.tasks, input.title, t => t.title)
+      const task = matchAny(board.tasks, t => t.title)
       if (task) {
         if (task.status !== 'completed') {
           await updateTask(userId, task.id, { status: 'completed' })

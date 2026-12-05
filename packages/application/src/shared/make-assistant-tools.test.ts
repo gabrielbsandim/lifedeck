@@ -324,6 +324,33 @@ describe('makeAssistantTools', () => {
       expect(deps.createTask).not.toHaveBeenCalled()
     })
 
+    it('reaches a habit saved in another language through the other names', async () => {
+      // "I went to the gym" has to reach the habit "Academia".
+      const { tools, deps } = build({
+        listHabits: vi.fn(async () => [
+          { id: 'habit-1', title: 'Academia', active: true, currentStreak: 0 },
+          { id: 'habit-2', title: 'Gym bag', active: true, currentStreak: 0 },
+        ]) as unknown as AssistantToolsDeps['listHabits'],
+        logHabit: vi.fn(async () => ({
+          currentStreak: 1,
+        })) as unknown as AssistantToolsDeps['logHabit'],
+      })
+
+      const translated = await tools.logActivity(USER_ID, {
+        title: 'fui treinar',
+        alsoKnownAs: ['academia', 'gimnasio'],
+      })
+      expect(translated).toMatchObject({ kind: 'habit', id: 'habit-1' })
+
+      // The user's own words win over a translation.
+      const own = await tools.logActivity(USER_ID, {
+        title: 'packed the gym bag',
+        alsoKnownAs: ['academia'],
+      })
+      expect(own).toMatchObject({ kind: 'habit', id: 'habit-2' })
+      expect(deps.createTask).not.toHaveBeenCalled()
+    })
+
     it('completes the matching task on the day’s board when no habit matches', async () => {
       // "Passeamos com a Rhaenyra" has to reach "Passear com Rhaenyra".
       const { tools, deps } = build({

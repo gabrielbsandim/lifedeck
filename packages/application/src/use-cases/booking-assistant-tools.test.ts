@@ -159,6 +159,24 @@ describe('booking assistant: slots and booking', () => {
     expect(windowed.slots).toHaveLength(5)
   })
 
+  it('answers about one exact time and ignores a service id it never gave', async () => {
+    const { tools } = await seeded()
+
+    const result = await tools.listBookingSlots(HOST, {
+      serviceId: '00000000-0000-0000-0000-000000000000',
+      from: '2026-06-23T10:00:00+00:00',
+      to: '2026-06-23T10:00:00+00:00',
+    })
+
+    expect(result.serviceId).toBe(SERVICE_ID)
+    expect(result.slots).toEqual([
+      {
+        startsAt: '2026-06-23T10:00:00+00:00',
+        endsAt: '2026-06-23T11:00:00+00:00',
+      },
+    ])
+  })
+
   it('books by client id and moves instead of booking twice', async () => {
     const { fx, tools } = await seeded()
 
@@ -269,6 +287,10 @@ describe('booking assistant: managing bookings', () => {
     expect(all.bookings).toHaveLength(2)
     const onlyJoao = await tools.listMyBookings(HOST, { clientId: CLIENT_ID })
     expect(onlyJoao.bookings.map(item => item.clientName)).toEqual(['João'])
+    const invented = await tools.listMyBookings(HOST, {
+      clientId: '00000000-0000-0000-0000-000000000000',
+    })
+    expect(invented.bookings).toHaveLength(2)
 
     const id = joao.booked ? joao.id : ''
     expect(

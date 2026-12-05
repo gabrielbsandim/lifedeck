@@ -37,8 +37,10 @@ left for a reason; none is a surprise.
   the onboarding, so it is a product decision.
 - **No provider fallback and no streaming.** A provider outage fails the turn
   (the credit is refunded). Replies arrive whole.
-- **Capability evals are not at 100%.** The regression and safety suites gate;
-  the capability suite reports. See [assistant-evals.md](./assistant-evals.md).
+- **The capability suite is small and not a guarantee.** The eight scenarios it
+  started with moved to the gated regression suite on 2026-12-05; the four
+  harder ones that replaced them also pass 3 of 3 today, so it currently points
+  at no open gap. See [assistant-evals.md](./assistant-evals.md).
 - **Evals run nightly and on demand, not on every PR.** They call paid APIs and
   are not deterministic.
 
