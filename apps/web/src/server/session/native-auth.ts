@@ -36,6 +36,15 @@ export function nativeAuthState(challenge: string | null = null): string {
   return `${randomUUID()}${bound}${NATIVE_STATE_SUFFIX}`
 }
 
+// `platform=native` marks the state so the callback hands the session to the
+// app over a single-use code instead of setting a browser cookie.
+export function oauthStateFor(
+  platform: string | null,
+  challenge: string | null,
+): string {
+  return platform === 'native' ? nativeAuthState(challenge) : randomUUID()
+}
+
 export function challengeOfNativeState(state: string): string | null {
   const [, challenge] = state.slice(0, -NATIVE_STATE_SUFFIX.length).split('.')
   return isPkceChallenge(challenge ?? null) ? (challenge as string) : null
