@@ -28,6 +28,11 @@ export default mergeConfig(
       'src/app/api/v1/tasks/**/*.ts',
       'src/app/api/v1/lists/**/*.ts',
       'src/app/api/v1/shared/**/*.ts',
+      'src/app/api/v1/calendar/apple/**/*.ts',
+      'src/app/api/v1/calendar/calcom/**/*.ts',
+      'src/app/api/v1/calendar/connections/**/*.ts',
+      'src/app/api/v1/calendar/events/**/*.ts',
+      'src/app/api/v1/calendar/find-time/**/*.ts',
     ],
     coverageExclude: [
       'src/**/*.test.{ts,tsx}',
