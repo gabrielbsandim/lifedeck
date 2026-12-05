@@ -8,15 +8,8 @@ import {
   makeEnqueueDailyDigests,
   makeEnqueueDailyBriefs,
   makeSendDailyBrief,
-  makeEnqueueHabitCheckins,
-  makeSendHabitCheckin,
   makeEnqueueNudges,
   makeSendNudge,
-  makeCreateHabit,
-  makeListHabits,
-  makeUpdateHabit,
-  makeDeleteHabit,
-  makeLogHabit,
   makeStartWhatsappPairing,
   makeGetWhatsappChannel,
   makeHandleInboundWhatsApp,
@@ -24,7 +17,6 @@ import {
   makeBookingCalendarSync,
   DAILY_DIGEST_JOB,
   DAILY_BRIEF_JOB,
-  HABIT_CHECKIN_JOB,
   NUDGE_JOB,
   REMINDER_JOB,
   makeDeleteUser,
@@ -175,6 +167,7 @@ import {
   type IdentityContainer,
 } from '@/server/identity-container'
 import { buildTasks, type TasksContainer } from '@/server/tasks-container'
+import { buildHabits, type HabitsContainer } from '@/server/habits-container'
 import {
   buildNotifications,
   type NotificationsContainer,
@@ -189,6 +182,7 @@ export type Container = IdentityContainer &
   NotificationsContainer &
   BillingContainer &
   CalendarContainer &
+  HabitsContainer &
   TasksContainer & {
     deleteUser: ReturnType<typeof makeDeleteUser>
     exportUserData: ReturnType<typeof makeExportUserData>
@@ -200,12 +194,6 @@ export type Container = IdentityContainer &
     clearAssistantHistory: ReturnType<typeof makeClearAssistantHistory>
     setAvatar: ReturnType<typeof makeSetAvatar>
     removeAvatar: ReturnType<typeof makeRemoveAvatar>
-    createHabit: ReturnType<typeof makeCreateHabit>
-    listHabits: ReturnType<typeof makeListHabits>
-    updateHabit: ReturnType<typeof makeUpdateHabit>
-    deleteHabit: ReturnType<typeof makeDeleteHabit>
-    logHabit: ReturnType<typeof makeLogHabit>
-    sendHabitCheckin: ReturnType<typeof makeSendHabitCheckin>
     sendNudge: ReturnType<typeof makeSendNudge>
     getAnalytics: ReturnType<typeof makeGetAnalytics>
     generateList: ReturnType<typeof makeGenerateList>
@@ -486,12 +474,6 @@ function build(
     jobQueue,
     clock,
   })
-  const enqueueHabitCheckins = makeEnqueueHabitCheckins({
-    habits,
-    users,
-    jobQueue,
-    clock,
-  })
   const nudgeHour = Number(process.env.NUDGE_HOUR?.trim()) || 18
   const enqueueNudges = makeEnqueueNudges({
     users,
@@ -546,18 +528,11 @@ function build(
     briefTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.dailyBrief),
   })
 
-  const createHabit = makeCreateHabit({
-    habits,
-    users,
-    entitlements: entitlementService,
-    ids,
-    clock,
-  })
-  const listHabits = makeListHabits({ habits, habitLogs, users, clock })
-  const updateHabit = makeUpdateHabit({ habits, habitLogs, users, clock })
-  const deleteHabit = makeDeleteHabit({ habits })
-  const logHabit = makeLogHabit({ habits, habitLogs, users, ids, clock })
-  const sendHabitCheckin = makeSendHabitCheckin({
+  const {
+    jobHandlers: habitJobHandlers,
+    enqueueHabitCheckins,
+    ...habitTracker
+  } = buildHabits({
     habits,
     habitLogs,
     users,
@@ -566,10 +541,12 @@ function build(
     sendGuard: proactiveSendGuard,
     publishNotification,
     conversations,
+    jobQueue,
     ids,
     clock,
     checkinTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.habitCheckin),
   })
+  const { createHabit, listHabits, logHabit } = habitTracker
   const sendNudge = makeSendNudge({
     users,
     entitlements: entitlementService,
@@ -619,9 +596,7 @@ function build(
       [DAILY_BRIEF_JOB]: async payload => {
         await sendDailyBrief(String(payload.userId))
       },
-      [HABIT_CHECKIN_JOB]: async payload => {
-        await sendHabitCheckin(String(payload.userId), String(payload.habitId))
-      },
+      ...habitJobHandlers,
       [NUDGE_JOB]: async payload => {
         await sendNudge(String(payload.userId))
       },
@@ -732,12 +707,7 @@ function build(
     clearAssistantHistory: makeClearAssistantHistory({ conversations }),
     setAvatar: makeSetAvatar({ users, fileStorage }),
     removeAvatar: makeRemoveAvatar({ users, fileStorage }),
-    createHabit,
-    listHabits,
-    updateHabit,
-    deleteHabit,
-    logHabit,
-    sendHabitCheckin,
+    ...habitTracker,
     sendNudge,
     getAnalytics: makeGetAnalytics({
       analytics,
