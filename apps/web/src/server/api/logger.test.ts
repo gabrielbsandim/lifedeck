@@ -28,4 +28,13 @@ describe('log', () => {
     expect(warn).toHaveBeenCalledTimes(1)
     expect(info).toHaveBeenCalledTimes(1)
   })
+
+  it('never writes an email, a phone or a secret', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    log('error', 'reset failed for ana@example.com', {
+      phone: '+5567999991234',
+      token: 'abc123',
+    })
+    expect(error.mock.calls[0]![0]).not.toMatch(/ana@|99999|abc123/)
+  })
 })
