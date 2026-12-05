@@ -94,6 +94,9 @@ export interface CalendarProvider {
   readonly writable?: boolean
   exchangeCode(code: string, redirectUri: string): Promise<OAuthTokens>
   refreshAccessToken(refreshToken: string): Promise<RefreshedToken>
+  // Ends the grant at the provider. Omitted where the provider has no such
+  // call (an Apple app password and a cal.com key are revoked by their owner).
+  revokeGrant?(token: string): Promise<void>
   listChanges(connection: CalendarConnection): Promise<CalendarSyncPage>
   // `skipped` means the remote copy changed after the last sync and is newer,
   // so the push left it for the next pull to adopt.

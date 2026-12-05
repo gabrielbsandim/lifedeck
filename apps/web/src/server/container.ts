@@ -16,6 +16,7 @@ import {
   NUDGE_JOB,
   REMINDER_JOB,
   makeDeleteUser,
+  makeRevokeProviderGrants,
   makeCheckHealth,
   makeDispatchDueJobs,
   makeExportUserData,
@@ -98,6 +99,7 @@ import {
   PrismaUsageEventRepository,
   PrismaCalendarEventRepository,
   PrismaCalendarConnectionRepository,
+  PrismaVideoConnectionRepository,
   PrismaChannelIdentityRepository,
   PrismaAuditLog,
   PrismaTaskRepository,
@@ -167,6 +169,7 @@ import {
 import { buildBilling, type BillingContainer } from '@/server/billing-container'
 import {
   buildCalendar,
+  calendarProviderRegistry,
   type CalendarContainer,
 } from '@/server/calendar-container'
 import { loadConfig, type AppConfig } from '@/server/config'
@@ -546,6 +549,7 @@ function build(
     nudgeTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.nudge),
   })
 
+  const videoProviders = buildVideoProviders(config)
   const booking = buildBooking({
     db,
     featureTrials,
@@ -565,7 +569,7 @@ function build(
     calendarEvents,
     pushCalendarEvent,
     publishNotification,
-    videoProviders: buildVideoProviders(config),
+    videoProviders,
     appUrl: siteUrl(),
     env: process.env,
   })
@@ -667,6 +671,17 @@ function build(
       subscriptions,
       gateways,
       appleGrants,
+      revokeProviderGrants: makeRevokeProviderGrants({
+        calendarConnections,
+        calendarProviders: calendarProviderRegistry({
+          googleCalendar,
+          appleCalendar,
+          calcomCalendar,
+        }),
+        videoConnections: new PrismaVideoConnectionRepository(db),
+        videoProviders,
+        logger: appLogger,
+      }),
     }),
     exportUserData: makeExportUserData({
       users,

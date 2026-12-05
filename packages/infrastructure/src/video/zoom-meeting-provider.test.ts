@@ -119,4 +119,25 @@ describe('ZoomMeetingProvider', () => {
     fetchMock.mockResolvedValueOnce(reply({}, 404))
     await expect(zoom.updateMeeting('a1', '1', INPUT)).rejects.toThrow('PATCH')
   })
+
+  it('refreshes, then revokes the fresh access token', async () => {
+    fetchMock
+      .mockResolvedValueOnce(reply({ access_token: 'a2', refresh_token: 'r2' }))
+      .mockResolvedValueOnce(reply({ status: 'success' }))
+
+    await zoom.revokeGrant('r1')
+
+    expect(String(call(0).init.body)).toContain('refresh_token=r1')
+    expect(call(1).url).toBe('https://zoom.us/oauth/revoke')
+    expect(String(call(1).init.body)).toBe('token=a2')
+    expect(call(1).headers.authorization).toMatch(/^Basic /)
+  })
+
+  it('throws when Zoom refuses the revocation', async () => {
+    fetchMock
+      .mockResolvedValueOnce(reply({ access_token: 'a2' }))
+      .mockResolvedValueOnce(reply({}, 500))
+
+    await expect(zoom.revokeGrant('r1')).rejects.toThrow('revocation')
+  })
 })

@@ -13,9 +13,10 @@ left for a reason; none is a surprise.
   intercepted on the device could be redeemed by another app.
 - **Login CSRF on `web-handoff`** and one `safeReturnTo` case with a tab
   character are unconfirmed: they need a browser reproduction before a fix.
-- **Provider tokens are not revoked on account deletion.** The rows are
-  deleted, but the Google grant stays valid until it expires or the user
-  removes it.
+- **Account deletion revokes Google and Zoom grants only.** Microsoft has no
+  call that ends one app's grant, and an Apple app password or a cal.com key
+  is revoked by its owner. Revocation is best effort, and disconnecting one
+  calendar or video account does not revoke anything.
 - **The data export is incomplete.** It has not kept up with every table
   added since it was written.
 - **CORS on the public API answers `*`.** Requests still need an API key or a

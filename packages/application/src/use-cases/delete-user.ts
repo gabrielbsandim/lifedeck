@@ -9,6 +9,7 @@ import type { ConversationStore } from '@/ports/conversation-store'
 import type { PaymentGateway } from '@/ports/payment-gateway'
 import type { SubscriptionRepository } from '@/ports/subscription-repository'
 import type { UserRepository } from '@/ports/user-repository'
+import type { RevokeProviderGrants } from '@/shared/revoke-provider-grants'
 
 type Dependencies = {
   users: UserRepository
@@ -16,6 +17,7 @@ type Dependencies = {
   subscriptions: Pick<SubscriptionRepository, 'listByUser'>
   gateways: Record<PaymentProvider, Pick<PaymentGateway, 'cancelSubscription'>>
   appleGrants?: AppleGrants
+  revokeProviderGrants?: RevokeProviderGrants
 }
 
 export function makeDeleteUser({
@@ -24,6 +26,7 @@ export function makeDeleteUser({
   subscriptions,
   gateways,
   appleGrants,
+  revokeProviderGrants,
 }: Dependencies) {
   return async function deleteUser(userId: string): Promise<void> {
     const id = asEntityId(userId)
@@ -42,6 +45,7 @@ export function makeDeleteUser({
       )
     }
     await revokeAppleGrant(appleGrants, id)
+    await revokeProviderGrants?.(id)
     // Relational children are removed by Postgres FK cascade; the conversation
     // log lives in Redis and must be cleared explicitly.
     await conversations.clear(userId)

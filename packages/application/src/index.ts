@@ -538,6 +538,10 @@ export { makeChangePassword } from '@/use-cases/change-password'
 export { makeRevokeSessions } from '@/use-cases/revoke-sessions'
 export { makeRenameUser } from '@/use-cases/rename-user'
 export { makeDeleteUser } from '@/use-cases/delete-user'
+export {
+  makeRevokeProviderGrants,
+  type RevokeProviderGrants,
+} from '@/shared/revoke-provider-grants'
 export { makeCreateList } from '@/use-cases/create-list'
 export { makeRenameList } from '@/use-cases/rename-list'
 export { makeDeleteList } from '@/use-cases/delete-list'

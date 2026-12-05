@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { httpFetch } from '@/http/http-fetch'
+import { revokeGoogleGrant } from '@/http/revoke-google-grant'
 import type { CalendarConnection, CalendarEvent } from '@lifedeck/domain'
 import type {
   CalendarProvider,
@@ -252,6 +253,10 @@ export class GoogleCalendarProvider implements CalendarProvider {
       accessToken: token.access_token,
       expiresAt: new Date(Date.now() + (token.expires_in ?? 3600) * 1000),
     }
+  }
+
+  revokeGrant(token: string): Promise<void> {
+    return revokeGoogleGrant(token)
   }
 
   async listChanges(connection: CalendarConnection): Promise<CalendarSyncPage> {

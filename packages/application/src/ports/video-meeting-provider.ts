@@ -29,6 +29,9 @@ export interface VideoMeetingProvider {
   exchangeCode(code: string): Promise<VideoAccountTokens>
   // Must hand back the new refresh token: Zoom and Microsoft rotate it.
   refreshTokens(refreshToken: string): Promise<VideoTokens>
+  // Ends the grant at the provider. Omitted where the provider has no call
+  // that revokes one app's grant (Microsoft).
+  revokeGrant?(refreshToken: string): Promise<void>
   createMeeting(
     accessToken: string,
     input: VideoMeetingInput,

@@ -109,6 +109,13 @@ key of team `7NDK3458CP`, PEM text, `\n` escapes accepted) the sign-in trades
 `authorizationCode` at `/auth/token` for a refresh token, stored encrypted in
 `apple_grants`, and `deleteUser` posts it to `/auth/revoke` before deleting.
 Both calls are best effort: a failure never blocks a sign-in or a deletion.
+
+`deleteUser` also ends the grants behind the account's calendar and video
+connections before the rows cascade away (`makeRevokeProviderGrants`): Google
+Calendar and Google Meet through Google's revocation endpoint, Zoom by
+refreshing and revoking the fresh access token. A provider that fails is logged
+and skipped. Google ends the whole grant of that Google account to this app, so
+another Life Deck account connected to the same Google account has to reconnect.
 Without the key the grant is neither stored nor revoked.
 
 ### Carrying a guest over on native
