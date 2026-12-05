@@ -42,6 +42,7 @@ import {
   type createTransactionalClient,
 } from '@lifedeck/infrastructure'
 import { siteUrl } from '@/lib/site'
+import type { AppConfig } from '@/server/config'
 
 // The iOS app's bundle id, the audience of its Sign in with Apple tokens.
 const APPLE_BUNDLE_ID = 'com.gbs.lifedeck'
@@ -156,9 +157,8 @@ export function buildAppleIdentityVerifier(): AppleIdentityVerifier {
 // revocation on account deletion is skipped.
 export function buildAppleGrants(
   db: ReturnType<typeof createTransactionalClient>,
+  { signInKeyId: keyId, signInPrivateKey: privateKey }: AppConfig['apple'],
 ): AppleGrants | undefined {
-  const keyId = process.env.APPLE_SIGNIN_KEY_ID?.trim()
-  const privateKey = process.env.APPLE_SIGNIN_PRIVATE_KEY?.replace(/\\n/g, '\n')
   if (!keyId || !privateKey) {
     return undefined
   }
@@ -173,12 +173,13 @@ export function buildAppleGrants(
   }
 }
 
-export function buildGoogleProvider(): GoogleOAuthProvider {
+export function buildGoogleProvider(
+  google: AppConfig['google'],
+): GoogleOAuthProvider {
   return new GoogleOAuthProvider({
-    clientId: process.env.GOOGLE_CLIENT_ID ?? '',
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+    clientId: google.clientId ?? '',
+    clientSecret: google.clientSecret ?? '',
     redirectUri:
-      process.env.GOOGLE_REDIRECT_URI ??
-      `${siteUrl()}/api/v1/auth/google/callback`,
+      google.authRedirectUri ?? `${siteUrl()}/api/v1/auth/google/callback`,
   })
 }
