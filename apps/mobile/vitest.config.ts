@@ -17,6 +17,7 @@ export default mergeConfig(
         'src/lib/api/app-focus.ts',
         'src/lib/weekdays.ts',
         'src/lib/cn.ts',
+        'src/lib/auth/pkce.ts',
         'src/lib/billing/web-checkout.ts',
         'src/lib/onboarding/**/*.ts',
         'src/lib/legal/**/*.ts',

@@ -30,6 +30,17 @@ describe('GET /api/v1/auth/google', () => {
     expect(cookie(response, 'lifedeck_guest_claim')).toBeNull()
   })
 
+  it('binds a native sign-in to the challenge the app sent', async () => {
+    const challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
+    const bound = await start(`?platform=native&challenge=${challenge}`)
+    expect(cookie(bound, 'lifedeck_oauth_state')).toContain(
+      `.${challenge}.native`,
+    )
+
+    const malformed = await start('?platform=native&challenge=nope')
+    expect(cookie(malformed, 'lifedeck_oauth_state')).not.toContain('nope')
+  })
+
   it('marks the state as native', async () => {
     const response = await start('?platform=native')
     expect(cookie(response, 'lifedeck_oauth_state')).toMatch(/\.native$/)

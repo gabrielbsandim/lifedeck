@@ -5,6 +5,8 @@ import type { GuestSignInInput, UserView } from '@lifedeck/application'
 import { API_BASE_URL, API_PREFIX } from '@/lib/api/config'
 import { ApiError } from '@/lib/api/client'
 import { getSessionToken, setSessionToken } from '@/lib/api/session-token'
+import { exchangeBody } from '@/lib/auth/pkce'
+import { takeVerifier } from '@/lib/auth/pkce-store'
 
 type SessionEnvelope = { data: UserView; token: string }
 
@@ -70,9 +72,10 @@ export function resetPasswordSession(input: {
 }
 
 // Redeems the single-use code the Google callback deep-linked back with. The
-// session token itself never travels through the custom-scheme URL.
-export function exchangeNativeAuthCode(code: string): Promise<UserView> {
-  return issueSession('/auth/native', { code })
+// session token itself never travels through the custom-scheme URL, and the
+// code is worth nothing without the verifier this device kept.
+export async function exchangeNativeAuthCode(code: string): Promise<UserView> {
+  return issueSession('/auth/native', exchangeBody(code, await takeVerifier()))
 }
 
 // Trades the identity token from the native Sign in with Apple sheet for a

@@ -7,10 +7,14 @@ import { readSessionToken } from '@/server/session/session'
 import { withRequestId } from '@/server/api/request-context'
 
 // Exchanges the single-use code the Google callback deep-linked to the app for
-// the real session token. The code is consumed on read, so a replay fails.
+// the real session token. The code is consumed on read, so a replay fails, and
+// one issued against a PKCE challenge also needs the verifier that made it.
 async function handlePost(request: Request) {
   try {
-    const body = (await readJson(request)) as { code?: unknown }
+    const body = (await readJson(request)) as {
+      code?: unknown
+      verifier?: unknown
+    }
     const code = typeof body.code === 'string' ? body.code.trim() : ''
     if (!code) {
       return fail('VALIDATION_ERROR', 'A code is required.', 422)
@@ -19,7 +23,8 @@ async function handlePost(request: Request) {
     if (limited instanceof NextResponse) {
       return limited
     }
-    const token = await claimNativeAuthCode(code)
+    const verifier = typeof body.verifier === 'string' ? body.verifier : null
+    const token = await claimNativeAuthCode(code, verifier)
     const userId = token ? await readSessionToken(token) : null
     if (!token || !userId) {
       return fail('UNAUTHORIZED', 'The sign-in code is invalid.', 401)

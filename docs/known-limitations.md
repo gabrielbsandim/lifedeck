@@ -9,8 +9,10 @@ left for a reason; none is a surprise.
   notes and booking notes are encrypted with one key (`CALENDAR_TOKEN_KEY`). Rotating it means re-encrypting
   production tokens, and a failed run disconnects every calendar. Needs a
   versioned ciphertext format first.
-- **Native sign-in code is not bound to a verifier (PKCE).** A code
-  intercepted on the device could be redeemed by another app.
+- **PKCE on native sign-in is optional on the server.** A sign-in that starts
+  with a challenge needs the verifier, but one that starts without it is still
+  redeemed by the code alone, so app builds from before PKCE keep working. The
+  hole closes when the challenge becomes required, after those builds are gone.
 - **A `web-handoff` link opened in a browser with no session signs it in as the
   account that made the link.** That is the feature, and also what a link sent
   to someone else would do; the code lasts 60 seconds, works once, opens only
