@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { List, ListMember } from '@lifedeck/domain'
-import { resolveListAccess } from '@/access/list-access'
+import { List, ListMember, Task } from '@lifedeck/domain'
+import { isHiddenTask, resolveListAccess } from '@/access/list-access'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
 import { ID } from '@/testing/fakes'
 
@@ -66,10 +66,38 @@ describe('resolveListAccess', () => {
     ).toEqual({ canRead: true, canEdit: false })
   })
 
-  it('lets anyone read a link-shared list but not edit it', async () => {
+  it('grants nothing for link visibility alone', async () => {
     const memberships = new InMemoryMembershipRepository()
+    const closed = { canRead: false, canEdit: false }
     expect(
       await resolveListAccess(makeList('link'), null, memberships),
-    ).toEqual({ canRead: true, canEdit: false })
+    ).toEqual(closed)
+    expect(
+      await resolveListAccess(makeList('link'), ID.otherUser, memberships),
+    ).toEqual(closed)
+  })
+})
+
+describe('isHiddenTask', () => {
+  function makeTask(isPrivate: boolean) {
+    const task = Task.create({
+      id: ID.task,
+      listId: ID.list,
+      title: 'Buy flowers',
+      createdAt: NOW,
+    })
+    task.setPrivacy(isPrivate)
+    return task
+  }
+
+  it('shows a regular task to everyone with access to the list', () => {
+    expect(isHiddenTask(makeList(), makeTask(false), ID.otherUser)).toBe(false)
+    expect(isHiddenTask(makeList(), makeTask(false), null)).toBe(false)
+  })
+
+  it('shows a private task to the list owner only', () => {
+    expect(isHiddenTask(makeList(), makeTask(true), ID.user)).toBe(false)
+    expect(isHiddenTask(makeList(), makeTask(true), ID.otherUser)).toBe(true)
+    expect(isHiddenTask(makeList(), makeTask(true), null)).toBe(true)
   })
 })

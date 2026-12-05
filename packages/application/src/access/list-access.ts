@@ -1,4 +1,4 @@
-import { asEntityId, type List } from '@lifedeck/domain'
+import { asEntityId, type List, type Task } from '@lifedeck/domain'
 import type { MembershipRepository } from '@/ports/membership-repository'
 
 export type ListAccess = {
@@ -25,9 +25,18 @@ export async function resolveListAccess(
     }
   }
 
-  if (list.visibility === 'link') {
-    return { canRead: true, canEdit: false }
-  }
-
+  // `visibility: 'link'` grants nothing here. A link reader proves the token
+  // on the shared board route, so a revoked link or a removed member is out.
   return { canRead: false, canEdit: false }
+}
+
+export function isHiddenTask(
+  list: List,
+  task: Task,
+  requesterId: string | null,
+): boolean {
+  if (!task.isPrivate) {
+    return false
+  }
+  return requesterId === null || !list.isOwnedBy(asEntityId(requesterId))
 }

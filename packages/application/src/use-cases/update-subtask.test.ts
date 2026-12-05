@@ -6,6 +6,7 @@ import { InMemorySubtaskRepository } from '@/testing/in-memory-subtask-repositor
 import { InMemoryTaskRepository } from '@/testing/in-memory-task-repository'
 import { InMemoryListRepository } from '@/testing/in-memory-list-repository'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { otherUserAs } from '@/testing/list-member-fixture'
 import { FixedClock, ID } from '@/testing/fakes'
 
 const NOW = new Date('2026-06-21T10:00:00.000Z')
@@ -157,13 +158,22 @@ describe('updateSubtask', () => {
     ).rejects.toThrow(NotFoundError)
   })
 
-  it('forbids editing a link-shared list the user does not own', async () => {
-    ctx = setup()
-    await ctx.lists.save(makeList('link'))
-    await ctx.tasks.save(makeTask())
+  it('forbids a viewer from editing', async () => {
+    await ctx.memberships.save(otherUserAs('viewer', NOW))
     await ctx.subtasks.save(makeSubtask())
     await expect(
       ctx.updateSubtask(ID.otherUser, ID.subtask, { title: 'X' }),
     ).rejects.toThrow(ForbiddenError)
+  })
+
+  it('hides the steps of a private task from an editor who is not the owner', async () => {
+    await ctx.memberships.save(otherUserAs('editor', NOW))
+    const task = makeTask()
+    task.setPrivacy(true)
+    await ctx.tasks.save(task)
+    await ctx.subtasks.save(makeSubtask())
+    await expect(
+      ctx.updateSubtask(ID.otherUser, ID.subtask, { title: 'X' }),
+    ).rejects.toThrow(NotFoundError)
   })
 })

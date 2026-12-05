@@ -10,7 +10,7 @@ import {
   type TaskView,
 } from '@/dtos/task-dto'
 import { toTaskView } from '@/mappers/task-mapper'
-import { resolveListAccess } from '@/access/list-access'
+import { isHiddenTask, resolveListAccess } from '@/access/list-access'
 import { ForbiddenError, NotFoundError } from '@/errors/use-case-error'
 import type { Clock } from '@/ports/clock'
 import { toEmailLocale, type EmailSender } from '@/ports/email-sender'
@@ -61,6 +61,9 @@ export function makeUpdateTask({
     }
     const access = await resolveListAccess(list, requesterId, memberships)
     if (!access.canRead) {
+      throw new NotFoundError('Task')
+    }
+    if (isHiddenTask(list, task, requesterId)) {
       throw new NotFoundError('Task')
     }
     if (!access.canEdit) {

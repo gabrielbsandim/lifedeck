@@ -6,6 +6,7 @@ import { InMemorySubtaskRepository } from '@/testing/in-memory-subtask-repositor
 import { InMemoryTaskRepository } from '@/testing/in-memory-task-repository'
 import { InMemoryListRepository } from '@/testing/in-memory-list-repository'
 import { InMemoryMembershipRepository } from '@/testing/in-memory-membership-repository'
+import { otherUserAs } from '@/testing/list-member-fixture'
 import { ID } from '@/testing/fakes'
 
 const NOW = new Date('2026-06-21T10:00:00.000Z')
@@ -61,6 +62,21 @@ describe('listSubtasks', () => {
     const views = await listSubtasks(ID.user, ID.task)
 
     expect(views.map(view => view.id)).toEqual([ID.subtask, ID.subtaskB])
+  })
+
+  it('hides the steps of a private task from a member who is not the owner', async () => {
+    const { subtasks, tasks, lists, memberships, listSubtasks } = setup()
+    await lists.save(makeList())
+    const task = makeTask()
+    task.setPrivacy(true)
+    await tasks.save(task)
+    await subtasks.save(makeSubtask(ID.subtask, 0))
+    await memberships.save(otherUserAs('viewer', NOW))
+
+    await expect(listSubtasks(ID.otherUser, ID.task)).rejects.toThrow(
+      NotFoundError,
+    )
+    await expect(listSubtasks(ID.user, ID.task)).resolves.toHaveLength(1)
   })
 
   it('hides a missing task as NotFound', async () => {

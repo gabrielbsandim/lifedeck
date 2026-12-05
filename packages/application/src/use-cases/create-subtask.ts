@@ -5,7 +5,7 @@ import {
   type SubtaskView,
 } from '@/dtos/subtask-dto'
 import { toSubtaskView } from '@/mappers/subtask-mapper'
-import { resolveListAccess } from '@/access/list-access'
+import { isHiddenTask, resolveListAccess } from '@/access/list-access'
 import { ForbiddenError, NotFoundError } from '@/errors/use-case-error'
 import type { Clock } from '@/ports/clock'
 import type { IdGenerator } from '@/ports/id-generator'
@@ -49,6 +49,9 @@ export function makeCreateSubtask({
     }
     const access = await resolveListAccess(list, requesterId, memberships)
     if (!access.canRead) {
+      throw new NotFoundError('Task')
+    }
+    if (isHiddenTask(list, task, requesterId)) {
       throw new NotFoundError('Task')
     }
     if (!access.canEdit) {

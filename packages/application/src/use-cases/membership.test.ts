@@ -10,6 +10,7 @@ import { makeJoinListByToken } from '@/use-cases/join-list-by-token'
 import { makeLeaveList } from '@/use-cases/leave-list'
 import { makeListMembers } from '@/use-cases/list-members'
 import { makeRemoveMember } from '@/use-cases/remove-member'
+import { resolveListAccess } from '@/access/list-access'
 import { NotFoundError } from '@/errors/use-case-error'
 import { InMemoryListRepository } from '@/testing/in-memory-list-repository'
 import { InMemoryShareLinkRepository } from '@/testing/in-memory-share-link-repository'
@@ -137,6 +138,18 @@ describe('membership', () => {
     await removeMember(ID.user, ID.list, ID.otherUser)
 
     expect(await listMembers(ID.user, ID.list)).toEqual([])
+  })
+
+  it('closes the list to a removed member while the link stays active', async () => {
+    const { joinListByToken, removeMember, lists, memberships } = await setup()
+    await joinListByToken(ID.otherUser, 'secret-token')
+    await removeMember(ID.user, ID.list, ID.otherUser)
+
+    const list = await lists.findById(ID.list)
+    expect(list?.visibility).toBe('link')
+    expect(
+      list && (await resolveListAccess(list, ID.otherUser, memberships)),
+    ).toEqual({ canRead: false, canEdit: false })
   })
 
   it('rejects removing a member by a non-owner', async () => {
