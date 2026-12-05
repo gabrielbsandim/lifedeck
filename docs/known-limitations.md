@@ -47,9 +47,7 @@ left for a reason; none is a surprise.
 ## Architecture
 
 - **`container.ts` is still one long composition root** (about 1,150 lines, down
-  from about 1,500). Identity, billing, tasks and booking have their own
-  modules, and a smoke test pins the surface. Calendar, the assistant,
-  notifications and habits are still wired in the root.
+  from about 1,500). Identity, billing, tasks, notifications and booking have their own modules, and a smoke test pins the surface. Calendar, the assistant and habits are still wired in the root.
 - **Configuration is read from the environment where it is used.** There is no
   single typed config object validated at boot and injected into the adapters;
   the infrastructure adapters read `process.env` directly.
