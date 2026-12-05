@@ -6,7 +6,7 @@ import {
   isConfirmationRequest,
   makeConfirmationGate,
 } from '@/shared/confirmed-actions'
-import { InMemoryPendingActionStore } from '@/testing/in-memory-pending-action-store'
+import { InMemoryPendingActionStore } from '@/fallback/in-memory-pending-action-store'
 import { FixedClock } from '@/testing/fakes'
 
 const NOW = new Date('2026-07-20T12:00:00.000Z')

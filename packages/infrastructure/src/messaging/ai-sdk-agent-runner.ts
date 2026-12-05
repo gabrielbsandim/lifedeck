@@ -285,8 +285,18 @@ export function reasoningEffortFor(
   return entitlements.includes('calendarSync') ? 'medium' : 'low'
 }
 
+export type AssistantModelConfig = {
+  geminiApiKey?: string
+  geminiModelId?: string
+  geminiProModelId?: string
+  openaiApiKey?: string
+  openaiModelId?: string
+  gatewayModel?: string
+}
+
 export function createAgentRunner(
   tools: AssistantTools,
+  config: AssistantModelConfig,
   options: {
     disabled?: readonly Entitlement[]
     pendingActions?: PendingActionStore
@@ -295,17 +305,13 @@ export function createAgentRunner(
 ): AgentRunner {
   const disabled = options.disabled ?? []
   const { pendingActions, tracer } = options
-  const geminiKey = process.env.GEMINI_API_KEY?.trim()
-  const google = geminiKey
-    ? createGoogleGenerativeAI({ apiKey: geminiKey })
+  const google = config.geminiApiKey
+    ? createGoogleGenerativeAI({ apiKey: config.geminiApiKey })
     : undefined
-  const flashId = process.env.GEMINI_MODEL_ID?.trim() || DEFAULT_GEMINI_MODEL
-  const openaiKey = process.env.OPENAI_API_KEY?.trim()
-  if (openaiKey) {
-    const openai = createOpenAI({ apiKey: openaiKey })
-    const model = openai(
-      process.env.OPENAI_MODEL_ID?.trim() || DEFAULT_OPENAI_MODEL,
-    )
+  const flashId = config.geminiModelId ?? DEFAULT_GEMINI_MODEL
+  if (config.openaiApiKey) {
+    const openai = createOpenAI({ apiKey: config.openaiApiKey })
+    const model = openai(config.openaiModelId ?? DEFAULT_OPENAI_MODEL)
     // Gemini covers two jobs here: voice notes, and a turn OpenAI failed.
     const gemini = google?.(flashId)
     return new AiSdkAgentRunner(
@@ -320,8 +326,7 @@ export function createAgentRunner(
     )
   }
   if (google) {
-    const proId =
-      process.env.GEMINI_PRO_MODEL_ID?.trim() || DEFAULT_GEMINI_PRO_MODEL
+    const proId = config.geminiProModelId ?? DEFAULT_GEMINI_PRO_MODEL
     return new AiSdkAgentRunner(
       google(flashId),
       google(proId),
@@ -332,7 +337,7 @@ export function createAgentRunner(
       tracer,
     )
   }
-  const model = process.env.AI_MODEL?.trim()
+  const model = config.gatewayModel
   if (model) {
     return new AiSdkAgentRunner(
       model,

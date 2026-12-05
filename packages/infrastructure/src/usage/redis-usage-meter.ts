@@ -5,6 +5,7 @@ import type {
   UsageCounts,
   UsageMeter,
 } from '@lifedeck/application'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 const FIVE_HOUR_MS = 5 * 60 * 60 * 1000
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
@@ -221,14 +222,16 @@ class RedisUsageMeter implements UsageMeter {
   }
 }
 
-export function createUsageMeter(): UsageMeter {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+export function createUsageMeter(
+  redis: UpstashConfig,
+  options: { required: boolean },
+): UsageMeter {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     // Fail loud in production, stay frictionless (no-op) in local dev and tests.
-    return process.env.NODE_ENV === 'production'
+    return options.required
       ? new UnconfiguredUsageMeter()
       : new NoopUsageMeter()
   }
-  return new RedisUsageMeter(url.replace(/\/$/, ''), token)
+  return new RedisUsageMeter(endpoint.url, endpoint.token)
 }

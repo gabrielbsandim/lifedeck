@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MAX_PAIRING_MISSES } from '@lifedeck/application'
 
+const redis: { url?: string; token?: string } = {}
+
 const REST_URL = 'https://redis.example.com'
 const ADDRESS = '+5511999990000'
 const KEY = `lifedeck/pairing-miss/${ADDRESS}`
@@ -16,19 +18,19 @@ function sentBody(fetchMock: ReturnType<typeof vi.fn>): unknown {
 
 async function loadLimiter() {
   const mod = await import('@/messaging/redis-pairing-guess-limiter')
-  return mod.createPairingGuessLimiter()
+  return mod.createPairingGuessLimiter(redis)
 }
 
 describe('createPairingGuessLimiter (redis)', () => {
   beforeEach(() => {
     vi.resetModules()
-    process.env.UPSTASH_REDIS_REST_URL = `${REST_URL}/`
-    process.env.UPSTASH_REDIS_REST_TOKEN = 'token'
+    redis.url = `${REST_URL}/`
+    redis.token = 'token'
   })
 
   afterEach(() => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     vi.unstubAllGlobals()
   })
 
@@ -77,7 +79,7 @@ describe('createPairingGuessLimiter (redis)', () => {
   })
 
   it('falls back to memory when Upstash is not configured', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
+    delete redis.url
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     const limiter = await loadLimiter()

@@ -10,34 +10,37 @@ import {
   toDomainCalendarConnection,
   type CalendarConnectionRecord,
 } from '@/database/calendar-connection-record'
-import { decryptToken, encryptToken } from '@/crypto/token-cipher'
+import type { TokenCipher } from '@/crypto/token-cipher'
 
-function fromPrisma(record: {
-  id: string
-  ownerId: string
-  provider: string
-  accountEmail: string | null
-  isDefault: boolean
-  accessToken: string
-  refreshToken: string | null
-  tokenExpiresAt: Date | null
-  calendarId: string
-  syncToken: string | null
-  channelId: string | null
-  resourceId: string | null
-  channelExpiresAt: Date | null
-  createdAt: Date
-  updatedAt: Date
-}): CalendarConnectionRecord {
+function fromPrisma(
+  record: {
+    id: string
+    ownerId: string
+    provider: string
+    accountEmail: string | null
+    isDefault: boolean
+    accessToken: string
+    refreshToken: string | null
+    tokenExpiresAt: Date | null
+    calendarId: string
+    syncToken: string | null
+    channelId: string | null
+    resourceId: string | null
+    channelExpiresAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+  },
+  cipher: TokenCipher,
+): CalendarConnectionRecord {
   return {
     id: record.id,
     ownerId: record.ownerId,
     provider: record.provider as CalendarProviderName,
     accountEmail: record.accountEmail,
     isDefault: record.isDefault,
-    accessToken: decryptToken(record.accessToken),
+    accessToken: cipher.decrypt(record.accessToken),
     refreshToken: record.refreshToken
-      ? decryptToken(record.refreshToken)
+      ? cipher.decrypt(record.refreshToken)
       : null,
     tokenExpiresAt: record.tokenExpiresAt,
     calendarId: record.calendarId,
@@ -53,7 +56,10 @@ function fromPrisma(record: {
 export class PrismaCalendarConnectionRepository
   implements CalendarConnectionRepository
 {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly cipher: TokenCipher,
+  ) {}
 
   // Map a row to the domain, isolating a decrypt failure (a rotated
   // CALENDAR_TOKEN_KEY or a corrupt ciphertext) to that single row instead of
@@ -62,7 +68,7 @@ export class PrismaCalendarConnectionRepository
     row: Parameters<typeof fromPrisma>[0],
   ): CalendarConnection | null {
     try {
-      return toDomainCalendarConnection(fromPrisma(row))
+      return toDomainCalendarConnection(fromPrisma(row, this.cipher))
     } catch {
       console.warn(
         `[lifedeck] skipping calendar connection ${row.id}: token could not be decrypted`,
@@ -73,9 +79,9 @@ export class PrismaCalendarConnectionRepository
 
   async save(connection: CalendarConnection): Promise<void> {
     const record = toCalendarConnectionRecord(connection)
-    const accessToken = encryptToken(record.accessToken)
+    const accessToken = this.cipher.encrypt(record.accessToken)
     const refreshToken = record.refreshToken
-      ? encryptToken(record.refreshToken)
+      ? this.cipher.encrypt(record.refreshToken)
       : null
     await this.prisma.calendarConnection.upsert({
       where: { id: record.id },

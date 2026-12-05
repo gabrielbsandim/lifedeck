@@ -1,10 +1,11 @@
 import * as Sentry from '@sentry/nextjs'
 import { scrubEvent, scrubTransaction } from '@/lib/redact'
 import { assertProductionEnv } from '@/server/env'
+import { appConfig } from '@/server/config'
 
 export async function register() {
   assertProductionEnv()
-  const dsn = process.env.SENTRY_DSN
+  const dsn = appConfig().sentryDsn
   if (!dsn) {
     return
   }

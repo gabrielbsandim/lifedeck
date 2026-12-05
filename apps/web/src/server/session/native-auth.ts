@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Redis } from '@upstash/redis'
 import { log } from '@/server/api/logger'
+import { appConfig } from '@/server/config'
 
 // Native Google sign-in handoff.
 //
@@ -34,8 +35,7 @@ function getRedis(): Redis | null {
   if (client !== undefined) {
     return client
   }
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  const { url, token } = appConfig().redis
   client = url && token ? new Redis({ url, token }) : null
   return client
 }

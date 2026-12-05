@@ -102,7 +102,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  delete process.env.GOOGLE_CALENDAR_WEBHOOK_TOKEN
 })
 
 describe('GoogleCalendarProvider', () => {
@@ -750,11 +749,13 @@ describe('GoogleCalendarProvider', () => {
     })
 
     it('includes the verification token when configured', async () => {
-      process.env.GOOGLE_CALENDAR_WEBHOOK_TOKEN = 'verify-me'
       fetchMock.mockResolvedValueOnce(
         jsonResponse({ id: 'c', resourceId: 'r' }),
       )
-      await provider().watch(connection(), 'https://app.test/hook')
+      await new GoogleCalendarProvider({
+        ...CONFIG,
+        webhookToken: 'verify-me',
+      }).watch(connection(), 'https://app.test/hook')
       expect(JSON.parse(call(0)[1].body ?? '{}').token).toBe('verify-me')
     })
 

@@ -3,18 +3,9 @@ import {
   makeAudited,
   makePurgeAuditEvents,
   type Audited,
-  makeDeliverReminder,
-  makeSendProactiveMessage,
-  makeEnqueueDailyDigests,
-  makeEnqueueDailyBriefs,
-  makeSendDailyBrief,
-  makeEnqueueNudges,
-  makeSendNudge,
+  type makeSendDailyBrief,
+  type makeSendNudge,
   makeBookingCalendarSync,
-  DAILY_DIGEST_JOB,
-  DAILY_BRIEF_JOB,
-  NUDGE_JOB,
-  REMINDER_JOB,
   makeDeleteUser,
   makeRevokeProviderGrants,
   makeCheckHealth,
@@ -22,7 +13,7 @@ import {
   makeExportUserData,
   makeGenerateList,
   makeGetAnalytics,
-  makeSendDailyDigest,
+  type makeSendDailyDigest,
   makeSetCarryOverMode,
   makeSetReminderPreferences,
   makeSetTimezone,
@@ -108,10 +99,6 @@ import {
   GoogleCalendarProvider,
   AppleCalendarProvider,
   CalcomCalendarProvider,
-  OutboxJobQueue,
-  QStashJobScheduler,
-  NoopJobScheduler,
-  createDispatchWatermark,
   createMessagingChannel,
   createConversationStore,
   createWhatsappSessionWindow,
@@ -120,7 +107,6 @@ import {
   createVisionReader,
   createPushSender,
   createUsageMeter,
-  createProactiveSendGuard,
   Argon2PasswordHasher,
   RandomTokenGenerator,
   ResendEmailSender,
@@ -139,6 +125,8 @@ import {
   TeamsMeetingProvider,
   MeetMeetingProvider,
   ZoomMeetingProvider,
+  createTokenCipher,
+  type TokenCipher,
 } from '@lifedeck/infrastructure'
 import { createRedisHealthProbe } from '@/server/api/redis-health-probe'
 import {
@@ -173,6 +161,8 @@ import {
   type CalendarContainer,
 } from '@/server/calendar-container'
 import { loadConfig, type AppConfig } from '@/server/config'
+import { buildJobs } from '@/server/jobs-container'
+import { buildProactive } from '@/server/proactive-container'
 
 export type Container = IdentityContainer &
   NotificationsContainer &
@@ -307,46 +297,20 @@ function build(
   unitOfWork: UnitOfWork,
   db: ReturnType<typeof createTransactionalClient>,
   config: AppConfig,
+  tokenCipher: TokenCipher,
 ): Container {
   const clock = new SystemClock()
   const ids = new UuidGenerator()
   const tokens = new RandomTokenGenerator()
   const codes = new NumericCodeGenerator()
-  // Event-driven dispatch: when QStash is configured, each enqueued job gets a
-  // wake published at its run time so the dispatch route fires within seconds,
-  // letting the database autosuspend between real work instead of being pinned
-  // awake by a minute-by-minute poll. Without a token it degrades to the
-  // periodic fallback cron. Publish failures are swallowed (best-effort).
-  const { qstashToken, qstashUrl, cronSecret } = config.jobs
-  const jobScheduler =
-    qstashToken && cronSecret
-      ? new QStashJobScheduler({
-          baseUrl: qstashUrl,
-          token: qstashToken,
-          destinationUrl: `${siteUrl()}/api/v1/internal/dispatch-jobs`,
-          forwardAuthorization: `Bearer ${cronSecret}`,
-          fetchFn: fetch,
-          onError: error =>
-            log('warn', 'qstash_schedule_wake_failed', {
-              error: error instanceof Error ? error.message : String(error),
-            }),
-        })
-      : new NoopJobScheduler()
-  // Redis-side mirror of "when is the next job due". The fallback cron reads it
-  // before touching Postgres, so an empty queue never wakes a suspended compute.
-  // Fails open: without Redis, or on any error, the sweep runs as before.
-  const dispatchWatermark = createDispatchWatermark(error =>
-    log('warn', 'dispatch_watermark_failed', {
-      error: error instanceof Error ? error.message : String(error),
-    }),
-  )
-  const jobQueue = new OutboxJobQueue(
+  const { jobQueue, dispatchWatermark } = buildJobs({
     scheduledJobs,
     ids,
     clock,
-    jobScheduler,
-    dispatchWatermark,
-  )
+    jobs: config.jobs,
+    redis: config.redis,
+    appUrl: siteUrl(),
+  })
   const appLogger: Logger = {
     error: (message, meta) => log('error', message, meta),
     warn: (message, meta) => log('warn', message, meta),
@@ -367,7 +331,7 @@ function build(
     appleCalendar,
     calcomCalendar,
     bookingSync: makeBookingCalendarSync({
-      bookings: new PrismaBookingRepository(db),
+      bookings: new PrismaBookingRepository(db, tokenCipher),
       jobQueue,
       unitOfWork,
       clock,
@@ -391,14 +355,6 @@ function build(
     pullCalendarChanges,
     pushCalendarEvent,
   } = calendar
-  // Single path for assistant-initiated WhatsApp; V3's brief/nudge/check-in
-  // reuse it. Reminders delegate their WhatsApp delivery here.
-  const sendProactiveMessage = makeSendProactiveMessage({
-    channelIdentities,
-    messaging,
-    whatsappSession,
-    logger: appLogger,
-  })
   // Every in-app notification goes through publishNotification, so push
   // mirrors the bell without each use case having to know push exists.
   const { publishNotification, ...notificationCenter } = buildNotifications({
@@ -436,58 +392,11 @@ function build(
     createSubtask,
     updateSubtask,
   } = taskBoard
-  const sendDailyDigest = makeSendDailyDigest({
-    getDailyBoard,
-    users,
-    emailSender,
-    clock,
-  })
-  const deliverReminder = makeDeliverReminder({
-    calendarEvents,
-    notifications,
-    publishNotification,
-    users,
-    emailSender,
-    sendProactiveMessage,
-    jobQueue,
-    ids,
-    clock,
-    reminderTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.reminder),
-  })
-  const enqueueDailyDigests = makeEnqueueDailyDigests({
-    users,
-    jobQueue,
-    clock,
-  })
-  const enqueueDailyBriefs = makeEnqueueDailyBriefs({
-    users,
-    jobQueue,
-    clock,
-  })
-  const { nudgeHour, dailyCap: proactiveDailyCap } = config.proactive
-  const enqueueNudges = makeEnqueueNudges({
-    users,
-    jobQueue,
-    clock,
-    nudgeHour,
-  })
-  const runScheduledFanOut = async () => {
-    const [digests, briefs, checkins, nudges] = await Promise.all([
-      enqueueDailyDigests(),
-      enqueueDailyBriefs(),
-      enqueueHabitCheckins(),
-      enqueueNudges(),
-    ])
-    return {
-      digests: digests.enqueued,
-      briefs: briefs.enqueued,
-      checkins: checkins.enqueued,
-      nudges: nudges.enqueued,
-    }
-  }
   const featureTrials = new PrismaFeatureTrialRepository(db)
-  const appleGrants = buildAppleGrants(db, config.apple)
+  const appleGrants = buildAppleGrants(db, config.apple, tokenCipher)
   const { gateways, ...billing } = buildBilling({
+    stripe: config.stripe,
+    asaas: config.asaas,
     users,
     subscriptions,
     checkoutIntents,
@@ -501,19 +410,35 @@ function build(
   const { consumeCredits, refundCredits } = billing
   const entitlementService = billing.entitlements
   const weatherProvider = new OpenMeteoWeatherProvider()
-  const proactiveSendGuard = createProactiveSendGuard(proactiveDailyCap)
-  const sendDailyBrief = makeSendDailyBrief({
+  const {
+    sendProactiveMessage,
+    sendGuard: proactiveSendGuard,
+    sendDailyDigest,
+    sendDailyBrief,
+    sendNudge,
+    jobHandlers: proactiveJobHandlers,
+    scheduledFanOut,
+  } = buildProactive({
     users,
+    channelIdentities,
+    calendarEvents,
+    notifications,
+    nudgeLogs,
+    conversations,
+    messaging,
+    whatsappSession,
+    emailSender,
+    weather: weatherProvider,
     entitlements: entitlementService,
     getDailyBoard,
     listCalendarEvents,
-    weather: weatherProvider,
-    sendProactiveMessage,
-    sendGuard: proactiveSendGuard,
     publishNotification,
+    jobQueue,
     ids,
     clock,
-    briefTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.dailyBrief),
+    logger: appLogger,
+    proactive: config.proactive,
+    redis: config.redis,
   })
 
   const {
@@ -535,22 +460,10 @@ function build(
     checkinTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.habitCheckin),
   })
   const { createHabit, listHabits, logHabit } = habitTracker
-  const sendNudge = makeSendNudge({
-    users,
-    entitlements: entitlementService,
-    getDailyBoard,
-    nudgeLogs,
-    sendProactiveMessage,
-    sendGuard: proactiveSendGuard,
-    publishNotification,
-    conversations,
-    ids,
-    clock,
-    nudgeTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.nudge),
-  })
+  const runScheduledFanOut = scheduledFanOut(enqueueHabitCheckins)
 
   const videoProviders = buildVideoProviders(config)
-  const videoConnections = new PrismaVideoConnectionRepository(db)
+  const videoConnections = new PrismaVideoConnectionRepository(db, tokenCipher)
   const booking = buildBooking({
     db,
     featureTrials,
@@ -572,7 +485,11 @@ function build(
     publishNotification,
     videoProviders,
     appUrl: siteUrl(),
-    env: process.env,
+    tokenCipher,
+    linkSecrets: {
+      link: config.booking.linkSecret,
+      auth: config.auth.secret,
+    },
   })
   const dispatchDueJobs = makeDispatchDueJobs({
     scheduledJobs,
@@ -580,29 +497,15 @@ function build(
     watermark: dispatchWatermark,
     logger: appLogger,
     handlers: {
-      [DAILY_DIGEST_JOB]: async payload => {
-        await sendDailyDigest(String(payload.userId))
-      },
-      [DAILY_BRIEF_JOB]: async payload => {
-        await sendDailyBrief(String(payload.userId))
-      },
+      ...proactiveJobHandlers,
       ...habitJobHandlers,
-      [NUDGE_JOB]: async payload => {
-        await sendNudge(String(payload.userId))
-      },
       ...calendarJobHandlers,
-      [REMINDER_JOB]: async payload => {
-        await deliverReminder(
-          String(payload.eventId),
-          String(payload.userId),
-          Number(payload.minutesBefore),
-          payload.occurrenceStart ? String(payload.occurrenceStart) : undefined,
-        )
-      },
       ...booking.jobHandlers,
     },
   })
   const assistant = buildAssistant({
+    models: config.ai,
+    redis: config.redis,
     users,
     channelIdentities,
     conversations,
@@ -761,9 +664,9 @@ function buildListGenerator({ ai }: AppConfig): ListGenerator {
   return new StubListGenerator()
 }
 
-function buildHealthProbes(): HealthProbe[] {
+function buildHealthProbes({ redis }: AppConfig): HealthProbe[] {
   const probes: HealthProbe[] = [new PrismaHealthProbe(prisma)]
-  const redisProbe = createRedisHealthProbe()
+  const redisProbe = createRedisHealthProbe(redis)
   if (redisProbe) {
     probes.push(redisProbe)
   }
@@ -794,6 +697,7 @@ function buildGoogleCalendarProvider(
     clientId: config.google.clientId ?? '',
     clientSecret: config.google.clientSecret ?? '',
     redirectUri: googleCalendarRedirectUri(config),
+    webhookToken: config.google.calendarWebhookToken,
   })
 }
 
@@ -848,6 +752,10 @@ export function getContainer(): Container {
   if (!container) {
     const db = createTransactionalClient(prisma)
     const config = loadConfig()
+    const tokenCipher = createTokenCipher({
+      key: config.tokenCipher.key,
+      required: config.production,
+    })
     container = build(
       {
         tasks: new PrismaTaskRepository(db),
@@ -872,7 +780,10 @@ export function getContainer(): Container {
         billingCustomers: new PrismaBillingCustomerRepository(db),
         usageEvents: new PrismaUsageEventRepository(db),
         calendarEvents: new PrismaCalendarEventRepository(db),
-        calendarConnections: new PrismaCalendarConnectionRepository(db),
+        calendarConnections: new PrismaCalendarConnectionRepository(
+          db,
+          tokenCipher,
+        ),
         channelIdentities: new PrismaChannelIdentityRepository(db),
       },
       {
@@ -882,9 +793,11 @@ export function getContainer(): Container {
         oauth: buildGoogleProvider(config.google),
         appleIdentity: buildAppleIdentityVerifier(),
         listGenerator: buildListGenerator(config),
-        healthProbes: buildHealthProbes(),
-        fileStorage: new VercelBlobStorage(),
-        usageMeter: createUsageMeter(),
+        healthProbes: buildHealthProbes(config),
+        fileStorage: new VercelBlobStorage(config.storage.blobToken),
+        usageMeter: createUsageMeter(config.redis, {
+          required: config.production,
+        }),
         googleCalendar: buildGoogleCalendarProvider(config),
         appleCalendar: new AppleCalendarProvider({
           baseUrl: config.apple.caldavBaseUrl,
@@ -892,17 +805,18 @@ export function getContainer(): Container {
         calcomCalendar: new CalcomCalendarProvider({
           apiBaseUrl: config.calcom.apiBaseUrl,
         }),
-        messaging: createMessagingChannel(),
-        conversations: createConversationStore(),
-        whatsappSession: createWhatsappSessionWindow(),
-        turnLock: createTurnLock(),
-        transcriber: createTranscriber(),
-        visionReader: createVisionReader(),
-        push: createPushSender(),
+        messaging: createMessagingChannel(config.whatsapp),
+        conversations: createConversationStore(config.redis),
+        whatsappSession: createWhatsappSessionWindow(config.redis),
+        turnLock: createTurnLock(config.redis),
+        transcriber: createTranscriber(config.ai),
+        visionReader: createVisionReader(config.ai),
+        push: createPushSender(config.push.expoAccessToken),
       },
       new PrismaUnitOfWork(prisma),
       db,
       config,
+      tokenCipher,
     )
   }
   return container

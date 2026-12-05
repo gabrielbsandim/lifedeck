@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { InMemoryTurnLock } from '@lifedeck/application'
 
+const redis: { url?: string; token?: string } = {}
+
 const REST_URL = 'https://redis.example.com'
 const TOKEN = 'token'
 const USER = 'user-1'
@@ -18,19 +20,19 @@ function sentCommands(fetchMock: ReturnType<typeof vi.fn>): unknown[][] {
 
 async function loadLock(timing?: { waitMs?: number; pollMs?: number }) {
   const mod = await import('@/messaging/redis-turn-lock')
-  return mod.createTurnLock(timing)
+  return mod.createTurnLock(redis, timing)
 }
 
 describe('createTurnLock (redis)', () => {
   beforeEach(() => {
     vi.resetModules()
-    process.env.UPSTASH_REDIS_REST_URL = `${REST_URL}/`
-    process.env.UPSTASH_REDIS_REST_TOKEN = TOKEN
+    redis.url = `${REST_URL}/`
+    redis.token = TOKEN
   })
 
   afterEach(() => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     vi.unstubAllGlobals()
   })
 
@@ -99,7 +101,7 @@ describe('createTurnLock (redis)', () => {
   })
 
   it('queues turns in process when Redis is not configured', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
+    delete redis.url
     const lock = await loadLock()
     expect(lock.constructor.name).toBe(InMemoryTurnLock.name)
   })

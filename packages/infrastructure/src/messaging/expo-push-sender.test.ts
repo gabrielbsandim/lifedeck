@@ -30,7 +30,6 @@ function call(fetchMock: Mock, index = 0) {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
 })
 
 describe('ExpoPushSender', () => {
@@ -162,19 +161,17 @@ describe('ExpoPushSender', () => {
   it('builds an unauthenticated sender when no token is configured', async () => {
     const fetchMock = vi.fn().mockResolvedValue(respond([{ status: 'ok' }]))
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubEnv('EXPO_ACCESS_TOKEN', '  ')
 
     await createPushSender().send([message('t1')])
 
     expect(call(fetchMock).headers).not.toHaveProperty('authorization')
   })
 
-  it('picks up the access token from the environment', async () => {
+  it('sends the access token it was given', async () => {
     const fetchMock = vi.fn().mockResolvedValue(respond([{ status: 'ok' }]))
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubEnv('EXPO_ACCESS_TOKEN', 'from-env')
 
-    await createPushSender().send([message('t1')])
+    await createPushSender('from-env').send([message('t1')])
 
     expect(call(fetchMock).headers).toMatchObject({
       authorization: 'Bearer from-env',

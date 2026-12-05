@@ -6,13 +6,13 @@ import {
   type Entitlement,
 } from '@lifedeck/domain'
 import { InMemoryChannelIdentityRepository } from '@/testing/in-memory-channel-identity-repository'
-import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+import { InMemoryConversationStore } from '@/fallback/in-memory-conversation-store'
 import { InMemoryUserRepository } from '@/testing/in-memory-user-repository'
-import { InMemoryTurnLock } from '@/testing/in-memory-turn-lock'
+import { InMemoryTurnLock } from '@/fallback/in-memory-turn-lock'
 import {
   InMemoryPairingGuessLimiter,
   MAX_PAIRING_MISSES,
-} from '@/testing/in-memory-pairing-guess-limiter'
+} from '@/fallback/in-memory-pairing-guess-limiter'
 import type { AgentReply, AgentRunInput } from '@/ports/agent-runner'
 import type { TurnLock } from '@/ports/turn-lock'
 import {

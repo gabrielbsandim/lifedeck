@@ -4,6 +4,7 @@ import {
   type ConversationTurn,
 } from '@lifedeck/application'
 import { httpFetch } from '@/http/http-fetch'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 // Roughly 20 back-and-forth exchanges, so the assistant can follow up on an
 // earlier message ("actually make it 9h") within a conversation.
@@ -73,11 +74,12 @@ class RedisConversationStore implements ConversationStore {
   }
 }
 
-export function createConversationStore(): ConversationStore {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+export function createConversationStore(
+  redis: UpstashConfig,
+): ConversationStore {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     return new InMemoryConversationStore()
   }
-  return new RedisConversationStore(url.replace(/\/$/, ''), token)
+  return new RedisConversationStore(endpoint.url, endpoint.token)
 }

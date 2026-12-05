@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const redis: { url?: string; token?: string } = {}
+
 const REST_URL = 'https://redis.example.com'
 const TOKEN = 'token'
 
@@ -22,21 +24,21 @@ function commandsOfCall(
   return JSON.parse(init.body) as PipelineCommand[]
 }
 
-async function loadMeter() {
+async function loadMeter(required = false) {
   const mod = await import('@/usage/redis-usage-meter')
-  return mod.createUsageMeter()
+  return mod.createUsageMeter(redis, { required })
 }
 
 describe('createUsageMeter (redis)', () => {
   beforeEach(() => {
     vi.resetModules()
-    process.env.UPSTASH_REDIS_REST_URL = `${REST_URL}/`
-    process.env.UPSTASH_REDIS_REST_TOKEN = TOKEN
+    redis.url = `${REST_URL}/`
+    redis.token = TOKEN
   })
 
   afterEach(() => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     vi.unstubAllGlobals()
   })
 
@@ -181,8 +183,8 @@ describe('createUsageMeter (redis)', () => {
   })
 
   it('falls back to a no-op meter when redis is not configured', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     const meter = await loadMeter()
@@ -196,11 +198,9 @@ describe('createUsageMeter (redis)', () => {
   })
 
   it('fails loud in production when redis is not configured', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
-    const previousEnv = process.env.NODE_ENV
-    vi.stubEnv('NODE_ENV', 'production')
-    const meter = await loadMeter()
+    delete redis.url
+    delete redis.token
+    const meter = await loadMeter(true)
 
     const notConfigured = /Usage meter is not configured/
     await expect(
@@ -208,7 +208,5 @@ describe('createUsageMeter (redis)', () => {
     ).rejects.toThrow(notConfigured)
     await expect(meter.current('user-1')).rejects.toThrow(notConfigured)
     await expect(meter.add('user-1', 1)).rejects.toThrow(notConfigured)
-
-    vi.stubEnv('NODE_ENV', previousEnv ?? 'test')
   })
 })

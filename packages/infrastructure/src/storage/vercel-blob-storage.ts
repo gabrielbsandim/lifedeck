@@ -6,7 +6,7 @@ import type {
 } from '@lifedeck/application'
 
 export class VercelBlobStorage implements FileStorage {
-  constructor(private readonly token = process.env.BLOB_READ_WRITE_TOKEN) {}
+  constructor(private readonly token?: string) {}
 
   async upload(input: UploadInput): Promise<StoredFile> {
     const blob = await put(input.key, Buffer.from(input.data), {

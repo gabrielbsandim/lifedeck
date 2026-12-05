@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
+import { appConfig } from '@/server/config'
 
 function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a)
@@ -7,7 +8,7 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 export function isAuthorizedCron(request: Request): boolean {
-  const secret = process.env.CRON_SECRET?.trim()
+  const secret = appConfig().jobs.cronSecret
   if (!secret) {
     return false
   }

@@ -1,5 +1,6 @@
 import { httpFetch } from '@/http/http-fetch'
 import type { ProactiveSendGuard } from '@lifedeck/application'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 // The per-user daily key self-expires; two days of slack covers timezone edges.
 const DAY_TTL_SECONDS = 2 * 24 * 60 * 60
@@ -44,11 +45,13 @@ class RedisProactiveSendGuard implements ProactiveSendGuard {
   }
 }
 
-export function createProactiveSendGuard(cap: number): ProactiveSendGuard {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+export function createProactiveSendGuard(
+  redis: UpstashConfig,
+  cap: number,
+): ProactiveSendGuard {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     return new NoopProactiveSendGuard()
   }
-  return new RedisProactiveSendGuard(url.replace(/\/$/, ''), token, cap)
+  return new RedisProactiveSendGuard(endpoint.url, endpoint.token, cap)
 }

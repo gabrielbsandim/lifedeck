@@ -16,9 +16,13 @@ export class RedisHealthProbe implements HealthProbe {
   }
 }
 
-export function createRedisHealthProbe(): RedisHealthProbe | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+export function createRedisHealthProbe({
+  url,
+  token,
+}: {
+  url?: string
+  token?: string
+}): RedisHealthProbe | null {
   if (!url || !token) {
     return null
   }

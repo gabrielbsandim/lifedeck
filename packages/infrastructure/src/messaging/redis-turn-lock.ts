@@ -5,6 +5,7 @@ import {
   type TurnLock,
 } from '@lifedeck/application'
 import { httpFetch } from '@/http/http-fetch'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 // Outlives the 60 s webhook budget, so a crashed turn frees the user on its own.
 const LOCK_TTL_MS = 60_000
@@ -89,15 +90,17 @@ class RedisTurnLock implements TurnLock {
   }
 }
 
-export function createTurnLock(timing: TurnLockTiming = {}): TurnLock {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+export function createTurnLock(
+  redis: UpstashConfig,
+  timing: TurnLockTiming = {},
+): TurnLock {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     return new InMemoryTurnLock()
   }
   return new RedisTurnLock(
-    url.replace(/\/$/, ''),
-    token,
+    endpoint.url,
+    endpoint.token,
     timing.waitMs ?? DEFAULT_WAIT_MS,
     timing.pollMs ?? DEFAULT_POLL_MS,
   )

@@ -32,7 +32,7 @@ import { InMemoryChannelIdentityRepository } from '@/testing/in-memory-channel-i
 import { ID } from '@/testing/fakes'
 import type { AuditEvent } from '@/ports/audit-log'
 import { InMemoryCalendarConnectionRepository } from '@/testing/in-memory-calendar-connection-repository'
-import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+import { InMemoryConversationStore } from '@/fallback/in-memory-conversation-store'
 import { InMemoryFeatureTrialRepository } from '@/testing/in-memory-feature-trial-repository'
 import { InMemoryHabitLogRepository } from '@/testing/in-memory-habit-log-repository'
 import { InMemoryHabitRepository } from '@/testing/in-memory-habit-repository'

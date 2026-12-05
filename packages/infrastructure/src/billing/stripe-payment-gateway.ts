@@ -12,12 +12,17 @@ import {
 type StripeConfig = {
   secretKey: string
   webhookSecret: string
-  prices: Record<string, string>
+  prices: Record<string, string | undefined>
 }
 
-function readConfig(): StripeConfig {
-  const secretKey = process.env.STRIPE_SECRET_KEY
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+export type StripeSettings = {
+  secretKey?: string
+  webhookSecret?: string
+  prices: Record<string, string | undefined>
+}
+
+function readConfig(settings: StripeSettings): StripeConfig {
+  const { secretKey, webhookSecret } = settings
   if (!secretKey) {
     throw new Error('STRIPE_SECRET_KEY env var is not set')
   }
@@ -27,12 +32,7 @@ function readConfig(): StripeConfig {
   return {
     secretKey,
     webhookSecret,
-    prices: {
-      PRO_MONTHLY: process.env.STRIPE_PRICE_PRO_MONTHLY ?? '',
-      PRO_ANNUAL: process.env.STRIPE_PRICE_PRO_ANNUAL ?? '',
-      PREMIUM_MONTHLY: process.env.STRIPE_PRICE_PREMIUM_MONTHLY ?? '',
-      PREMIUM_ANNUAL: process.env.STRIPE_PRICE_PREMIUM_ANNUAL ?? '',
-    },
+    prices: settings.prices,
   }
 }
 
@@ -70,8 +70,10 @@ function periodEnd(subscription: Record<string, unknown>): Date | null {
 export class StripePaymentGateway implements PaymentGateway {
   readonly provider = 'stripe' as const
 
+  constructor(private readonly settings: StripeSettings) {}
+
   async startCheckout(input: CheckoutInput): Promise<CheckoutSession> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     const priceId =
       config.prices[
         `${input.plan.toUpperCase()}_${input.interval === 'annual' ? 'ANNUAL' : 'MONTHLY'}`
@@ -125,7 +127,7 @@ export class StripePaymentGateway implements PaymentGateway {
     rawBody: string,
     signature: string | null,
   ): Promise<SubscriptionEvent | null> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     if (!verifySignature(rawBody, signature, config.webhookSecret)) {
       throw new WebhookSignatureError()
     }
@@ -186,7 +188,7 @@ export class StripePaymentGateway implements PaymentGateway {
   }
 
   async cancelSubscription(providerRef: string): Promise<void> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     const form = new URLSearchParams()
     form.set('cancel_at_period_end', 'true')
     const response = await httpFetch(

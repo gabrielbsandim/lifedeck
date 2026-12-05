@@ -14,7 +14,7 @@ import { InMemoryHabitLogRepository } from '@/testing/in-memory-habit-log-reposi
 import { InMemoryUserRepository } from '@/testing/in-memory-user-repository'
 import { InMemoryProactiveSendGuard } from '@/testing/in-memory-proactive-send-guard'
 import { InMemoryNotificationRepository } from '@/testing/in-memory-notification-repository'
-import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+import { InMemoryConversationStore } from '@/fallback/in-memory-conversation-store'
 import { testPublishNotification } from '@/testing/test-publish-notification'
 import { FixedClock, ID } from '@/testing/fakes'
 

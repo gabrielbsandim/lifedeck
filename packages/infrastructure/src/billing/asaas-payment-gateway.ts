@@ -20,13 +20,18 @@ type AsaasConfig = {
   baseUrl: string
   apiKey: string
   webhookToken: string
-  values: Record<string, string>
+  values: Record<string, string | undefined>
 }
 
-function readConfig(): AsaasConfig {
-  const baseUrl = process.env.ASAAS_BASE_URL
-  const apiKey = process.env.ASAAS_API_KEY
-  const webhookToken = process.env.ASAAS_WEBHOOK_TOKEN
+export type AsaasSettings = {
+  baseUrl?: string
+  apiKey?: string
+  webhookToken?: string
+  values: Record<string, string | undefined>
+}
+
+function readConfig(settings: AsaasSettings): AsaasConfig {
+  const { baseUrl, apiKey, webhookToken } = settings
   if (!baseUrl) {
     throw new Error('ASAAS_BASE_URL env var is not set')
   }
@@ -40,12 +45,7 @@ function readConfig(): AsaasConfig {
     baseUrl: baseUrl.replace(/\/$/, ''),
     apiKey,
     webhookToken,
-    values: {
-      PRO_MONTHLY: process.env.ASAAS_VALUE_PRO_MONTHLY ?? '',
-      PRO_ANNUAL: process.env.ASAAS_VALUE_PRO_ANNUAL ?? '',
-      PREMIUM_MONTHLY: process.env.ASAAS_VALUE_PREMIUM_MONTHLY ?? '',
-      PREMIUM_ANNUAL: process.env.ASAAS_VALUE_PREMIUM_ANNUAL ?? '',
-    },
+    values: settings.values,
   }
 }
 
@@ -192,8 +192,10 @@ async function fetchNextDueDate(
 export class AsaasPaymentGateway implements LocalPaymentGateway {
   readonly provider = 'asaas' as const
 
+  constructor(private readonly settings: AsaasSettings) {}
+
   async startCheckout(input: CheckoutInput): Promise<CheckoutSession> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     const reference = encodeReference(input)
     const amount = resolveAmount(config, input.plan, input.interval)
 
@@ -228,7 +230,7 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
     rawBody: string,
     signature: string | null,
   ): Promise<SubscriptionEvent | null> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     if (!signature || !tokensMatch(signature, config.webhookToken)) {
       throw new WebhookSignatureError()
     }
@@ -285,7 +287,7 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
   // Create the Asaas customer. CPF is mandatory for Pix and card; the caller
   // never persists it, only the returned customer id.
   async createCustomer(input: LocalCustomerInput): Promise<string> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     const response = await httpFetch(`${config.baseUrl}/v3/customers`, {
       method: 'POST',
       headers: authHeaders(config),
@@ -313,7 +315,7 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
   async createPixSubscription(
     input: LocalSubscriptionInput,
   ): Promise<PixCharge> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     const { subscriptionRef, reference } = await this.createPixRecord(
       config,
       input,
@@ -333,7 +335,7 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
   async createPixTrialSubscription(
     input: LocalSubscriptionInput,
   ): Promise<SubscriptionHandle> {
-    return this.createPixRecord(readConfig(), input)
+    return this.createPixRecord(readConfig(this.settings), input)
   }
 
   private async createPixRecord(
@@ -375,7 +377,7 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
       remoteIp: string
     },
   ): Promise<SubscriptionHandle> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     const amount = resolveAmount(config, input.plan, input.interval)
     const reference = encodeRefParts(input.userId, input.plan, input.interval)
 
@@ -476,7 +478,7 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
   }
 
   async cancelSubscription(providerRef: string): Promise<void> {
-    const config = readConfig()
+    const config = readConfig(this.settings)
     const response = await httpFetch(
       `${config.baseUrl}/v3/subscriptions/${encodeURIComponent(providerRef)}`,
       {

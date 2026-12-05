@@ -14,6 +14,7 @@ import {
   releaseMessageClaim,
 } from '@/server/api/whatsapp-dedup'
 import { withRequestId } from '@/server/api/request-context'
+import { appConfig } from '@/server/config'
 
 // The inbound handler runs the assistant (media transcription + tool steps) in
 // after() once the 200 is acked, so give it room; a truncated turn would drop
@@ -30,7 +31,7 @@ async function handleGet(request: Request) {
   const mode = url.searchParams.get('hub.mode')
   const token = url.searchParams.get('hub.verify_token')
   const challenge = url.searchParams.get('hub.challenge')
-  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN
+  const verifyToken = appConfig().whatsapp.verifyToken
   if (mode === 'subscribe' && verifyToken && token === verifyToken) {
     return new NextResponse(challenge ?? '', { status: 200 })
   }
@@ -42,7 +43,7 @@ async function handlePost(request: Request) {
     if (!isFeatureEnabled('whatsapp')) {
       return new NextResponse(null, { status: 404 })
     }
-    const appSecret = process.env.WHATSAPP_APP_SECRET ?? ''
+    const appSecret = appConfig().whatsapp.appSecret ?? ''
     const rawBody = await request.text()
     const signature = request.headers.get('x-hub-signature-256')
     if (!verifyWhatsAppSignature(rawBody, signature, appSecret)) {

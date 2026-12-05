@@ -1,13 +1,14 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import type { Booking, BookingClient } from '@lifedeck/domain'
 import {
   isSlotTakenViolation,
-  toBookingClientRecord,
+  toBookingClientRecord as clientRecordWith,
   toBookingPageRecord,
-  toBookingRecord,
+  toBookingRecord as bookingRecordWith,
   toBookingServiceRecord,
   toCivilDate,
-  toDomainBooking,
-  toDomainBookingClient,
+  toDomainBooking as bookingWith,
+  toDomainBookingClient as clientWith,
   toDomainBookingPage,
   toDomainBookingService,
   toDomainOverride,
@@ -16,6 +17,18 @@ import {
   type BookingRecord,
   type BookingServiceRow,
 } from '@/database/booking-records'
+import { createTokenCipher } from '@/crypto/token-cipher'
+
+const PLAIN = createTokenCipher({ required: false })
+const SEALED = createTokenCipher({ key: 'unit-test-secret', required: true })
+let cipher = PLAIN
+
+const toDomainBooking = (record: BookingRecord) => bookingWith(record, cipher)
+const toBookingRecord = (booking: Booking) => bookingRecordWith(booking, cipher)
+const toDomainBookingClient = (record: BookingClientRecord) =>
+  clientWith(record, cipher)
+const toBookingClientRecord = (client: BookingClient) =>
+  clientRecordWith(client, cipher)
 
 const NOW = new Date('2026-06-20T12:00:00.000Z')
 const OWNER = '11111111-1111-4111-8111-111111111111'
@@ -155,11 +168,11 @@ describe('booking records', () => {
 
   describe('with a cipher key', () => {
     afterEach(() => {
-      vi.unstubAllEnvs()
+      cipher = PLAIN
     })
 
     it('stores the client notes and the booking note encrypted', () => {
-      vi.stubEnv('CALENDAR_TOKEN_KEY', 'unit-test-secret')
+      cipher = SEALED
       const client = toDomainBookingClient({
         ...CLIENT_RECORD,
         notes: 'Allergic to latex.',
@@ -182,7 +195,7 @@ describe('booking records', () => {
     })
 
     it('reads a row written before encryption as it is', () => {
-      vi.stubEnv('CALENDAR_TOKEN_KEY', 'unit-test-secret')
+      cipher = SEALED
 
       expect(
         toDomainBookingClient({ ...CLIENT_RECORD, notes: 'Plain.' }).toJSON()

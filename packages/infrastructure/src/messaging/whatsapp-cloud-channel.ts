@@ -148,19 +148,29 @@ export class WhatsAppCloudChannel implements MessagingChannel {
   }
 }
 
-export function createMessagingChannel(): MessagingChannel {
-  const abracodeApiKey = process.env.ABRACODE_API_KEY
-  const abracodeFrom = process.env.ABRACODE_FROM
-  if (abracodeApiKey && abracodeFrom) {
+export type WhatsappConfig = {
+  abracode: {
+    apiKey?: string
+    from?: string
+    baseUrl?: string
+    phoneNumberId?: string
+  }
+  cloud: { phoneNumberId?: string; accessToken?: string }
+}
+
+export function createMessagingChannel(
+  config: WhatsappConfig,
+): MessagingChannel {
+  const { apiKey, from, baseUrl } = config.abracode
+  if (apiKey && from) {
     return new AbracodeChannel({
-      apiKey: abracodeApiKey,
-      from: abracodeFrom,
-      baseUrl: process.env.ABRACODE_BASE_URL,
-      phoneNumberId: process.env.ABRACODE_PHONE_NUMBER_ID,
+      apiKey,
+      from,
+      baseUrl,
+      phoneNumberId: config.abracode.phoneNumberId,
     })
   }
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID
-  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN
+  const { phoneNumberId, accessToken } = config.cloud
   if (!phoneNumberId || !accessToken) {
     return new NoopMessagingChannel()
   }

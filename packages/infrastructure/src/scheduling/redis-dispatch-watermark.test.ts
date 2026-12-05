@@ -37,7 +37,6 @@ function makeWatermark(onError = vi.fn()) {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
 })
 
 describe('RedisDispatchWatermark', () => {
@@ -186,17 +185,13 @@ describe('NoopDispatchWatermark', () => {
 })
 
 describe('createDispatchWatermark', () => {
-  it('falls back to the no-op when Redis is not configured', async () => {
-    vi.stubEnv('UPSTASH_REDIS_REST_URL', '')
-    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', '')
-
-    expect(createDispatchWatermark()).toBeInstanceOf(NoopDispatchWatermark)
+  it('falls back to the no-op when Redis is not configured', () => {
+    expect(createDispatchWatermark({})).toBeInstanceOf(NoopDispatchWatermark)
   })
 
-  it('builds the Redis watermark when configured', async () => {
-    vi.stubEnv('UPSTASH_REDIS_REST_URL', `${REST_URL}/`)
-    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', TOKEN)
-
-    expect(createDispatchWatermark()).toBeInstanceOf(RedisDispatchWatermark)
+  it('builds the Redis watermark when configured', () => {
+    expect(
+      createDispatchWatermark({ url: `${REST_URL}/`, token: TOKEN }),
+    ).toBeInstanceOf(RedisDispatchWatermark)
   })
 })

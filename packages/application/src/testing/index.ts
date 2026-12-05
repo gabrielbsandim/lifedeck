@@ -3,14 +3,14 @@ export { InMemoryUsageEventLedger } from '@/testing/in-memory-usage-event-ledger
 export { InMemoryCalendarEventRepository } from '@/testing/in-memory-calendar-event-repository'
 export { InMemoryProactiveSendGuard } from '@/testing/in-memory-proactive-send-guard'
 export { InMemoryCalendarConnectionRepository } from '@/testing/in-memory-calendar-connection-repository'
-export { InMemoryTurnLock } from '@/testing/in-memory-turn-lock'
+export { InMemoryTurnLock } from '@/fallback/in-memory-turn-lock'
 export {
   InMemoryPairingGuessLimiter,
   MAX_PAIRING_MISSES,
-} from '@/testing/in-memory-pairing-guess-limiter'
-export { InMemoryPendingActionStore } from '@/testing/in-memory-pending-action-store'
+} from '@/fallback/in-memory-pairing-guess-limiter'
+export { InMemoryPendingActionStore } from '@/fallback/in-memory-pending-action-store'
 export { InMemoryChannelIdentityRepository } from '@/testing/in-memory-channel-identity-repository'
-export { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+export { InMemoryConversationStore } from '@/fallback/in-memory-conversation-store'
 export { InMemoryTaskRepository } from '@/testing/in-memory-task-repository'
 export { InMemorySubtaskRepository } from '@/testing/in-memory-subtask-repository'
 export { InMemoryUserRepository } from '@/testing/in-memory-user-repository'

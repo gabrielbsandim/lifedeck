@@ -237,3 +237,11 @@ export {
   type MeetConfig,
 } from '@/video/meet-meeting-provider'
 export { verifyZoomSignature, zoomUrlValidation } from '@/video/zoom-webhook'
+export { createTokenCipher } from '@/crypto/token-cipher'
+export type { TokenCipher, TokenCipherOptions } from '@/crypto/token-cipher'
+export type { UpstashConfig } from '@/config/upstash'
+export type { AssistantModelConfig } from '@/messaging/ai-sdk-agent-runner'
+export type { GeminiConfig } from '@/messaging/gemini-multimodal'
+export type { WhatsappConfig } from '@/messaging/whatsapp-cloud-channel'
+export type { StripeSettings } from '@/billing/stripe-payment-gateway'
+export type { AsaasSettings } from '@/billing/asaas-payment-gateway'

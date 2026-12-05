@@ -1,10 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { VideoConnection, asEntityId } from '@lifedeck/domain'
 import type { PrismaClient } from '@prisma/client'
 import {
   PrismaVideoConnectionRepository,
   toDomainVideoConnection,
 } from '@/database/prisma-video-connection-repository'
+import { createTokenCipher } from '@/crypto/token-cipher'
+
+const CIPHER = createTokenCipher({ required: false })
 
 type Row = Parameters<typeof toDomainVideoConnection>[0]
 
@@ -64,14 +67,10 @@ function connection(provider: 'zoom' | 'teams' = 'zoom') {
   })
 }
 
-afterEach(() => {
-  vi.unstubAllEnvs()
-})
-
 describe('PrismaVideoConnectionRepository', () => {
   it('saves, finds, updates, lists and deletes', async () => {
     const { prisma } = fakePrisma()
-    const repo = new PrismaVideoConnectionRepository(prisma)
+    const repo = new PrismaVideoConnectionRepository(prisma, CIPHER)
     const zoom = connection()
     await repo.save(zoom)
     await repo.save(connection('teams'))
@@ -104,13 +103,18 @@ describe('PrismaVideoConnectionRepository', () => {
 
   it('reads an unknown provider or an undecryptable token as absent', async () => {
     const { prisma, rows } = fakePrisma()
-    const repo = new PrismaVideoConnectionRepository(prisma)
+    const repo = new PrismaVideoConnectionRepository(prisma, CIPHER)
     await repo.save(connection())
     const row = [...rows.values()][0]!
-    expect(toDomainVideoConnection({ ...row, provider: 'webex' })).toBeNull()
-    vi.stubEnv('CALENDAR_TOKEN_KEY', 'test-key')
+    const keyed = createTokenCipher({ key: 'test-key', required: true })
     expect(
-      toDomainVideoConnection({ ...row, accessToken: 'enc:v1:aXY=:dGFn:Y3Q=' }),
+      toDomainVideoConnection({ ...row, provider: 'webex' }, CIPHER),
+    ).toBeNull()
+    expect(
+      toDomainVideoConnection(
+        { ...row, accessToken: 'enc:v1:aXY=:dGFn:Y3Q=' },
+        keyed,
+      ),
     ).toBeNull()
     rows.set(row.id, { ...row, provider: 'webex', ownerId: OWNER })
     expect(await repo.listByOwner(OWNER)).toEqual([])
