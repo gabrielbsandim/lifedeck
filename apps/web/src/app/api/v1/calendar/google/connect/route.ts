@@ -1,11 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import {
-  requireEntitlement,
-  requireFeature,
-} from '@/server/api/entitlement-guard'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { browserCaller } from '@/server/api/browser-caller'
+import { requireFeature } from '@/server/api/entitlement-guard'
 import { oauthStateCookieOptions } from '@/server/session/oauth-state'
 import { CALENDAR_OAUTH_STATE_COOKIE } from '@/server/calendar/oauth-cookie'
 import { withRequestId } from '@/server/api/request-context'
@@ -15,14 +12,11 @@ async function handleGet(request: Request) {
   if (gate) {
     return gate
   }
-  const userId = await getUserIdFromRequest(request)
-  if (!userId) {
-    return NextResponse.redirect(new URL('/?auth=required', request.url))
-  }
-  if (await requireEntitlement(userId, 'calendarSync')) {
-    return NextResponse.redirect(
-      new URL('/calendar?calendar=error', request.url),
-    )
+  const caller = await browserCaller(request, 'calendarSync', () =>
+    NextResponse.redirect(new URL('/calendar?calendar=error', request.url)),
+  )
+  if (caller instanceof NextResponse) {
+    return caller
   }
 
   const state = randomUUID()

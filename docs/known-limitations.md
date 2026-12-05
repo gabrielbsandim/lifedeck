@@ -72,8 +72,11 @@ left for a reason; none is a surprise.
 - **Not every route is on the shared wrapper.** 79 of 113 route files go
   through `route()`, each group moved behind its own route tests. The rest are
   sign-in and the other routes that run before a session exists, OAuth
-  redirects, webhooks, cron and the public booking pages. Six of them still
-  check the session by hand because they answer with a redirect or a cookie.
+  redirects, webhooks, cron and the public booking pages. The four OAuth
+  redirects of a signed-in person share one guard, `browserCaller`, which
+  sends a browser to a page instead of answering JSON; the two sign-in
+  callbacks read the session themselves, to turn a guest into the account
+  that signed in.
 
 ## Observability
 

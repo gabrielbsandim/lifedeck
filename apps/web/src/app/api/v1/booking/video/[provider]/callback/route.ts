@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server'
 import { UnsupportedVideoAccountError } from '@lifedeck/application'
 import { getContainer } from '@/server/container'
 import { isFeatureEnabled } from '@/server/api/features'
-import { requireEntitlement } from '@/server/api/entitlement-guard'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { browserCaller } from '@/server/api/browser-caller'
 import { oauthStateCookieOptions } from '@/server/session/oauth-state'
 import {
   VIDEO_OAUTH_STATE_COOKIE,
@@ -43,12 +42,11 @@ async function handleGet(
   if (!code || readVideoState(request) !== videoStateValue(provider, state)) {
     return back(request, 'error')
   }
-  const userId = await getUserIdFromRequest(request)
-  if (!userId) {
-    return NextResponse.redirect(new URL('/?auth=required', request.url))
-  }
-  if (await requireEntitlement(userId, 'booking')) {
-    return back(request, 'error')
+  const userId = await browserCaller(request, 'booking', () =>
+    back(request, 'error'),
+  )
+  if (userId instanceof NextResponse) {
+    return userId
   }
   try {
     await getContainer().booking.video.connect(userId, provider, code)
