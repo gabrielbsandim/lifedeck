@@ -18,6 +18,11 @@ coverage include/exclude globs.
 - Name the suite after the unit under test; describe behavior, not implementation.
 - Prefer real collaborators from the same layer; replace I/O ports with fakes
   (`InMemoryTaskRepository`, `FixedClock`, `SequentialIdGenerator`).
+- Outside the application package the fakes come from
+  `@lifedeck/application/testing`, never from the main entry. Four in-memory
+  adapters stay in the main entry because production falls back to them when
+  Redis is not configured (conversation store, turn lock, pending actions,
+  pairing guesses).
 
 ## What is excluded from coverage
 

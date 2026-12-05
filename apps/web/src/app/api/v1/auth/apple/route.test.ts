@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  InvalidIdentityTokenError,
-  VALID_IDENTITY_TOKEN,
-} from '@lifedeck/application'
+import { InvalidIdentityTokenError } from '@lifedeck/application'
+import { VALID_IDENTITY_TOKEN } from '@lifedeck/application/testing'
 
 const limiter = vi.hoisted(() => ({ blocked: false }))
 

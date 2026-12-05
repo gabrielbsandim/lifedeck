@@ -2,18 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { asEntityId, type Entitlement } from '@lifedeck/domain'
 import {
   CALENDAR_PUSH_JOB,
-  InMemoryCalendarEventRepository,
-  InMemoryChannelIdentityRepository,
   InMemoryConversationStore,
   InMemoryTurnLock,
   InMemoryPairingGuessLimiter,
-  InMemoryNotificationRepository,
-  FakeDispatchWatermark,
-  InMemoryScheduledJobRepository,
-  InMemoryUsageEventLedger,
-  InMemoryUsageMeter,
-  InMemoryUserRepository,
-  FakeEmailSender,
   REMINDER_JOB,
   makeConsumeCredits,
   makeRefundCredits,
@@ -27,6 +18,17 @@ import {
   NoopWhatsappSessionWindow,
   type AgentRunner,
 } from '@lifedeck/application'
+import {
+  InMemoryCalendarEventRepository,
+  InMemoryChannelIdentityRepository,
+  InMemoryNotificationRepository,
+  FakeDispatchWatermark,
+  InMemoryScheduledJobRepository,
+  InMemoryUsageEventLedger,
+  InMemoryUsageMeter,
+  InMemoryUserRepository,
+  FakeEmailSender,
+} from '@lifedeck/application/testing'
 import { OutboxJobQueue } from '@/scheduling/outbox-job-queue'
 import { NoopJobScheduler } from '@/scheduling/noop-job-scheduler'
 

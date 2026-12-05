@@ -5,6 +5,14 @@ know about inner layers, never the reverse. Each layer is an isolated workspace
 package, so the boundary is enforced by the dependency graph itself, not by
 convention.
 
+Lint checks the same rule from the other side
+(`packages/config/eslint/boundaries.mjs`, run by `pnpm check`). The domain may
+import only itself. The application may import the domain and `zod`. In
+`apps/web`, `@lifedeck/infrastructure` is importable only from `src/server`
+(the composition root) and from webhook routes, which use its pure signature
+and payload functions. Relative imports and the test fakes of
+`@lifedeck/application/testing` in shipped code are errors everywhere.
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  apps/web  (Next.js: UI, REST API, composition root)          │
