@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const redis: { url?: string; token?: string } = {}
+
 const REST_URL = 'https://redis.example.com'
 const TOKEN = 'token'
 
@@ -14,19 +16,19 @@ function stubFetch(payloads: unknown[]) {
 
 async function loadWindow() {
   const mod = await import('@/messaging/redis-whatsapp-session')
-  return mod.createWhatsappSessionWindow()
+  return mod.createWhatsappSessionWindow(redis)
 }
 
 describe('createWhatsappSessionWindow (redis)', () => {
   beforeEach(() => {
     vi.resetModules()
-    process.env.UPSTASH_REDIS_REST_URL = `${REST_URL}/`
-    process.env.UPSTASH_REDIS_REST_TOKEN = TOKEN
+    redis.url = `${REST_URL}/`
+    redis.token = TOKEN
   })
 
   afterEach(() => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     vi.unstubAllGlobals()
   })
 
@@ -61,8 +63,8 @@ describe('createWhatsappSessionWindow (redis)', () => {
   })
 
   it('falls back to a no-op window when redis is not configured', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     const window = await loadWindow()

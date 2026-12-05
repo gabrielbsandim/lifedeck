@@ -19,6 +19,14 @@ export interface AbracodeChannelConfig {
   phoneNumberId?: string
 }
 
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length
+  while (url[end - 1] === '/') {
+    end -= 1
+  }
+  return url.slice(0, end)
+}
+
 /**
  * Sends and receives WhatsApp through the Abracode gateway instead of talking to
  * Meta's Cloud API directly. Abracode manages the access token, so this adapter
@@ -34,7 +42,7 @@ export class AbracodeChannel implements MessagingChannel {
   constructor(config: AbracodeChannelConfig) {
     this.apiKey = config.apiKey
     this.from = config.from
-    this.baseUrl = (config.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '')
+    this.baseUrl = withoutTrailingSlashes(config.baseUrl ?? DEFAULT_BASE_URL)
     this.phoneNumberId = config.phoneNumberId
   }
 

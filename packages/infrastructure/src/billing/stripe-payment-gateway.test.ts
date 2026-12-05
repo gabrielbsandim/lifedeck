@@ -6,15 +6,30 @@ import {
   type CheckoutInput,
 } from '@lifedeck/application'
 
+const env: Record<string, string | undefined> = {}
+
+function gateway() {
+  return new StripePaymentGateway({
+    secretKey: env.STRIPE_SECRET_KEY,
+    webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+    prices: {
+      PRO_MONTHLY: env.STRIPE_PRICE_PRO_MONTHLY,
+      PRO_ANNUAL: env.STRIPE_PRICE_PRO_ANNUAL,
+      PREMIUM_MONTHLY: env.STRIPE_PRICE_PREMIUM_MONTHLY,
+      PREMIUM_ANNUAL: env.STRIPE_PRICE_PREMIUM_ANNUAL,
+    },
+  })
+}
+
 const SECRET = 'whsec_test'
 
 function setEnv() {
-  process.env.STRIPE_SECRET_KEY = 'sk_test'
-  process.env.STRIPE_WEBHOOK_SECRET = SECRET
-  process.env.STRIPE_PRICE_PRO_MONTHLY = 'price_pro_m'
-  process.env.STRIPE_PRICE_PRO_ANNUAL = 'price_pro_y'
-  process.env.STRIPE_PRICE_PREMIUM_MONTHLY = 'price_prem_m'
-  process.env.STRIPE_PRICE_PREMIUM_ANNUAL = 'price_prem_y'
+  env.STRIPE_SECRET_KEY = 'sk_test'
+  env.STRIPE_WEBHOOK_SECRET = SECRET
+  env.STRIPE_PRICE_PRO_MONTHLY = 'price_pro_m'
+  env.STRIPE_PRICE_PRO_ANNUAL = 'price_pro_y'
+  env.STRIPE_PRICE_PREMIUM_MONTHLY = 'price_prem_m'
+  env.STRIPE_PRICE_PREMIUM_ANNUAL = 'price_prem_y'
 }
 
 function clearEnv() {
@@ -26,7 +41,7 @@ function clearEnv() {
     'STRIPE_PRICE_PREMIUM_MONTHLY',
     'STRIPE_PRICE_PREMIUM_ANNUAL',
   ]) {
-    delete process.env[key]
+    delete env[key]
   }
 }
 
@@ -68,24 +83,24 @@ describe('StripePaymentGateway', () => {
 
   describe('config', () => {
     it('throws without a secret key', async () => {
-      delete process.env.STRIPE_SECRET_KEY
-      await expect(
-        new StripePaymentGateway().cancelSubscription('sub_1'),
-      ).rejects.toThrow(/STRIPE_SECRET_KEY/)
+      delete env.STRIPE_SECRET_KEY
+      await expect(gateway().cancelSubscription('sub_1')).rejects.toThrow(
+        /STRIPE_SECRET_KEY/,
+      )
     })
 
     it('throws without a webhook secret', async () => {
-      delete process.env.STRIPE_WEBHOOK_SECRET
-      await expect(
-        new StripePaymentGateway().cancelSubscription('sub_1'),
-      ).rejects.toThrow(/STRIPE_WEBHOOK_SECRET/)
+      delete env.STRIPE_WEBHOOK_SECRET
+      await expect(gateway().cancelSubscription('sub_1')).rejects.toThrow(
+        /STRIPE_WEBHOOK_SECRET/,
+      )
     })
   })
 
   describe('startCheckout', () => {
     it('opens a checkout session with the mapped price and metadata', async () => {
       const mock = stub(() => jsonResponse({ url: 'https://stripe/pay' }))
-      const result = await new StripePaymentGateway().startCheckout(checkout)
+      const result = await gateway().startCheckout(checkout)
 
       expect(result).toEqual({ url: 'https://stripe/pay', reference: null })
       const [url, init] = mock.mock.calls[0] as [string, RequestInit]
@@ -99,7 +114,7 @@ describe('StripePaymentGateway', () => {
 
     it('asks Stripe for a trial when the checkout carries one', async () => {
       const mock = stub(() => jsonResponse({ url: 'https://stripe/pay' }))
-      await new StripePaymentGateway().startCheckout({
+      await gateway().startCheckout({
         ...checkout,
         trialDays: 7,
       })
@@ -110,7 +125,7 @@ describe('StripePaymentGateway', () => {
 
     it('maps the premium annual price', async () => {
       const mock = stub(() => jsonResponse({ url: 'https://stripe/pay' }))
-      await new StripePaymentGateway().startCheckout({
+      await gateway().startCheckout({
         ...checkout,
         plan: 'premium',
         interval: 'annual',
@@ -122,7 +137,7 @@ describe('StripePaymentGateway', () => {
 
     it('omits the email when none is given', async () => {
       const mock = stub(() => jsonResponse({ url: 'https://stripe/pay' }))
-      await new StripePaymentGateway().startCheckout({
+      await gateway().startCheckout({
         ...checkout,
         email: null,
       })
@@ -132,29 +147,29 @@ describe('StripePaymentGateway', () => {
     })
 
     it('throws when no price is configured', async () => {
-      delete process.env.STRIPE_PRICE_PRO_MONTHLY
-      await expect(
-        new StripePaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/No Stripe price configured/)
+      delete env.STRIPE_PRICE_PRO_MONTHLY
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
+        /No Stripe price configured/,
+      )
     })
 
     it('throws when Stripe rejects the request', async () => {
       stub(() => jsonResponse({}, false, 400))
-      await expect(
-        new StripePaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/status 400/)
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
+        /status 400/,
+      )
     })
 
     it('throws when the session has no url', async () => {
       stub(() => jsonResponse({ url: null }))
-      await expect(
-        new StripePaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/no redirect URL/)
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
+        /no redirect URL/,
+      )
     })
   })
 
   describe('parseWebhook signature', () => {
-    const gw = () => new StripePaymentGateway()
+    const gw = () => gateway()
     const body = JSON.stringify({ type: 'unknown', data: { object: {} } })
 
     it('rejects a null signature', async () => {
@@ -189,7 +204,7 @@ describe('StripePaymentGateway', () => {
   })
 
   describe('parseWebhook events', () => {
-    const gw = () => new StripePaymentGateway()
+    const gw = () => gateway()
 
     async function parse(event: unknown) {
       const body = JSON.stringify(event)
@@ -338,7 +353,7 @@ describe('StripePaymentGateway', () => {
   describe('cancelSubscription', () => {
     it('sends cancel_at_period_end', async () => {
       const mock = stub(() => jsonResponse({}, true, 200))
-      await new StripePaymentGateway().cancelSubscription('sub_1')
+      await gateway().cancelSubscription('sub_1')
       const [url, init] = mock.mock.calls[0] as [string, RequestInit]
       expect(url).toBe('https://api.stripe.com/v1/subscriptions/sub_1')
       expect(init.body).toContain('cancel_at_period_end=true')
@@ -347,15 +362,15 @@ describe('StripePaymentGateway', () => {
     it('treats a 404 as already canceled', async () => {
       stub(() => jsonResponse({}, false, 404))
       await expect(
-        new StripePaymentGateway().cancelSubscription('sub_1'),
+        gateway().cancelSubscription('sub_1'),
       ).resolves.toBeUndefined()
     })
 
     it('throws on other failures', async () => {
       stub(() => jsonResponse({}, false, 500))
-      await expect(
-        new StripePaymentGateway().cancelSubscription('sub_1'),
-      ).rejects.toThrow(/status 500/)
+      await expect(gateway().cancelSubscription('sub_1')).rejects.toThrow(
+        /status 500/,
+      )
     })
   })
 })

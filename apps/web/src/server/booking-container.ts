@@ -69,8 +69,12 @@ import {
   PrismaBookingServiceRepository,
   PrismaVideoConnectionRepository,
   type createTransactionalClient,
+  type TokenCipher,
 } from '@lifedeck/infrastructure'
-import { bookingLinkSecret } from '@/server/booking-link-secret'
+import {
+  bookingLinkSecret,
+  type BookingLinkSecrets,
+} from '@/server/booking-link-secret'
 
 type JobHandler = (payload: Record<string, unknown>) => Promise<void>
 
@@ -95,7 +99,8 @@ export type BookingDependencies = {
   publishNotification: ReturnType<typeof makePublishNotification>
   videoProviders: VideoMeetingProviderRegistry
   appUrl: string
-  env: Record<string, string | undefined>
+  tokenCipher: TokenCipher
+  linkSecrets: BookingLinkSecrets
 }
 
 export function buildBooking(deps: BookingDependencies) {
@@ -104,8 +109,8 @@ export function buildBooking(deps: BookingDependencies) {
     pages: new PrismaBookingPageRepository(db),
     services: new PrismaBookingServiceRepository(db),
     availability: new PrismaAvailabilityRepository(db),
-    clients: new PrismaBookingClientRepository(db),
-    bookings: new PrismaBookingRepository(db),
+    clients: new PrismaBookingClientRepository(db, deps.tokenCipher),
+    bookings: new PrismaBookingRepository(db, deps.tokenCipher),
   }
   // The signer is built lazily so a missing secret fails the booking request
   // that needs it, not every unrelated route that touches the container.
@@ -115,7 +120,7 @@ export function buildBooking(deps: BookingDependencies) {
     verify: (token: string) => lazySigner().verify(token),
   }
   function lazySigner(): HmacBookingTokenSigner {
-    signer ??= new HmacBookingTokenSigner(bookingLinkSecret(deps.env))
+    signer ??= new HmacBookingTokenSigner(bookingLinkSecret(deps.linkSecrets))
     return signer
   }
 
@@ -156,7 +161,10 @@ export function buildBooking(deps: BookingDependencies) {
     pages: repos.pages,
     clients: repos.clients,
   })
-  const videoConnections = new PrismaVideoConnectionRepository(db)
+  const videoConnections = new PrismaVideoConnectionRepository(
+    db,
+    deps.tokenCipher,
+  )
   const meetings = makeBookingMeetings({
     bookings: repos.bookings,
     videoConnections,

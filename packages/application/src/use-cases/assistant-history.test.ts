@@ -3,7 +3,7 @@ import {
   makeClearAssistantHistory,
   makeGetAssistantHistory,
 } from '@/use-cases/assistant-history'
-import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+import { InMemoryConversationStore } from '@/fallback/in-memory-conversation-store'
 
 const USER = 'user-1'
 

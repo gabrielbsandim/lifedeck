@@ -53,19 +53,17 @@ left for a reason; none is a surprise.
 
 ## Architecture
 
-- **`container.ts` is still a long composition root** (about 870 lines, down
+- **`container.ts` is still a long composition root** (about 820 lines, down
   from about 1,500). Identity, billing, tasks, notifications, booking, calendar,
-  habits and the assistant have their own modules, and a smoke test pins the
-  surface. The job queue and the proactive messages (brief, nudge, digest,
-  reminder) are still wired in the root.
-- **The typed config covers the composition root, not the adapters.**
-  `loadConfig()` parses what the root and the identity module need and hands it
-  down. 18 infrastructure files, the webhook routes and the rate limiter still
-  read `process.env` where they use it, and booking is handed the raw
-  environment for its link secret.
-- **Four in-memory adapters live under `application/src/testing`** and are used
-  by production as the fallback when Redis is not configured. They belong in
-  their own folder, under the coverage gate.
+  habits, the assistant, the job queue and the proactive messages have their
+  own modules, and a smoke test pins the surface. What is left is the order the
+  modules are built in and the account use cases (delete, export, settings).
+- **Run mode and public variables are read where they are used.** Every
+  setting goes through `config.ts`, and a lint rule fails an adapter that reads
+  the environment. The exceptions are `NODE_ENV`, read where it is used for
+  cookie security, logging and the Prisma client, and the `NEXT_PUBLIC_*`
+  variables, which the build inlines. Outside production `appConfig()` parses
+  the environment on every call, so a test can change a variable.
 - **Web and mobile duplicate about 1,670 lines** of screen logic across 21 file
   pairs that should live in `@lifedeck/client`.
 - **Not every route is on the shared wrapper.** 77 of 112 route files go

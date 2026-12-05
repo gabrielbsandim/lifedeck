@@ -5,6 +5,7 @@ import {
   type PendingActionStore,
 } from '@lifedeck/application'
 import { httpFetch } from '@/http/http-fetch'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 type PipelineResult = Array<{ result?: unknown; error?: string }>
 
@@ -72,11 +73,12 @@ class RedisPendingActionStore implements PendingActionStore {
   }
 }
 
-export function createPendingActionStore(): PendingActionStore {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+export function createPendingActionStore(
+  redis: UpstashConfig,
+): PendingActionStore {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     return new InMemoryPendingActionStore()
   }
-  return new RedisPendingActionStore(url.replace(/\/$/, ''), token)
+  return new RedisPendingActionStore(endpoint.url, endpoint.token)
 }

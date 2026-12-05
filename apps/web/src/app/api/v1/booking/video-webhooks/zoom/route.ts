@@ -6,6 +6,7 @@ import {
 import { getContainer } from '@/server/container'
 import { fail } from '@/server/api/respond'
 import { withRequestId } from '@/server/api/request-context'
+import { appConfig } from '@/server/config'
 
 type ZoomEvent = {
   event?: string
@@ -15,7 +16,7 @@ type ZoomEvent = {
 // Zoom calls this when a host removes the app, and Marketplace review
 // requires that the tokens are dropped right then.
 async function handlePost(request: Request) {
-  const secret = process.env.ZOOM_WEBHOOK_SECRET?.trim() ?? ''
+  const secret = appConfig().zoom.webhookSecret ?? ''
   const body = await request.text()
   const signed = verifyZoomSignature({
     secret,

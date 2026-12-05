@@ -30,6 +30,7 @@ export type GoogleCalendarConfig = {
   clientId: string
   clientSecret: string
   redirectUri: string
+  webhookToken?: string
 }
 
 type GoogleSlot = { dateTime?: string; date?: string }
@@ -423,8 +424,8 @@ export class GoogleCalendarProvider implements CalendarProvider {
         id: randomUUID(),
         type: 'web_hook',
         address: callbackUrl,
-        ...(process.env.GOOGLE_CALENDAR_WEBHOOK_TOKEN?.trim()
-          ? { token: process.env.GOOGLE_CALENDAR_WEBHOOK_TOKEN.trim() }
+        ...(this.config.webhookToken
+          ? { token: this.config.webhookToken }
           : {}),
       },
     )

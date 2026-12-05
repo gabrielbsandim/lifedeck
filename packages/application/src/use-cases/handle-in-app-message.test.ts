@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Entitlement } from '@lifedeck/domain'
-import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+import { InMemoryConversationStore } from '@/fallback/in-memory-conversation-store'
 import {
   MediaUnderstandingUnavailableError,
   ModelRateLimitedError,
@@ -9,7 +9,7 @@ import {
 } from '@/errors/use-case-error'
 import type { AgentAction, AgentReply } from '@/ports/agent-runner'
 import type { TurnLock } from '@/ports/turn-lock'
-import { InMemoryTurnLock } from '@/testing/in-memory-turn-lock'
+import { InMemoryTurnLock } from '@/fallback/in-memory-turn-lock'
 import { makeHandleInAppMessage } from '@/use-cases/handle-in-app-message'
 
 const USER = 'user-1'

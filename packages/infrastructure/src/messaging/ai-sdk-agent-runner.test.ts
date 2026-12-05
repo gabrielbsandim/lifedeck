@@ -779,24 +779,25 @@ describe('reasoningEffortFor', () => {
 })
 
 describe('createAgentRunner', () => {
-  beforeEach(() => {
-    vi.stubEnv('OPENAI_API_KEY', '')
-  })
-
   it('prefers OpenAI when its key is present, with or without Gemini for audio', () => {
-    vi.stubEnv('OPENAI_API_KEY', 'sk-test')
-    vi.stubEnv('GEMINI_API_KEY', 'key-123')
-    expect(createAgentRunner(spyTools())).toBeInstanceOf(AiSdkAgentRunner)
-    vi.stubEnv('GEMINI_API_KEY', '')
-    expect(createAgentRunner(spyTools())).toBeInstanceOf(AiSdkAgentRunner)
+    expect(
+      createAgentRunner(spyTools(), {
+        openaiApiKey: 'sk-test',
+        geminiApiKey: 'key-123',
+      }),
+    ).toBeInstanceOf(AiSdkAgentRunner)
+    expect(
+      createAgentRunner(spyTools(), { openaiApiKey: 'sk-test' }),
+    ).toBeInstanceOf(AiSdkAgentRunner)
   })
 
   it('hands a failed OpenAI turn to Gemini when both keys are present', async () => {
-    vi.stubEnv('OPENAI_API_KEY', 'sk-test')
-    vi.stubEnv('GEMINI_API_KEY', 'key-123')
     generateTextMock.mockRejectedValueOnce(new Error('openai is down'))
 
-    const reply = await createAgentRunner(spyTools()).run({
+    const reply = await createAgentRunner(spyTools(), {
+      openaiApiKey: 'sk-test',
+      geminiApiKey: 'key-123',
+    }).run({
       userId: USER_ID,
       message: 'oi',
       history: [],
@@ -811,23 +812,23 @@ describe('createAgentRunner', () => {
   })
 
   it('builds a Gemini-backed runner when an API key is present', () => {
-    vi.stubEnv('GEMINI_API_KEY', 'key-123')
-    expect(createAgentRunner(spyTools())).toBeInstanceOf(AiSdkAgentRunner)
+    const gemini = { geminiApiKey: 'key-123' }
+    expect(createAgentRunner(spyTools(), gemini)).toBeInstanceOf(
+      AiSdkAgentRunner,
+    )
     expect(
-      createAgentRunner(spyTools(), { disabled: ['booking'] }),
+      createAgentRunner(spyTools(), gemini, { disabled: ['booking'] }),
     ).toBeInstanceOf(AiSdkAgentRunner)
   })
 
   it('falls back to a generic model id when only AI_MODEL is set', () => {
-    vi.stubEnv('GEMINI_API_KEY', '')
-    vi.stubEnv('AI_MODEL', 'some-model')
-    expect(createAgentRunner(spyTools())).toBeInstanceOf(AiSdkAgentRunner)
+    expect(
+      createAgentRunner(spyTools(), { gatewayModel: 'some-model' }),
+    ).toBeInstanceOf(AiSdkAgentRunner)
   })
 
   it('returns a stub runner when nothing is configured', async () => {
-    vi.stubEnv('GEMINI_API_KEY', '')
-    vi.stubEnv('AI_MODEL', '')
-    const stub = createAgentRunner(spyTools())
+    const stub = createAgentRunner(spyTools(), {})
     expect(stub).not.toBeInstanceOf(AiSdkAgentRunner)
 
     const textReply = await stub.run({

@@ -40,6 +40,7 @@ import {
   HttpAppleTokenClient,
   PrismaAppleGrantStore,
   type createTransactionalClient,
+  type TokenCipher,
 } from '@lifedeck/infrastructure'
 import { siteUrl } from '@/lib/site'
 import type { AppConfig } from '@/server/config'
@@ -158,6 +159,7 @@ export function buildAppleIdentityVerifier(): AppleIdentityVerifier {
 export function buildAppleGrants(
   db: ReturnType<typeof createTransactionalClient>,
   { signInKeyId: keyId, signInPrivateKey: privateKey }: AppConfig['apple'],
+  cipher: TokenCipher,
 ): AppleGrants | undefined {
   if (!keyId || !privateKey) {
     return undefined
@@ -169,7 +171,7 @@ export function buildAppleGrants(
       privateKey,
       clientId: APPLE_BUNDLE_ID,
     }),
-    store: new PrismaAppleGrantStore(db),
+    store: new PrismaAppleGrantStore(db, cipher),
   }
 }
 

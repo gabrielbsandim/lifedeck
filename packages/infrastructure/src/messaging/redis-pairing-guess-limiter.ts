@@ -4,6 +4,7 @@ import {
   type PairingGuessLimiter,
 } from '@lifedeck/application'
 import { httpFetch } from '@/http/http-fetch'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 // Matches the lifetime of a pairing code, so a blocked sender is free again by
 // the time a fresh code could be issued.
@@ -59,11 +60,12 @@ class RedisPairingGuessLimiter implements PairingGuessLimiter {
   }
 }
 
-export function createPairingGuessLimiter(): PairingGuessLimiter {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+export function createPairingGuessLimiter(
+  redis: UpstashConfig,
+): PairingGuessLimiter {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     return new InMemoryPairingGuessLimiter()
   }
-  return new RedisPairingGuessLimiter(url.replace(/\/$/, ''), token)
+  return new RedisPairingGuessLimiter(endpoint.url, endpoint.token)
 }

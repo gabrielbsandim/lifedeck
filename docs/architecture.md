@@ -71,6 +71,12 @@ white-label REST API. The **composition root** (`src/server/container.ts`) is th
 single place where concrete adapters are wired into use cases. Route handlers stay
 thin: parse the request, call a use case, map errors to HTTP.
 
+Configuration has one reader. `src/server/config.ts` parses the environment with
+zod into a typed object; the root hands each adapter the slice it needs, and
+helpers outside the container call `appConfig()`. Adapters in
+`@lifedeck/infrastructure` take settings as arguments, and a lint rule in that
+package fails any read of the environment.
+
 ### Supporting packages
 
 - `@lifedeck/ui` - framework-level design system (React + Tailwind + Framer Motion).

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const redis: { url?: string; token?: string } = {}
+
 const REST_URL = 'https://redis.example.com'
 const TOKEN = 'token'
 
@@ -21,19 +23,19 @@ function sentCommands(fetchMock: ReturnType<typeof vi.fn>): PipelineCommand[] {
 
 async function loadStore() {
   const mod = await import('@/messaging/redis-conversation-store')
-  return mod.createConversationStore()
+  return mod.createConversationStore(redis)
 }
 
 describe('createConversationStore (redis)', () => {
   beforeEach(() => {
     vi.resetModules()
-    process.env.UPSTASH_REDIS_REST_URL = REST_URL
-    process.env.UPSTASH_REDIS_REST_TOKEN = TOKEN
+    redis.url = REST_URL
+    redis.token = TOKEN
   })
 
   afterEach(() => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     vi.unstubAllGlobals()
   })
 
@@ -126,8 +128,8 @@ describe('createConversationStore (redis)', () => {
   })
 
   it('falls back to in-memory storage without upstash config', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     const fetchMock = stubFetch([])
     const store = await loadStore()
 

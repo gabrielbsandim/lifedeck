@@ -29,6 +29,7 @@ import {
   toDomainBookingService,
   toDomainOverride,
 } from '@/database/booking-records'
+import type { TokenCipher } from '@/crypto/token-cipher'
 
 export class PrismaBookingPageRepository implements BookingPageRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -139,10 +140,16 @@ export class PrismaAvailabilityRepository implements AvailabilityRepository {
 }
 
 export class PrismaBookingClientRepository implements BookingClientRepository {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly cipher: TokenCipher,
+  ) {}
 
   async save(client: BookingClient): Promise<void> {
-    const { id, ownerId, createdAt, ...rest } = toBookingClientRecord(client)
+    const { id, ownerId, createdAt, ...rest } = toBookingClientRecord(
+      client,
+      this.cipher,
+    )
     await this.prisma.bookingClient.upsert({
       where: { id },
       create: { id, ownerId, createdAt, ...rest },
@@ -152,14 +159,14 @@ export class PrismaBookingClientRepository implements BookingClientRepository {
 
   async findById(id: EntityId): Promise<BookingClient | null> {
     const row = await this.prisma.bookingClient.findUnique({ where: { id } })
-    return row ? toDomainBookingClient(row) : null
+    return row ? toDomainBookingClient(row, this.cipher) : null
   }
 
   async findByPhone(ownerId: EntityId, phone: string) {
     const row = await this.prisma.bookingClient.findUnique({
       where: { ownerId_phone: { ownerId, phone } },
     })
-    return row ? toDomainBookingClient(row) : null
+    return row ? toDomainBookingClient(row, this.cipher) : null
   }
 
   async findByEmail(ownerId: EntityId, email: string) {
@@ -167,7 +174,7 @@ export class PrismaBookingClientRepository implements BookingClientRepository {
       where: { ownerId, email },
       orderBy: { createdAt: 'asc' },
     })
-    return row ? toDomainBookingClient(row) : null
+    return row ? toDomainBookingClient(row, this.cipher) : null
   }
 
   async listByOwner(ownerId: EntityId): Promise<BookingClient[]> {
@@ -175,16 +182,19 @@ export class PrismaBookingClientRepository implements BookingClientRepository {
       where: { ownerId },
       orderBy: { name: 'asc' },
     })
-    return rows.map(toDomainBookingClient)
+    return rows.map(row => toDomainBookingClient(row, this.cipher))
   }
 }
 
 export class PrismaBookingRepository implements BookingRepository {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly cipher: TokenCipher,
+  ) {}
 
   async save(booking: Booking): Promise<void> {
     const { id, ownerId, serviceId, clientId, createdAt, source, ...rest } =
-      toBookingRecord(booking)
+      toBookingRecord(booking, this.cipher)
     try {
       await this.prisma.booking.upsert({
         where: { id },
@@ -209,7 +219,7 @@ export class PrismaBookingRepository implements BookingRepository {
 
   async findById(id: EntityId): Promise<Booking | null> {
     const row = await this.prisma.booking.findUnique({ where: { id } })
-    return row ? toDomainBooking(row) : null
+    return row ? toDomainBooking(row, this.cipher) : null
   }
 
   async listByOwnerInRange(
@@ -221,7 +231,7 @@ export class PrismaBookingRepository implements BookingRepository {
       where: { ownerId, startsAt: { lt: to }, endsAt: { gt: from } },
       orderBy: { startsAt: 'asc' },
     })
-    return rows.map(toDomainBooking)
+    return rows.map(row => toDomainBooking(row, this.cipher))
   }
 
   async listBySeries(seriesId: EntityId): Promise<Booking[]> {
@@ -229,7 +239,7 @@ export class PrismaBookingRepository implements BookingRepository {
       where: { seriesId },
       orderBy: { startsAt: 'asc' },
     })
-    return rows.map(toDomainBooking)
+    return rows.map(row => toDomainBooking(row, this.cipher))
   }
 
   async findByCalendarEventId(
@@ -238,6 +248,6 @@ export class PrismaBookingRepository implements BookingRepository {
     const row = await this.prisma.booking.findFirst({
       where: { calendarEventId },
     })
-    return row ? toDomainBooking(row) : null
+    return row ? toDomainBooking(row, this.cipher) : null
   }
 }

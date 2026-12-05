@@ -99,21 +99,22 @@ export class GeminiVisionReader implements VisionReader {
   }
 }
 
-function geminiModel(): LanguageModel | null {
-  const geminiKey = process.env.GEMINI_API_KEY?.trim()
-  if (!geminiKey) {
+export type GeminiConfig = { geminiApiKey?: string; geminiModelId?: string }
+
+function geminiModel(config: GeminiConfig): LanguageModel | null {
+  if (!config.geminiApiKey) {
     return null
   }
-  const google = createGoogleGenerativeAI({ apiKey: geminiKey })
-  return google(process.env.GEMINI_MODEL_ID?.trim() || DEFAULT_GEMINI_MODEL)
+  const google = createGoogleGenerativeAI({ apiKey: config.geminiApiKey })
+  return google(config.geminiModelId ?? DEFAULT_GEMINI_MODEL)
 }
 
-export function createTranscriber(): Transcriber {
-  const model = geminiModel()
+export function createTranscriber(config: GeminiConfig): Transcriber {
+  const model = geminiModel(config)
   return model ? new GeminiTranscriber(model) : new StubTranscriber()
 }
 
-export function createVisionReader(): VisionReader {
-  const model = geminiModel()
+export function createVisionReader(config: GeminiConfig): VisionReader {
+  const model = geminiModel(config)
   return model ? new GeminiVisionReader(model) : new StubVisionReader()
 }

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const redis: { url?: string; token?: string } = {}
+
 const REST_URL = 'https://redis.example.com'
 const USER = 'user-1'
 const KEY = '["deleteTask","task-1"]'
@@ -18,19 +20,19 @@ function sentCommands(fetchMock: ReturnType<typeof vi.fn>): unknown[][] {
 
 async function loadStore() {
   const mod = await import('@/messaging/redis-pending-action-store')
-  return mod.createPendingActionStore()
+  return mod.createPendingActionStore(redis)
 }
 
 describe('createPendingActionStore (redis)', () => {
   beforeEach(() => {
     vi.resetModules()
-    process.env.UPSTASH_REDIS_REST_URL = `${REST_URL}/`
-    process.env.UPSTASH_REDIS_REST_TOKEN = 'token'
+    redis.url = `${REST_URL}/`
+    redis.token = 'token'
   })
 
   afterEach(() => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete redis.url
+    delete redis.token
     vi.unstubAllGlobals()
   })
 
@@ -101,7 +103,7 @@ describe('createPendingActionStore (redis)', () => {
   })
 
   it('falls back to memory without Upstash credentials', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
+    delete redis.url
     expect((await loadStore()).constructor.name).toBe(
       'InMemoryPendingActionStore',
     )

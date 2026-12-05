@@ -28,10 +28,6 @@ function channel() {
 describe('WhatsAppCloudChannel', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
-    delete process.env.WHATSAPP_PHONE_NUMBER_ID
-    delete process.env.WHATSAPP_ACCESS_TOKEN
-    delete process.env.ABRACODE_API_KEY
-    delete process.env.ABRACODE_FROM
   })
 
   it('posts a text message to the graph messages endpoint', async () => {
@@ -146,7 +142,7 @@ describe('WhatsAppCloudChannel', () => {
   })
 
   it('drops sends and refuses media when no credentials are configured', async () => {
-    const noop = createMessagingChannel()
+    const noop = createMessagingChannel({ abracode: {}, cloud: {} })
 
     // Noop channel: sends resolve to nothing, media fetch fails loudly.
     await expect(noop.sendText('+551199', 'hi')).resolves.toBeUndefined()
@@ -158,12 +154,30 @@ describe('WhatsAppCloudChannel', () => {
     )
   })
 
-  it('builds a direct Meta channel when credentials are set', async () => {
-    process.env.WHATSAPP_PHONE_NUMBER_ID = PHONE_ID
-    process.env.WHATSAPP_ACCESS_TOKEN = TOKEN
+  it('prefers Abracode when its key and sender are set', async () => {
     const fetchMock = stubFetch(accepted())
 
-    await createMessagingChannel().sendText('+551199', 'hi')
+    await createMessagingChannel({
+      abracode: {
+        apiKey: 'abra-key',
+        from: '+5511988',
+        baseUrl: 'https://api.abracode.test//',
+      },
+      cloud: { phoneNumberId: PHONE_ID, accessToken: TOKEN },
+    }).sendText('+551199', 'hi')
+
+    expect((fetchMock.mock.calls[0] as [string])[0]).toBe(
+      'https://api.abracode.test/api/v1/messages',
+    )
+  })
+
+  it('builds a direct Meta channel when credentials are set', async () => {
+    const fetchMock = stubFetch(accepted())
+
+    await createMessagingChannel({
+      abracode: {},
+      cloud: { phoneNumberId: PHONE_ID, accessToken: TOKEN },
+    }).sendText('+551199', 'hi')
 
     expect((fetchMock.mock.calls[0] as [string])[0]).toBe(
       `${GRAPH}/${PHONE_ID}/messages`,

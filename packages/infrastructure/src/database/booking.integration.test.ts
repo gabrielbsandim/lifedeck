@@ -17,6 +17,9 @@ import {
   PrismaBookingServiceRepository,
 } from '@/database/prisma-booking-repositories'
 import { PrismaUserRepository } from '@/database/prisma-user-repository'
+import { createTokenCipher } from '@/crypto/token-cipher'
+
+const cipher = createTokenCipher({ required: false })
 
 // Two clients, two connection pools: the race is real, not serialized by a
 // single pool.
@@ -25,9 +28,9 @@ const rival = new PrismaClient()
 const pages = new PrismaBookingPageRepository(prisma)
 const services = new PrismaBookingServiceRepository(prisma)
 const availability = new PrismaAvailabilityRepository(prisma)
-const clients = new PrismaBookingClientRepository(prisma)
-const bookings = new PrismaBookingRepository(prisma)
-const rivalBookings = new PrismaBookingRepository(rival)
+const clients = new PrismaBookingClientRepository(prisma, cipher)
+const bookings = new PrismaBookingRepository(prisma, cipher)
+const rivalBookings = new PrismaBookingRepository(rival, cipher)
 
 const id = (n: number) =>
   asEntityId(`3c000000-0000-4000-8000-${String(n).padStart(12, '0')}`)

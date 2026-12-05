@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis'
+import { appConfig } from '@/server/config'
 
 const PREFIX = 'lifedeck/whatsapp/seen'
 const TTL_SECONDS = 24 * 60 * 60
@@ -9,8 +10,7 @@ function getRedis(): Redis | null {
   if (client !== undefined) {
     return client
   }
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  const { url, token } = appConfig().redis
   client = url && token ? new Redis({ url, token }) : null
   return client
 }
@@ -21,9 +21,8 @@ function getRedis(): Redis | null {
  * Upstash, and none of them can enforce anything when it is absent.
  */
 export function isRedisConfigured(): boolean {
-  return Boolean(
-    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN,
-  )
+  const { url, token } = appConfig().redis
+  return Boolean(url && token)
 }
 
 /**

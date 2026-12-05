@@ -1,5 +1,6 @@
 import { httpFetch } from '@/http/http-fetch'
 import type { DispatchWatermark } from '@lifedeck/application'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 const KEY = 'lifedeck:dispatch:next-run-at'
 const HEAL_TTL_SECONDS = 6 * 60 * 60
@@ -109,12 +110,12 @@ export class RedisDispatchWatermark implements DispatchWatermark {
 }
 
 export function createDispatchWatermark(
+  redis: UpstashConfig,
   onError?: (error: unknown) => void,
 ): DispatchWatermark {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     return new NoopDispatchWatermark()
   }
-  return new RedisDispatchWatermark(url.replace(/\/$/, ''), token, onError)
+  return new RedisDispatchWatermark(endpoint.url, endpoint.token, onError)
 }

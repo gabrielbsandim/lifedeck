@@ -1,59 +1,51 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { decryptToken, encryptToken } from '@/crypto/token-cipher'
-
-const ORIGINAL = process.env.CALENDAR_TOKEN_KEY
-
-afterEach(() => {
-  if (ORIGINAL === undefined) {
-    delete process.env.CALENDAR_TOKEN_KEY
-  } else {
-    process.env.CALENDAR_TOKEN_KEY = ORIGINAL
-  }
-})
+import { describe, expect, it } from 'vitest'
+import { createTokenCipher } from '@/crypto/token-cipher'
 
 describe('token-cipher', () => {
   describe('with a configured key', () => {
-    beforeEach(() => {
-      process.env.CALENDAR_TOKEN_KEY = 'unit-test-secret'
+    const cipher = createTokenCipher({
+      key: ' unit-test-secret ',
+      required: true,
     })
 
     it('round-trips a token through encryption', () => {
-      const cipher = encryptToken('refresh-token-123')
-      expect(cipher).toMatch(/^enc:v1:/)
-      expect(cipher).not.toContain('refresh-token-123')
-      expect(decryptToken(cipher)).toBe('refresh-token-123')
+      const sealed = cipher.encrypt('refresh-token-123')
+      expect(sealed).toMatch(/^enc:v1:/)
+      expect(sealed).not.toContain('refresh-token-123')
+      expect(cipher.decrypt(sealed)).toBe('refresh-token-123')
+    })
+
+    it('reads what another cipher with the same key wrote', () => {
+      const other = createTokenCipher({
+        key: 'unit-test-secret',
+        required: false,
+      })
+      expect(other.decrypt(cipher.encrypt('token'))).toBe('token')
     })
 
     it('passes through values that are not encrypted', () => {
-      expect(decryptToken('plain-value')).toBe('plain-value')
+      expect(cipher.decrypt('plain-value')).toBe('plain-value')
     })
 
     it('returns malformed ciphertext untouched', () => {
-      expect(decryptToken('enc:v1:onlyonepart')).toBe('enc:v1:onlyonepart')
+      expect(cipher.decrypt('enc:v1:onlyonepart')).toBe('enc:v1:onlyonepart')
     })
   })
 
   describe('without a configured key', () => {
-    beforeEach(() => {
-      delete process.env.CALENDAR_TOKEN_KEY
+    it('stores tokens as plaintext when the key is not required', () => {
+      const cipher = createTokenCipher({ required: false })
+      expect(cipher.encrypt('token')).toBe('token')
     })
 
-    it('stores tokens as plaintext outside production', () => {
-      expect(encryptToken('token')).toBe('token')
-    })
-
-    it('refuses to store plaintext tokens in production', () => {
-      const previous = process.env.NODE_ENV
-      process.env.NODE_ENV = 'production'
-      try {
-        expect(() => encryptToken('token')).toThrow(/CALENDAR_TOKEN_KEY/)
-      } finally {
-        process.env.NODE_ENV = previous
-      }
+    it('refuses to store plaintext tokens when the key is required', () => {
+      const cipher = createTokenCipher({ key: '  ', required: true })
+      expect(() => cipher.encrypt('token')).toThrow(/CALENDAR_TOKEN_KEY/)
     })
 
     it('cannot decrypt an encrypted value and returns it as-is', () => {
-      expect(decryptToken('enc:v1:a:b:c')).toBe('enc:v1:a:b:c')
+      const cipher = createTokenCipher({ required: true })
+      expect(cipher.decrypt('enc:v1:a:b:c')).toBe('enc:v1:a:b:c')
     })
   })
 })

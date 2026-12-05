@@ -3,6 +3,7 @@ import { getContainer } from '@/server/container'
 import { handleError } from '@/server/api/respond'
 import { isFeatureEnabled } from '@/server/api/features'
 import { withRequestId } from '@/server/api/request-context'
+import { appConfig } from '@/server/config'
 
 async function handlePost(request: Request) {
   try {
@@ -14,7 +15,7 @@ async function handlePost(request: Request) {
     // Fail closed in production: without a configured token, anyone who learns a
     // channel id could trigger sync jobs, so refuse rather than accept blindly.
     // In dev/preview the token stays optional.
-    const expectedToken = process.env.GOOGLE_CALENDAR_WEBHOOK_TOKEN?.trim()
+    const expectedToken = appConfig().google.calendarWebhookToken
     if (!expectedToken) {
       if (process.env.NODE_ENV === 'production') {
         return new NextResponse(null, { status: 401 })

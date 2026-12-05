@@ -4,6 +4,7 @@ import {
 } from '@lifedeck/application'
 import { normalizePhone } from '@lifedeck/domain'
 import { httpFetch } from '@/http/http-fetch'
+import { upstashEndpoint, type UpstashConfig } from '@/config/upstash'
 
 // WhatsApp's customer-service window is 24h from the user's last message.
 const WINDOW_TTL_SECONDS = 24 * 60 * 60
@@ -51,11 +52,12 @@ class RedisWhatsappSessionWindow implements WhatsappSessionWindow {
   }
 }
 
-export function createWhatsappSessionWindow(): WhatsappSessionWindow {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) {
+export function createWhatsappSessionWindow(
+  redis: UpstashConfig,
+): WhatsappSessionWindow {
+  const endpoint = upstashEndpoint(redis)
+  if (!endpoint) {
     return new NoopWhatsappSessionWindow()
   }
-  return new RedisWhatsappSessionWindow(url.replace(/\/$/, ''), token)
+  return new RedisWhatsappSessionWindow(endpoint.url, endpoint.token)
 }

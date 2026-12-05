@@ -5,17 +5,33 @@ import {
   type CheckoutInput,
 } from '@lifedeck/application'
 
+const env: Record<string, string | undefined> = {}
+
+function gateway() {
+  return new AsaasPaymentGateway({
+    baseUrl: env.ASAAS_BASE_URL,
+    apiKey: env.ASAAS_API_KEY,
+    webhookToken: env.ASAAS_WEBHOOK_TOKEN,
+    values: {
+      PRO_MONTHLY: env.ASAAS_VALUE_PRO_MONTHLY,
+      PRO_ANNUAL: env.ASAAS_VALUE_PRO_ANNUAL,
+      PREMIUM_MONTHLY: env.ASAAS_VALUE_PREMIUM_MONTHLY,
+      PREMIUM_ANNUAL: env.ASAAS_VALUE_PREMIUM_ANNUAL,
+    },
+  })
+}
+
 const BASE = 'https://asaas.test'
 const TOKEN = 'whtok'
 
 function setEnv() {
-  process.env.ASAAS_BASE_URL = `${BASE}/`
-  process.env.ASAAS_API_KEY = 'asaas_key'
-  process.env.ASAAS_WEBHOOK_TOKEN = TOKEN
-  process.env.ASAAS_VALUE_PRO_MONTHLY = '14.90'
-  process.env.ASAAS_VALUE_PRO_ANNUAL = '149'
-  process.env.ASAAS_VALUE_PREMIUM_MONTHLY = '29.90'
-  process.env.ASAAS_VALUE_PREMIUM_ANNUAL = '299'
+  env.ASAAS_BASE_URL = `${BASE}/`
+  env.ASAAS_API_KEY = 'asaas_key'
+  env.ASAAS_WEBHOOK_TOKEN = TOKEN
+  env.ASAAS_VALUE_PRO_MONTHLY = '14.90'
+  env.ASAAS_VALUE_PRO_ANNUAL = '149'
+  env.ASAAS_VALUE_PREMIUM_MONTHLY = '29.90'
+  env.ASAAS_VALUE_PREMIUM_ANNUAL = '299'
 }
 
 function clearEnv() {
@@ -28,7 +44,7 @@ function clearEnv() {
     'ASAAS_VALUE_PREMIUM_MONTHLY',
     'ASAAS_VALUE_PREMIUM_ANNUAL',
   ]) {
-    delete process.env[key]
+    delete env[key]
   }
 }
 
@@ -67,10 +83,10 @@ describe('AsaasPaymentGateway', () => {
     it.each(['ASAAS_BASE_URL', 'ASAAS_API_KEY', 'ASAAS_WEBHOOK_TOKEN'])(
       'throws when %s is missing',
       async key => {
-        delete process.env[key]
-        await expect(
-          new AsaasPaymentGateway().cancelSubscription('sub_1'),
-        ).rejects.toThrow(`${key} env var is not set`)
+        delete env[key]
+        await expect(gateway().cancelSubscription('sub_1')).rejects.toThrow(
+          `${key} env var is not set`,
+        )
       },
     )
   })
@@ -78,7 +94,7 @@ describe('AsaasPaymentGateway', () => {
   describe('startCheckout', () => {
     it('creates a recurring payment link and returns the encoded reference', async () => {
       const mock = stub(() => jsonResponse({ url: 'https://pay/link' }))
-      const result = await new AsaasPaymentGateway().startCheckout(checkout)
+      const result = await gateway().startCheckout(checkout)
 
       expect(result).toEqual({
         url: 'https://pay/link',
@@ -94,7 +110,7 @@ describe('AsaasPaymentGateway', () => {
 
     it('sends the yearly cycle and annual value', async () => {
       const mock = stub(() => jsonResponse({ url: 'https://pay/link' }))
-      await new AsaasPaymentGateway().startCheckout({
+      await gateway().startCheckout({
         ...checkout,
         plan: 'premium',
         interval: 'annual',
@@ -107,43 +123,41 @@ describe('AsaasPaymentGateway', () => {
     })
 
     it('throws when no value is configured for the plan', async () => {
-      delete process.env.ASAAS_VALUE_PRO_MONTHLY
-      await expect(
-        new AsaasPaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/No Asaas value configured/)
+      delete env.ASAAS_VALUE_PRO_MONTHLY
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
+        /No Asaas value configured/,
+      )
     })
 
     it('refuses a non-numeric amount', async () => {
-      process.env.ASAAS_VALUE_PRO_MONTHLY = '14,90'
-      await expect(
-        new AsaasPaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/Invalid Asaas amount/)
+      env.ASAAS_VALUE_PRO_MONTHLY = '14,90'
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
+        /Invalid Asaas amount/,
+      )
     })
 
     it('refuses a non-positive amount', async () => {
-      process.env.ASAAS_VALUE_PRO_MONTHLY = '-5'
-      await expect(
-        new AsaasPaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/Invalid Asaas amount/)
+      env.ASAAS_VALUE_PRO_MONTHLY = '-5'
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
+        /Invalid Asaas amount/,
+      )
     })
 
     it('throws when Asaas rejects the request', async () => {
       stub(() => jsonResponse({}, false, 400))
-      await expect(
-        new AsaasPaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/Asaas checkout failed with status 400/)
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
+        /Asaas checkout failed with status 400/,
+      )
     })
 
     it('throws when the link has no url', async () => {
       stub(() => jsonResponse({}))
-      await expect(
-        new AsaasPaymentGateway().startCheckout(checkout),
-      ).rejects.toThrow(/no URL/)
+      await expect(gateway().startCheckout(checkout)).rejects.toThrow(/no URL/)
     })
   })
 
   describe('parseWebhook', () => {
-    const gw = () => new AsaasPaymentGateway()
+    const gw = () => gateway()
 
     it('rejects a bad token', async () => {
       await expect(gw().parseWebhook('{}', 'wrong')).rejects.toBeInstanceOf(
@@ -328,7 +342,7 @@ describe('AsaasPaymentGateway', () => {
   describe('createCustomer', () => {
     it('posts the customer and returns its id', async () => {
       const mock = stub(() => jsonResponse({ id: 'cus_1' }))
-      const id = await new AsaasPaymentGateway().createCustomer({
+      const id = await gateway().createCustomer({
         name: 'Gabriel',
         email: 'g@x.com',
         cpfCnpj: '11144477735',
@@ -347,7 +361,7 @@ describe('AsaasPaymentGateway', () => {
     it('throws when Asaas rejects the customer', async () => {
       stub(() => jsonResponse({}, false, 400))
       await expect(
-        new AsaasPaymentGateway().createCustomer({
+        gateway().createCustomer({
           name: 'G',
           email: null,
           cpfCnpj: '11144477735',
@@ -358,7 +372,7 @@ describe('AsaasPaymentGateway', () => {
     it('throws when the customer has no id', async () => {
       stub(() => jsonResponse({}))
       await expect(
-        new AsaasPaymentGateway().createCustomer({
+        gateway().createCustomer({
           name: 'G',
           email: null,
           cpfCnpj: '11144477735',
@@ -397,9 +411,7 @@ describe('AsaasPaymentGateway', () => {
 
     it('creates the subscription, finds the payment and returns the QR', async () => {
       pixStub()
-      const charge = await new AsaasPaymentGateway().createPixSubscription(
-        pixSub,
-      )
+      const charge = await gateway().createPixSubscription(pixSub)
       expect(charge).toEqual({
         subscriptionRef: 'sub_1',
         paymentId: 'pay_1',
@@ -412,7 +424,7 @@ describe('AsaasPaymentGateway', () => {
 
     it('sends billingType PIX with the right value, cycle and reference', async () => {
       const mock = pixStub()
-      await new AsaasPaymentGateway().createPixSubscription(pixSub)
+      await gateway().createPixSubscription(pixSub)
       const body = JSON.parse(
         (mock.mock.calls[0] as [string, RequestInit])[1].body as string,
       )
@@ -425,7 +437,7 @@ describe('AsaasPaymentGateway', () => {
 
     it('anchors the first charge today when there is no trial', async () => {
       const mock = pixStub()
-      await new AsaasPaymentGateway().createPixSubscription(pixSub)
+      await gateway().createPixSubscription(pixSub)
       const body = JSON.parse(
         (mock.mock.calls[0] as [string, RequestInit])[1].body as string,
       )
@@ -434,9 +446,10 @@ describe('AsaasPaymentGateway', () => {
 
     it('creates a Pix trial due when the trial ends, without fetching a QR', async () => {
       const mock = pixStub()
-      const handle = await new AsaasPaymentGateway().createPixTrialSubscription(
-        { ...pixSub, trialDays: 7 },
-      )
+      const handle = await gateway().createPixTrialSubscription({
+        ...pixSub,
+        trialDays: 7,
+      })
       expect(handle).toEqual({
         subscriptionRef: 'sub_1',
         reference: 'user-1|pro|monthly',
@@ -460,9 +473,7 @@ describe('AsaasPaymentGateway', () => {
         }
         return jsonResponse({ encodedImage: 'IMG', payload: 'CODE' })
       })
-      const charge = await new AsaasPaymentGateway().createPixSubscription(
-        pixSub,
-      )
+      const charge = await gateway().createPixSubscription(pixSub)
       expect(charge.expiresAt).toBeNull()
     })
 
@@ -472,9 +483,9 @@ describe('AsaasPaymentGateway', () => {
           ? jsonResponse({}, false, 400)
           : jsonResponse({}),
       )
-      await expect(
-        new AsaasPaymentGateway().createPixSubscription(pixSub),
-      ).rejects.toThrow(/Pix subscription failed with status 400/)
+      await expect(gateway().createPixSubscription(pixSub)).rejects.toThrow(
+        /Pix subscription failed with status 400/,
+      )
     })
 
     it('throws when there is no first payment yet', async () => {
@@ -487,9 +498,9 @@ describe('AsaasPaymentGateway', () => {
         }
         return jsonResponse({})
       })
-      await expect(
-        new AsaasPaymentGateway().createPixSubscription(pixSub),
-      ).rejects.toThrow(/no first payment yet/)
+      await expect(gateway().createPixSubscription(pixSub)).rejects.toThrow(
+        /no first payment yet/,
+      )
     })
 
     it('throws when the payments lookup fails', async () => {
@@ -502,9 +513,9 @@ describe('AsaasPaymentGateway', () => {
         }
         return jsonResponse({})
       })
-      await expect(
-        new AsaasPaymentGateway().createPixSubscription(pixSub),
-      ).rejects.toThrow(/payments lookup failed with status 500/)
+      await expect(gateway().createPixSubscription(pixSub)).rejects.toThrow(
+        /payments lookup failed with status 500/,
+      )
     })
 
     it('throws when the QR code is incomplete', async () => {
@@ -517,9 +528,9 @@ describe('AsaasPaymentGateway', () => {
         }
         return jsonResponse({ payload: 'CODE' })
       })
-      await expect(
-        new AsaasPaymentGateway().createPixSubscription(pixSub),
-      ).rejects.toThrow(/QR code is incomplete/)
+      await expect(gateway().createPixSubscription(pixSub)).rejects.toThrow(
+        /QR code is incomplete/,
+      )
     })
 
     it('throws when the QR lookup fails', async () => {
@@ -532,18 +543,18 @@ describe('AsaasPaymentGateway', () => {
         }
         return jsonResponse({}, false, 404)
       })
-      await expect(
-        new AsaasPaymentGateway().createPixSubscription(pixSub),
-      ).rejects.toThrow(/QR code lookup failed with status 404/)
+      await expect(gateway().createPixSubscription(pixSub)).rejects.toThrow(
+        /QR code lookup failed with status 404/,
+      )
     })
 
     it('throws when the subscription has no id', async () => {
       stub(url =>
         url.endsWith('/v3/subscriptions') ? jsonResponse({}) : jsonResponse({}),
       )
-      await expect(
-        new AsaasPaymentGateway().createPixSubscription(pixSub),
-      ).rejects.toThrow(/subscription has no id/)
+      await expect(gateway().createPixSubscription(pixSub)).rejects.toThrow(
+        /subscription has no id/,
+      )
     })
   })
 
@@ -574,9 +585,7 @@ describe('AsaasPaymentGateway', () => {
 
     it('creates a CREDIT_CARD subscription and returns the reference', async () => {
       const mock = stub(() => jsonResponse({ id: 'sub_9' }))
-      const result = await new AsaasPaymentGateway().createCardSubscription(
-        cardSub,
-      )
+      const result = await gateway().createCardSubscription(cardSub)
       expect(result).toEqual({
         subscriptionRef: 'sub_9',
         reference: 'user-1|premium|annual',
@@ -594,7 +603,7 @@ describe('AsaasPaymentGateway', () => {
 
     it('holds the first card charge until the trial ends', async () => {
       const mock = stub(() => jsonResponse({ id: 'sub_9' }))
-      await new AsaasPaymentGateway().createCardSubscription({
+      await gateway().createCardSubscription({
         ...cardSub,
         trialDays: 7,
       })
@@ -607,23 +616,23 @@ describe('AsaasPaymentGateway', () => {
 
     it('throws when the card subscription is refused', async () => {
       stub(() => jsonResponse({}, false, 402))
-      await expect(
-        new AsaasPaymentGateway().createCardSubscription(cardSub),
-      ).rejects.toThrow(/card subscription failed with status 402/)
+      await expect(gateway().createCardSubscription(cardSub)).rejects.toThrow(
+        /card subscription failed with status 402/,
+      )
     })
 
     it('throws when the subscription has no id', async () => {
       stub(() => jsonResponse({}))
-      await expect(
-        new AsaasPaymentGateway().createCardSubscription(cardSub),
-      ).rejects.toThrow(/subscription has no id/)
+      await expect(gateway().createCardSubscription(cardSub)).rejects.toThrow(
+        /subscription has no id/,
+      )
     })
   })
 
   describe('cancelSubscription', () => {
     it('deletes the subscription', async () => {
       const mock = stub(() => jsonResponse({}, true, 200))
-      await new AsaasPaymentGateway().cancelSubscription('sub_1')
+      await gateway().cancelSubscription('sub_1')
       const [url, init] = mock.mock.calls[0] as [string, RequestInit]
       expect(url).toBe(`${BASE}/v3/subscriptions/sub_1`)
       expect(init.method).toBe('DELETE')
@@ -632,15 +641,15 @@ describe('AsaasPaymentGateway', () => {
     it('treats a 404 as already gone', async () => {
       stub(() => jsonResponse({}, false, 404))
       await expect(
-        new AsaasPaymentGateway().cancelSubscription('sub_1'),
+        gateway().cancelSubscription('sub_1'),
       ).resolves.toBeUndefined()
     })
 
     it('throws on other failures', async () => {
       stub(() => jsonResponse({}, false, 500))
-      await expect(
-        new AsaasPaymentGateway().cancelSubscription('sub_1'),
-      ).rejects.toThrow(/Asaas cancel failed with status 500/)
+      await expect(gateway().cancelSubscription('sub_1')).rejects.toThrow(
+        /Asaas cancel failed with status 500/,
+      )
     })
   })
 })

@@ -27,6 +27,8 @@ import {
   createAgentRunner,
   createPairingGuessLimiter,
   createPendingActionStore,
+  type AssistantModelConfig,
+  type UpstashConfig,
 } from '@lifedeck/infrastructure'
 import { isFeatureEnabled } from '@/server/api/features'
 import { assistantTracer } from '@/server/assistant-tracer'
@@ -36,6 +38,8 @@ import { type BookingContainer } from '@/server/booking-container'
 type ToolDependencies = Parameters<typeof makeAssistantTools>[0]
 
 export type AssistantDependencies = {
+  models: AssistantModelConfig
+  redis: UpstashConfig
   users: UserRepository
   channelIdentities: ChannelIdentityRepository
   conversations: ConversationStore
@@ -62,6 +66,8 @@ export type AssistantDependencies = {
 }
 
 export function buildAssistant({
+  models,
+  redis,
   users,
   channelIdentities,
   conversations,
@@ -105,9 +111,10 @@ export function buildAssistant({
         bookingSeries: booking.series,
       }),
     }),
+    models,
     {
       disabled: isFeatureEnabled('booking') ? [] : ['booking'],
-      pendingActions: createPendingActionStore(),
+      pendingActions: createPendingActionStore(redis),
       tracer: assistantTracer,
     },
   )
@@ -141,7 +148,7 @@ export function buildAssistant({
       messaging,
       clock,
       whatsappSession,
-      pairingGuesses: createPairingGuessLimiter(),
+      pairingGuesses: createPairingGuessLimiter(redis),
     }),
     handleInAppMessage: makeHandleInAppMessage(turn),
   }

@@ -1,6 +1,7 @@
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
 import { log } from '@/server/api/logger'
+import { appConfig } from '@/server/config'
 
 type WindowSpec = `${number} s`
 
@@ -105,8 +106,7 @@ function getLimiter(config: LimiterConfig): Ratelimit | null {
   if (cached !== undefined) {
     return cached
   }
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  const { url, token } = appConfig().redis
   if (!url || !token) {
     limiters.set(config.prefix, null)
     return null

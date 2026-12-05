@@ -7,42 +7,35 @@ import {
 
 const PREFIX = 'enc:v1:'
 
-function key(): Buffer | null {
-  const raw = process.env.CALENDAR_TOKEN_KEY?.trim()
-  if (!raw) {
-    return null
-  }
-  // Derive a fixed 32-byte key from an arbitrary-length secret.
-  return createHash('sha256').update(raw).digest()
+export type TokenCipher = {
+  encrypt(plain: string): string
+  decrypt(value: string): string
 }
 
-export function encryptToken(plain: string): string {
-  const k = key()
-  if (!k) {
-    // Fail closed in production: never silently persist tokens in cleartext.
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error(
-        'CALENDAR_TOKEN_KEY is required to store calendar tokens in production.',
-      )
-    }
-    return plain
+export type TokenCipherOptions = { key?: string; required: boolean }
+
+function encrypt(plain: string, k: Buffer | null, required: boolean): string {
+  if (k) {
+    const iv = randomBytes(12)
+    const cipher = createCipheriv('aes-256-gcm', k, iv)
+    const ciphertext = Buffer.concat([
+      cipher.update(plain, 'utf8'),
+      cipher.final(),
+    ])
+    const tag = cipher.getAuthTag()
+    return `${PREFIX}${iv.toString('base64')}:${tag.toString('base64')}:${ciphertext.toString('base64')}`
   }
-  const iv = randomBytes(12)
-  const cipher = createCipheriv('aes-256-gcm', k, iv)
-  const ciphertext = Buffer.concat([
-    cipher.update(plain, 'utf8'),
-    cipher.final(),
-  ])
-  const tag = cipher.getAuthTag()
-  return `${PREFIX}${iv.toString('base64')}:${tag.toString('base64')}:${ciphertext.toString('base64')}`
+  // Fail closed in production: never silently persist tokens in cleartext.
+  if (required) {
+    throw new Error(
+      'CALENDAR_TOKEN_KEY is required to store calendar tokens in production.',
+    )
+  }
+  return plain
 }
 
-export function decryptToken(value: string): string {
-  if (!value.startsWith(PREFIX)) {
-    return value
-  }
-  const k = key()
-  if (!k) {
+function decrypt(value: string, k: Buffer | null): string {
+  if (!k || !value.startsWith(PREFIX)) {
     return value
   }
   const [ivB, tagB, ctB] = value.slice(PREFIX.length).split(':')
@@ -60,4 +53,14 @@ export function decryptToken(value: string): string {
     decipher.final(),
   ])
   return plain.toString('utf8')
+}
+
+export function createTokenCipher(options: TokenCipherOptions): TokenCipher {
+  const raw = options.key?.trim()
+  // Derive a fixed 32-byte key from an arbitrary-length secret.
+  const k = raw ? createHash('sha256').update(raw).digest() : null
+  return {
+    encrypt: plain => encrypt(plain, k, options.required),
+    decrypt: value => decrypt(value, k),
+  }
 }

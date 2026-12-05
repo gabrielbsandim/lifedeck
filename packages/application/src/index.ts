@@ -398,17 +398,17 @@ export type {
   RecordedAction,
 } from '@/ports/conversation-store'
 export type { TurnLock, ReleaseTurnLock } from '@/ports/turn-lock'
-export { InMemoryTurnLock } from '@/testing/in-memory-turn-lock'
+export { InMemoryTurnLock } from '@/fallback/in-memory-turn-lock'
 export type { PairingGuessLimiter } from '@/ports/pairing-guess-limiter'
 export {
   InMemoryPairingGuessLimiter,
   MAX_PAIRING_MISSES,
-} from '@/testing/in-memory-pairing-guess-limiter'
+} from '@/fallback/in-memory-pairing-guess-limiter'
 export type {
   PendingAction,
   PendingActionStore,
 } from '@/ports/pending-action-store'
-export { InMemoryPendingActionStore } from '@/testing/in-memory-pending-action-store'
+export { InMemoryPendingActionStore } from '@/fallback/in-memory-pending-action-store'
 export {
   CONFIRMATION_TTL_MS,
   CONFIRMED_TOOLS,
@@ -458,7 +458,7 @@ export type {
 } from '@/ports/messaging-channel'
 export type { Transcriber } from '@/ports/transcriber'
 export type { VisionReader } from '@/ports/vision-reader'
-export { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
+export { InMemoryConversationStore } from '@/fallback/in-memory-conversation-store'
 export type { NotificationRepository } from '@/ports/notification-repository'
 export type { PushDeviceRepository } from '@/ports/push-device-repository'
 export type { SessionRevocationStore } from '@/ports/session-revocation-store'

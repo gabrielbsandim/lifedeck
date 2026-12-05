@@ -14,6 +14,7 @@ import {
   releaseMessageClaim,
 } from '@/server/api/whatsapp-dedup'
 import { withRequestId } from '@/server/api/request-context'
+import { appConfig } from '@/server/config'
 
 // Inbound webhook when WhatsApp is routed through the Abracode gateway. Abracode
 // registers this endpoint via its API (no hub.challenge handshake), POSTs a
@@ -31,7 +32,7 @@ async function handlePost(request: Request) {
     if (!isFeatureEnabled('whatsapp')) {
       return new NextResponse(null, { status: 404 })
     }
-    const secret = process.env.ABRACODE_WEBHOOK_SECRET ?? ''
+    const secret = appConfig().whatsapp.abracodeWebhookSecret ?? ''
     const rawBody = await request.text()
     const signature = request.headers.get('x-abracode-signature')
     if (!verifyWhatsAppSignature(rawBody, signature, secret)) {

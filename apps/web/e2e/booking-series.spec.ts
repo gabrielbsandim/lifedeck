@@ -14,6 +14,7 @@ import {
   PrismaBookingServiceRepository,
   PrismaUserRepository,
   prisma,
+  createTokenCipher,
 } from '@lifedeck/infrastructure'
 
 // Runs with FEATURES_V2 and FEATURE_BOOKING on (see playwright.config.ts).
@@ -164,7 +165,10 @@ test('a host books a weekly series for a client and cancels it whole', async ({
   await page.getByRole('button', { name: 'Publish page' }).click()
   await expect(page.getByText('Your booking link')).toBeVisible()
 
-  await new PrismaBookingClientRepository(prisma).save(
+  await new PrismaBookingClientRepository(
+    prisma,
+    createTokenCipher({ key: process.env.CALENDAR_TOKEN_KEY, required: false }),
+  ).save(
     BookingClient.create({
       id: asEntityId(randomUUID()),
       ownerId: hostId,

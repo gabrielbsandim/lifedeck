@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from 'jose'
 import { isSessionCurrent } from '@/server/session/session-validity'
+import { appConfig } from '@/server/config'
 
 export const SESSION_COOKIE = 'lifedeck_session'
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7
@@ -13,7 +14,7 @@ type CookieOptions = {
 }
 
 function getSecret(): Uint8Array {
-  const secret = process.env.AUTH_SECRET
+  const secret = appConfig().auth.secret
   if (!secret) {
     throw new Error('AUTH_SECRET is not configured.')
   }

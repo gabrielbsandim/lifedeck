@@ -24,6 +24,8 @@ import {
   AsaasPaymentGateway,
   PlanEntitlementService,
   StripePaymentGateway,
+  type StripeSettings,
+  type AsaasSettings,
 } from '@lifedeck/infrastructure'
 
 export type BillingDependencies = {
@@ -36,9 +38,13 @@ export type BillingDependencies = {
   featureTrials: FeatureTrialRepository
   ids: IdGenerator
   clock: Clock
+  stripe: StripeSettings
+  asaas: AsaasSettings
 }
 
 export function buildBilling({
+  stripe,
+  asaas,
   users,
   subscriptions,
   checkoutIntents,
@@ -49,10 +55,10 @@ export function buildBilling({
   ids,
   clock,
 }: BillingDependencies) {
-  const asaasGateway = new AsaasPaymentGateway()
+  const asaasGateway = new AsaasPaymentGateway(asaas)
   const gateways = {
     asaas: asaasGateway,
-    stripe: new StripePaymentGateway(),
+    stripe: new StripePaymentGateway(stripe),
   }
   const resolvePlan = makeResolvePlanFromSubscription({ subscriptions, clock })
   const entitlements: EntitlementService = new PlanEntitlementService(

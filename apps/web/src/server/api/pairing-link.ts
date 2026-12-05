@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { appConfig } from '@/server/config'
 
 export const pairingRequestSchema = z.object({
   // Optional: the same-device flow pairs by code alone, with no phone entry.
@@ -13,7 +14,7 @@ export const pairingRequestSchema = z.object({
  * in the user's language instead of a bare code.
  */
 export function whatsappBotNumber(): string | null {
-  const bot = process.env.WHATSAPP_BOT_NUMBER?.replace(/\D/g, '')
+  const bot = appConfig().whatsapp.botNumber?.replace(/\D/g, '')
   return bot ? bot : null
 }
 

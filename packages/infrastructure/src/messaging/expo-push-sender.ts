@@ -106,8 +106,6 @@ export class ExpoPushSender implements PushSender {
 
 // Expo accepts unauthenticated sends by default, so the token is optional: it is
 // only required once the Expo account turns on enhanced push security.
-export function createPushSender(): PushSender {
-  return new ExpoPushSender({
-    accessToken: process.env.EXPO_ACCESS_TOKEN?.trim() || undefined,
-  })
+export function createPushSender(accessToken?: string): PushSender {
+  return new ExpoPushSender({ accessToken })
 }

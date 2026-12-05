@@ -14,7 +14,7 @@ import {
   type BookingMeeting,
   type DayWindow,
 } from '@lifedeck/domain'
-import { decryptToken, encryptToken } from '@/crypto/token-cipher'
+import type { TokenCipher } from '@/crypto/token-cipher'
 
 export type BookingPageRecord = {
   id: string
@@ -109,25 +109,27 @@ export type BookingClientRecord = {
 
 export function toDomainBookingClient(
   record: BookingClientRecord,
+  cipher: TokenCipher,
 ): BookingClient {
   return BookingClient.restore({
     ...record,
     id: asEntityId(record.id),
     ownerId: asEntityId(record.ownerId),
     // A row written before notes were encrypted has no prefix and reads as is.
-    notes: record.notes === null ? null : decryptToken(record.notes),
+    notes: record.notes === null ? null : cipher.decrypt(record.notes),
   })
 }
 
 export function toBookingClientRecord(
   client: BookingClient,
+  cipher: TokenCipher,
 ): BookingClientRecord {
   const props = client.toJSON()
   // A host can write health or personal details here, so it never rests in
   // plain text.
   return {
     ...props,
-    notes: props.notes === null ? null : encryptToken(props.notes),
+    notes: props.notes === null ? null : cipher.encrypt(props.notes),
   }
 }
 
@@ -168,7 +170,10 @@ function readMeeting(record: BookingRecord): BookingMeeting | null {
   }
 }
 
-export function toDomainBooking(record: BookingRecord): Booking {
+export function toDomainBooking(
+  record: BookingRecord,
+  cipher: TokenCipher,
+): Booking {
   const { status, source } = record
   if (!isBookingStatus(status) || !isBookingSource(source)) {
     throw new Error(`Booking ${record.id} has status ${status}/${source}.`)
@@ -191,17 +196,20 @@ export function toDomainBooking(record: BookingRecord): Booking {
         ? null
         : asEntityId(record.calendarEventId),
     seriesId: record.seriesId === null ? null : asEntityId(record.seriesId),
-    note: record.note === null ? null : decryptToken(record.note),
+    note: record.note === null ? null : cipher.decrypt(record.note),
     status,
     source,
   })
 }
 
-export function toBookingRecord(booking: Booking): BookingRecord {
+export function toBookingRecord(
+  booking: Booking,
+  cipher: TokenCipher,
+): BookingRecord {
   const { meeting, ...props } = booking.toJSON()
   return {
     ...props,
-    note: props.note === null ? null : encryptToken(props.note),
+    note: props.note === null ? null : cipher.encrypt(props.note),
     meetingProvider: meeting?.provider ?? null,
     meetingExternalId: meeting?.externalId ?? null,
     meetingUrl: meeting?.joinUrl ?? null,

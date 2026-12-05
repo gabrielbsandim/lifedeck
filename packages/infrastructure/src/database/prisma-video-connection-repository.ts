@@ -7,7 +7,7 @@ import {
 } from '@lifedeck/domain'
 import type { VideoConnectionRepository } from '@lifedeck/application'
 import type { PrismaClient } from '@prisma/client'
-import { decryptToken, encryptToken } from '@/crypto/token-cipher'
+import type { TokenCipher } from '@/crypto/token-cipher'
 
 type VideoConnectionRow = {
   id: string
@@ -26,6 +26,7 @@ type VideoConnectionRow = {
 // key) reads as absent, so the host reconnects instead of every booking failing.
 export function toDomainVideoConnection(
   row: VideoConnectionRow,
+  cipher: TokenCipher,
 ): VideoConnection | null {
   if (!isVideoProvider(row.provider)) {
     return null
@@ -36,8 +37,8 @@ export function toDomainVideoConnection(
       id: asEntityId(row.id),
       ownerId: asEntityId(row.ownerId),
       provider: row.provider,
-      accessToken: decryptToken(row.accessToken),
-      refreshToken: decryptToken(row.refreshToken),
+      accessToken: cipher.decrypt(row.accessToken),
+      refreshToken: cipher.decrypt(row.refreshToken),
     })
   } catch {
     return null
@@ -47,13 +48,16 @@ export function toDomainVideoConnection(
 export class PrismaVideoConnectionRepository
   implements VideoConnectionRepository
 {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly cipher: TokenCipher,
+  ) {}
 
   async save(connection: VideoConnection): Promise<void> {
     const { id, ownerId, provider, createdAt, ...props } = connection.toJSON()
     const secrets = {
-      accessToken: encryptToken(props.accessToken),
-      refreshToken: encryptToken(props.refreshToken),
+      accessToken: this.cipher.encrypt(props.accessToken),
+      refreshToken: this.cipher.encrypt(props.refreshToken),
     }
     await this.prisma.videoConnection.upsert({
       where: { id },
@@ -69,7 +73,7 @@ export class PrismaVideoConnectionRepository
     const row = await this.prisma.videoConnection.findUnique({
       where: { ownerId_provider: { ownerId, provider } },
     })
-    return row ? toDomainVideoConnection(row) : null
+    return row ? toDomainVideoConnection(row, this.cipher) : null
   }
 
   async findByExternalAccount(
@@ -79,7 +83,7 @@ export class PrismaVideoConnectionRepository
     const row = await this.prisma.videoConnection.findFirst({
       where: { provider, externalAccountId },
     })
-    return row ? toDomainVideoConnection(row) : null
+    return row ? toDomainVideoConnection(row, this.cipher) : null
   }
 
   async listByOwner(ownerId: EntityId): Promise<VideoConnection[]> {
@@ -88,7 +92,7 @@ export class PrismaVideoConnectionRepository
       orderBy: { createdAt: 'asc' },
     })
     return rows
-      .map(toDomainVideoConnection)
+      .map(row => toDomainVideoConnection(row, this.cipher))
       .filter((item): item is VideoConnection => item !== null)
   }
 
