@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ForbiddenError } from '@lifedeck/application'
 
 const booking = {
   getSetup: vi.fn(),
@@ -31,11 +32,13 @@ const bookingSeries = {
 const entitlementsFor = vi.fn()
 const getUserIdFromRequest = vi.fn()
 const revalidateTag = vi.fn()
+const recordAudit = vi.fn()
 
 vi.mock('@/server/container', () => ({
   getContainer: () => ({
     booking: { ...booking, series: bookingSeries },
     entitlements: { for: entitlementsFor },
+    recordAudit: (...args: unknown[]) => recordAudit(...args),
   }),
 }))
 
@@ -263,5 +266,15 @@ describe('booking trial route', () => {
 
     vi.stubEnv('FEATURE_BOOKING', 'false')
     expect((await trial.GET(call('GET', '/trial'))).status).toBe(404)
+  })
+
+  it('records a signed-in caller the use case refused', async () => {
+    booking.startTrial.mockRejectedValueOnce(new ForbiddenError('trial'))
+
+    expect((await trial.POST(call('POST', '/trial'))).status).toBe(403)
+    expect(recordAudit).toHaveBeenCalledWith('access.denied', {
+      userId: 'user-1',
+      metadata: { method: 'POST', path: '/api/v1/booking/trial' },
+    })
   })
 })

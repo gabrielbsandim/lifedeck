@@ -1,31 +1,19 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
-import { requireScope } from '@/server/api/authenticate'
-import { requireFeature } from '@/server/api/entitlement-guard'
+import { ok } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 import type { BookingContainer } from '@/server/booking-container'
 import { withRequestId } from '@/server/api/request-context'
 
 // Outside hostBookingRoute on purpose: a user without the entitlement is exactly
 // who reads and starts the trial.
-async function trialRoute(
+function trialRoute(
   request: Request,
   scope: 'booking:read' | 'booking:write',
   run: (booking: BookingContainer, userId: string) => Promise<unknown>,
 ): Promise<Response> {
-  try {
-    const gate = requireFeature('booking')
-    if (gate) {
-      return gate
-    }
-    const auth = await requireScope(request, scope)
-    if (auth instanceof NextResponse) {
-      return auth
-    }
-    return ok(await run(getContainer().booking, auth.userId))
-  } catch (error) {
-    return handleError(error)
-  }
+  return route(request, { feature: 'booking', auth: scope }, async userId =>
+    ok(await run(getContainer().booking, userId)),
+  )
 }
 
 async function handleGet(request: Request) {
