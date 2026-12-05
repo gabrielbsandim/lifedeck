@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { getUserIdFromRequest } from '@/server/session/session'
 import { isFeatureEnabled } from '@/server/api/features'
 import {
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       await container.consumeCredits(userId, 'listGeneration')
     }
     try {
-      const body = await request.json()
+      const body = await readJson(request)
       const draft = await container.generateList(body)
       return ok(draft)
     } catch (error) {

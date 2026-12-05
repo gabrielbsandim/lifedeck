@@ -5,6 +5,7 @@ import {
   type GeneratedTask,
   type GenerationBrief,
 } from '@/dtos/ai-dto'
+import { ModelOutputError } from '@/errors/use-case-error'
 import type { ListGenerator } from '@/ports/list-generator'
 
 const MAX_DRAFT_TASKS = 60
@@ -26,7 +27,11 @@ export function makeGenerateList({ generator }: Dependencies) {
     const brief = generationBriefSchema.parse(input)
 
     const raw = await generator.generate(brief)
-    const plan = generatedPlanSchema.parse(raw)
+    const parsed = generatedPlanSchema.safeParse(raw)
+    if (!parsed.success) {
+      throw new ModelOutputError()
+    }
+    const plan = parsed.data
 
     const ordered: GeneratedTask[] = [
       ...plan.tasks,

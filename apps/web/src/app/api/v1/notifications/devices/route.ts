@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { getUserIdFromRequest } from '@/server/session/session'
 
 // Registers the phone that is signed in as this user for push notifications.
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     if (!userId) {
       return fail('UNAUTHORIZED', 'Authentication required.', 401)
     }
-    const body = await request.json()
+    const body = await readJson(request)
     await getContainer().registerPushDevice(userId, body)
     return ok({ registered: true })
   } catch (error) {
@@ -27,7 +27,7 @@ export async function DELETE(request: Request) {
     if (!userId) {
       return fail('UNAUTHORIZED', 'Authentication required.', 401)
     }
-    const body = await request.json()
+    const body = await readJson(request)
     await getContainer().unregisterPushDevice(userId, body)
     return ok({ registered: false })
   } catch (error) {

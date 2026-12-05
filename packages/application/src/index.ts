@@ -50,6 +50,8 @@ export type {
   CompletionTotals,
 } from '@/ports/analytics-repository'
 export {
+  ApplicationError,
+  ModelOutputError,
   NotFoundError,
   ForbiddenError,
   QuotaExceededError,

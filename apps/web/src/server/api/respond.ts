@@ -1,13 +1,8 @@
 import { NextResponse } from 'next/server'
 import * as Sentry from '@sentry/nextjs'
 import { ZodError } from 'zod'
-import { ValidationError } from '@lifedeck/domain'
-import {
-  ForbiddenError,
-  NotFoundError,
-  QuotaExceededError,
-  SlotTakenError,
-} from '@lifedeck/application'
+import { DomainError } from '@lifedeck/domain'
+import { ApplicationError } from '@lifedeck/application'
 import { log } from '@/server/api/logger'
 
 export type ApiErrorBody = {
@@ -56,30 +51,62 @@ export function fail(
   )
 }
 
+// The request body is not JSON at all, which is the caller's mistake and not
+// a server fault. Raised by readJson so a parser failure deeper in the stack
+// (a provider answering with HTML) still surfaces as a 500.
+export class MalformedJsonError extends ApplicationError {
+  readonly code = 'MALFORMED_JSON'
+
+  constructor() {
+    super('The request body is not valid JSON.')
+  }
+}
+
+// Typed like request.json() on purpose: the use cases parse their own input.
+export async function readJson(request: Request): ReturnType<Request['json']> {
+  try {
+    return await request.json()
+  } catch {
+    throw new MalformedJsonError()
+  }
+}
+
+// One row per error code. A code missing here is a server fault by default,
+// so a new error type cannot leak as a 4xx without a decision.
+const STATUS_BY_CODE: Record<string, number> = {
+  MALFORMED_JSON: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  SLOT_TAKEN: 409,
+  VALIDATION_ERROR: 422,
+  UNSUPPORTED_ACCOUNT: 422,
+  QUOTA_EXCEEDED: 429,
+  MODEL_OUTPUT_INVALID: 502,
+  MEDIA_UNAVAILABLE: 503,
+}
+
+function knownFailure(error: unknown): NextResponse<ApiErrorBody> | null {
+  if (!(error instanceof ApplicationError || error instanceof DomainError)) {
+    return null
+  }
+  const status = STATUS_BY_CODE[error.code]
+  if (status === undefined) {
+    return null
+  }
+  const details = error instanceof ApplicationError ? error.details : undefined
+  return fail(error.code, error.message, status, details)
+}
+
 export function handleError(error: unknown): NextResponse<ApiErrorBody> {
   if (error instanceof ZodError) {
     return fail('VALIDATION_ERROR', 'Invalid request payload.', 422, {
       issues: error.issues,
     })
   }
-  if (error instanceof ValidationError) {
-    return fail('VALIDATION_ERROR', error.message, 422)
-  }
-  if (error instanceof NotFoundError) {
-    return fail('NOT_FOUND', error.message, 404)
-  }
-  if (error instanceof ForbiddenError) {
-    return fail('FORBIDDEN', error.message, 403)
-  }
-  if (error instanceof SlotTakenError) {
-    return fail('SLOT_TAKEN', error.message, 409)
-  }
-  if (error instanceof QuotaExceededError) {
-    return fail('QUOTA_EXCEEDED', error.message, 429, {
-      window: error.window,
-      limit: error.limit,
-      used: error.used,
-    })
+  const known = knownFailure(error)
+  if (known) {
+    return known
   }
   Sentry.captureException(error)
   log('error', 'Unhandled API error', {

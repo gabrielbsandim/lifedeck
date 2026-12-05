@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
+import { handleError, ok, readJson } from '@/server/api/respond'
 import { requireScope } from '@/server/api/authenticate'
 
 export async function PATCH(
@@ -13,7 +13,7 @@ export async function PATCH(
       return auth
     }
     const { id } = await params
-    const body = await request.json()
+    const body = await readJson(request)
     const habit = await getContainer().updateHabit(auth.userId, id, body)
     return ok(habit)
   } catch (error) {

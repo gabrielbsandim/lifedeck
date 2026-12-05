@@ -1,6 +1,6 @@
 import { checkoutRequestSchema } from '@lifedeck/application'
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { requireFeature } from '@/server/api/entitlement-guard'
 import { getUserIdFromRequest } from '@/server/session/session'
 import { siteUrl } from '@/lib/site'
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     if (!userId) {
       return fail('UNAUTHORIZED', 'No active session.', 401)
     }
-    const body = checkoutRequestSchema.parse(await request.json())
+    const body = checkoutRequestSchema.parse(await readJson(request))
     const container = getContainer()
     const user = await container.getUser(userId)
     const base = siteUrl()

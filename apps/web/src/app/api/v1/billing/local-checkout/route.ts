@@ -1,6 +1,6 @@
 import { localCheckoutRequestSchema } from '@lifedeck/application'
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { tooManyRequests } from '@/server/api/auth-guard'
 import { checkCheckoutRateLimit } from '@/server/api/rate-limit'
 import { requireFeature } from '@/server/api/entitlement-guard'
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (!limit.ok) {
       return tooManyRequests(limit)
     }
-    const body = localCheckoutRequestSchema.parse(await request.json())
+    const body = localCheckoutRequestSchema.parse(await readJson(request))
     const result = await getContainer().startLocalCheckout({
       ...body,
       userId,

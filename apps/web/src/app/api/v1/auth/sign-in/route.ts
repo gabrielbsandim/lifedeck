@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, okSession } from '@/server/api/respond'
+import { handleError, okSession, readJson } from '@/server/api/respond'
 import {
   enforceAuthRateLimit,
   enforceIdentityRateLimit,
@@ -14,7 +14,7 @@ import {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
+    const body = await readJson(request)
     const email =
       typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
     // The second budget counts the account across every IP, so spreading the

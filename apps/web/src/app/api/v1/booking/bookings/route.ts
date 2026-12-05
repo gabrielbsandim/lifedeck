@@ -1,4 +1,4 @@
-import { ok } from '@/server/api/respond'
+import { ok, readJson } from '@/server/api/respond'
 import { hostBookingRoute, searchQuery } from '@/server/api/booking-route'
 import type { ListBookingsQuery } from '@lifedeck/application'
 
@@ -16,6 +16,6 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   return hostBookingRoute(request, 'booking:write', async (booking, userId) =>
-    ok(await booking.createForClient(userId, await request.json()), 201),
+    ok(await booking.createForClient(userId, await readJson(request)), 201),
   )
 }

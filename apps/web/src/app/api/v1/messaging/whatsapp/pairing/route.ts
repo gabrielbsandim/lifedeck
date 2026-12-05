@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { tooManyRequests } from '@/server/api/auth-guard'
 import { checkPairingRateLimit } from '@/server/api/rate-limit'
 import { requireFeature } from '@/server/api/entitlement-guard'
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     if (!limit.ok) {
       return tooManyRequests(limit)
     }
-    const { phone } = pairingRequestSchema.parse(await request.json())
+    const { phone } = pairingRequestSchema.parse(await readJson(request))
     const result = await getContainer().startWhatsappPairing(userId, phone)
     if (result.status === 'pending') {
       return ok({

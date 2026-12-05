@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok, okPage } from '@/server/api/respond'
+import { handleError, ok, okPage, readJson } from '@/server/api/respond'
 import { requireScope } from '@/server/api/authenticate'
 import { parsePageParams } from '@/server/api/pagination'
 
@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     if (auth instanceof NextResponse) {
       return auth
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const definition = await getContainer().createRecurringTask(
       auth.userId,
       body,

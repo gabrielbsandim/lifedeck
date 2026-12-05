@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
+import { handleError, ok, readJson } from '@/server/api/respond'
 import { requireScope } from '@/server/api/authenticate'
 
 export async function POST(request: Request) {
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     if (auth instanceof NextResponse) {
       return auth
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const task = await getContainer().createTask(auth.userId, body)
     return ok(task, 201)
   } catch (error) {

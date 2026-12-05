@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { fail, handleError, okSession } from '@/server/api/respond'
+import { fail, handleError, okSession, readJson } from '@/server/api/respond'
 import { enforceAuthRateLimit } from '@/server/api/auth-guard'
 import { claimNativeAuthCode } from '@/server/session/native-auth'
 import { readSessionToken } from '@/server/session/session'
@@ -9,7 +9,7 @@ import { readSessionToken } from '@/server/session/session'
 // the real session token. The code is consumed on read, so a replay fails.
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as { code?: unknown }
+    const body = (await readJson(request)) as { code?: unknown }
     const code = typeof body.code === 'string' ? body.code.trim() : ''
     if (!code) {
       return fail('VALIDATION_ERROR', 'A code is required.', 422)

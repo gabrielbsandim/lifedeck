@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
+import { handleError, ok, readJson } from '@/server/api/respond'
 import { requireScope } from '@/server/api/authenticate'
 import {
   requireEntitlement,
@@ -28,7 +28,10 @@ export async function POST(request: Request) {
     if (premium) {
       return premium
     }
-    const body = (await request.json()) as { email?: unknown; apiKey?: unknown }
+    const body = (await readJson(request)) as {
+      email?: unknown
+      apiKey?: unknown
+    }
     const result = await getContainer().connectCalendarWithCredentials(
       auth.userId,
       {
