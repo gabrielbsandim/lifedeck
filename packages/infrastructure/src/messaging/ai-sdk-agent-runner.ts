@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { generateText, stepCountIs, tool, type LanguageModel } from 'ai'
 import type { ModelMessage } from 'ai'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
@@ -89,10 +89,10 @@ const MUTATION_TOOLS = new Set<string>([
 
 type ToolResultLike = { toolName: string; input: unknown; output: unknown }
 
-// First-person "I did it" verbs in the three languages the assistant speaks,
-// compared with accents stripped. Deliberately only unambiguous past forms: the
-// point is to catch a confirmation of work that never happened, not to police
-// wording.
+// First-person "I did it" verbs in the three languages the assistant speaks.
+// Deliberately only unambiguous past forms: the point is to catch a
+// confirmation of work that never happened, not to police wording.
+// Portuguese and English are compared with accents stripped.
 const ACTION_CLAIM_WORDS = [
   // pt
   'registrei',
@@ -119,20 +119,6 @@ const ACTION_CLAIM_WORDS = [
   'completei',
   'coloquei',
   'inclui',
-  // es
-  'registre',
-  'marque',
-  'anadi',
-  'agregue',
-  'cree',
-  'agende',
-  'actualice',
-  'guarde',
-  'anote',
-  'elimine',
-  'borre',
-  'cancele',
-  'renombre',
   // en
   'added',
   'created',
@@ -152,6 +138,44 @@ const ACTION_CLAIM_WORDS = [
 ]
 
 const ACTION_CLAIM = new RegExp(`\\b(${ACTION_CLAIM_WORDS.join('|')})\\b`)
+
+// "Não apaguei nada" and "I haven't deleted anything" deny an action. Reading
+// them as claims sent an honest refusal through the corrective retry.
+const NEGATED_CLAIM = new RegExp(
+  `(\\bnao|\\bnot|n't|\\bnever|\\bnunca)\\s+(\\w+\\s+){0,2}(${ACTION_CLAIM_WORDS.join('|')})\\b`,
+  'g',
+)
+
+// Spanish keeps its accent: without it "cancelé" is the Portuguese "cancele" of
+// "quer que eu cancele?", and every question asking to confirm read as a claim.
+const SPANISH_CLAIM_WORDS = [
+  'registré',
+  'marqué',
+  'añadí',
+  'agregué',
+  'creé',
+  'agendé',
+  'actualicé',
+  'guardé',
+  'anoté',
+  'eliminé',
+  'borré',
+  'cancelé',
+  'renombré',
+]
+
+const SPANISH_CLAIM = new RegExp(
+  `(?<!\\p{L})(${SPANISH_CLAIM_WORDS.join('|')})(?!\\p{L})`,
+  'u',
+)
+
+const ACTION_LOG_ECHO = /\s*\[Action log:[^\]]*\]/gi
+
+// The model sometimes copies the action log it reads in history into its own
+// reply, which would show tool names and ids to the user.
+export function stripActionLog(text: string): string {
+  return text.replace(ACTION_LOG_ECHO, '').trim()
+}
 
 /** Every tool the model actually ran this turn, in call order. */
 export function collectToolNames(
@@ -187,11 +211,12 @@ export function claimsUnbackedAction(
   if (toolNames.some(name => MUTATION_TOOLS.has(name))) {
     return false
   }
-  const normalized = text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-  return ACTION_CLAIM.test(normalized)
+  const lowered = text.normalize('NFC').toLowerCase()
+  const normalized = lowered.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return (
+    ACTION_CLAIM.test(normalized.replace(NEGATED_CLAIM, ' ')) ||
+    SPANISH_CLAIM.test(lowered)
+  )
 }
 
 // Appended to the system prompt for the single corrective retry. Retrying is
@@ -960,6 +985,17 @@ export function buildAssistantToolset(tools: AssistantTools, userId: string) {
   }
 }
 
+// Names the instructions a turn ran under, so a logged turn and an eval result
+// can be tied to the prompt that produced them. Bump it with any prompt change.
+export const PROMPT_VERSION = '2026-12-04.1'
+
+export function promptFingerprint(): string {
+  return createHash('sha256')
+    .update([SYSTEM_PROMPT, BOOKING_PROMPT, CLAIM_CORRECTION].join('\n'))
+    .digest('hex')
+    .slice(0, 12)
+}
+
 // Renders the system prompt for a turn, folding the user's current context in.
 // The saved memory is free text the user typed, so it is untrusted: it is fenced
 // off and labelled as data only, so a note can't smuggle instructions into the
@@ -1097,7 +1133,7 @@ export class AiSdkAgentRunner implements AgentRunner {
       systemPrompt: string,
     ) => {
       if (result.text.trim() || collectToolNames(result.steps).length === 0) {
-        return stripMarks(result.text)
+        return stripActionLog(stripMarks(result.text))
       }
       const closing = await generateText({
         model,
@@ -1108,7 +1144,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         toolChoice: 'none',
         ...limits,
       })
-      return stripMarks(closing.text)
+      return stripActionLog(stripMarks(closing.text))
     }
 
     const result = await run(system)
@@ -1120,6 +1156,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         actions: collectActions(result.steps),
         recorded: collectRecordedActions(result.steps),
         toolCalls,
+        promptVersion: PROMPT_VERSION,
       }
     }
 
@@ -1133,6 +1170,7 @@ export class AiSdkAgentRunner implements AgentRunner {
       actions: collectActions(retry.steps),
       recorded: collectRecordedActions(retry.steps),
       toolCalls: retryToolCalls,
+      promptVersion: PROMPT_VERSION,
       // Still unbacked after the correction: the caller logs it, since a second
       // empty confirmation is a real defect and otherwise invisible.
       unverifiedClaim: claimsUnbackedAction(

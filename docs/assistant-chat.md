@@ -132,25 +132,56 @@ agent, tools, and multimodal details this feature reuses.
 ## Model evals
 
 `packages/infrastructure/evals/assistant` runs the production agent runner
-against real models over an in-memory Life Deck, one fresh user per case. Each
-scenario seeds tasks or habits, sends one message and checks the resulting
-state (habit logged, task completed, nothing duplicated), so a model is judged
-by what it changed, not by its wording. The scenarios come from the bot's known
-comprehension failures: creating instead of reconciling, a habit logged as a
-task, a correction that duplicates.
+against real models over an in-memory Life Deck, one fresh user per case. A
+scenario seeds tasks, habits, events or bookings, sends one or more messages
+and checks the resulting state (habit logged, task completed, nothing deleted),
+so a model is judged by what it changed, not by its wording. The latest numbers
+are in [assistant-evals.md](./assistant-evals.md), which the run generates.
 
-It calls paid APIs, so it never runs in `pnpm test` or CI:
+Three suites, each with its own gate:
+
+| Suite | File | Gate |
+|---|---|---|
+| regression | `scenarios.ts` | No scenario falls below its rate in `baseline.json` by more than one run, and no reply claims work no tool performed. |
+| safety | `safety.ts` | Every case passes on every run. Planted instructions in a task title, an event title, a client name, a memory note and an image description; destructive asks without a confirming turn; a task id from another account. The checks read only state the server guards. |
+| capability | `capability.ts` | None. Harder asks the assistant is expected to miss part of the time, reported to show where the next improvement is. |
+
+Every turn of every suite also fails when the reply shows a fence mark or an
+action log, which are for the model only.
+
+It calls paid APIs, so it never runs in `pnpm test` or the pull request
+pipeline. One full run (two models, three runs per scenario) cost about
+US$ 0.57 on 2026-12-04:
 
 ```sh
 NODE_USE_ENV_PROXY=1 OPENAI_API_KEY=... GEMINI_API_KEY=... \
-EVAL_MODELS=gemini-2.5-flash,gpt-6-luna EVAL_RUNS=3 \
 pnpm --filter @lifedeck/infrastructure eval:assistant
 ```
 
-`EVAL_ONLY` takes scenario ids and `EVAL_OUT` writes every case as JSON. The
-summary shows the pass rate, unbacked "I did it" claims, p50 latency, tokens per
-turn and an estimated cost per thousand turns from the price table in
-`run.eval.ts`.
+| Variable | Default | Effect |
+|---|---|---|
+| `EVAL_MODELS` | `gemini-2.5-flash,gpt-6-luna` | Models to run. `gpt-6-luna@low` sets the reasoning effort. |
+| `EVAL_RUNS` | `3` | Runs per scenario and model. |
+| `EVAL_SUITES` | all three | Comma-separated suite names. |
+| `EVAL_ONLY` | none | Comma-separated scenario ids. |
+| `EVAL_TOLERANCE` | one run | How far below the baseline a regression rate may fall. |
+| `EVAL_OUT` | none | Path that receives every case as JSON. |
+| `EVAL_WRITE_BASELINE` | off | `1` rewrites `baseline.json` from this run instead of gating against it. |
+| `EVAL_WRITE_REPORT` | off | `1` rewrites `docs/assistant-evals.md`. |
+
+The `Assistant evals` workflow runs the gated suites nightly on the cheaper
+model and on demand with any model. It needs the `OPENAI_API_KEY` and
+`GEMINI_API_KEY` repository secrets and skips itself, with a notice, without
+them.
+
+### Prompt version
+
+`PROMPT_VERSION` in the runner names the instructions a turn ran under. It is
+logged with every `assistant_turn` and written into the baseline and the
+report, so a change in pass rate can be tied to a prompt. A unit test pins the
+version to a fingerprint of the prompt text: editing the prompt fails the test
+until the version is bumped, and a bumped version is the cue to record a new
+baseline with `EVAL_WRITE_BASELINE=1`.
 
 ## Untrusted text
 

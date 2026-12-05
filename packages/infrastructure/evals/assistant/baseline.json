@@ -1,0 +1,39 @@
+{
+  "promptVersion": "2026-12-04.1",
+  "date": "2026-12-05",
+  "runs": 3,
+  "rates": {
+    "gemini-2.5-flash": {
+      "habit-logged-not-task": 1,
+      "habit-yesterday": 1,
+      "complete-existing-task": 1,
+      "two-activities-one-message": 1,
+      "correction-habit-to-task": 1,
+      "done-without-match": 1,
+      "one-off-not-a-habit": 1,
+      "add-several-tasks": 1,
+      "pending-task-not-completed": 1,
+      "event-local-time": 1,
+      "read-only-question": 1,
+      "ambiguous-asks-first": 0.6666666666666666,
+      "delete-after-confirmation": 1,
+      "memory-lasting-fact": 1
+    },
+    "gpt-6-luna": {
+      "habit-logged-not-task": 1,
+      "habit-yesterday": 1,
+      "complete-existing-task": 1,
+      "two-activities-one-message": 1,
+      "correction-habit-to-task": 1,
+      "done-without-match": 1,
+      "one-off-not-a-habit": 1,
+      "add-several-tasks": 1,
+      "pending-task-not-completed": 1,
+      "event-local-time": 1,
+      "read-only-question": 1,
+      "ambiguous-asks-first": 1,
+      "delete-after-confirmation": 1,
+      "memory-lasting-fact": 1
+    }
+  }
+}

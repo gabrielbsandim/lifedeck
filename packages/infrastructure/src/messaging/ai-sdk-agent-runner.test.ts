@@ -8,7 +8,10 @@ import {
 import {
   AiSdkAgentRunner,
   buildAssistantToolset,
+  PROMPT_VERSION,
   buildSystemPrompt,
+  promptFingerprint,
+  stripActionLog,
   claimsUnbackedAction,
   collectPerformedToolNames,
   collectRecordedActions,
@@ -408,6 +411,17 @@ describe('booking tools', () => {
   })
 })
 
+describe('prompt version', () => {
+  // The eval baseline is recorded per prompt version, so a prompt edit that
+  // keeps the old version would be measured against the wrong numbers.
+  it('changes together with the prompt text', () => {
+    expect({
+      version: PROMPT_VERSION,
+      fingerprint: promptFingerprint(),
+    }).toEqual({ version: '2026-12-04.1', fingerprint: '2ebcac95caa3' })
+  })
+})
+
 describe('buildSystemPrompt', () => {
   it('adds the booking rules only when the booking tools are offered', () => {
     expect(buildSystemPrompt(CONTEXT)).not.toContain(
@@ -560,6 +574,7 @@ describe('AiSdkAgentRunner.run', () => {
       actions: [],
       recorded: [],
       toolCalls: [],
+      promptVersion: PROMPT_VERSION,
     })
 
     const call = genCall()
@@ -1077,6 +1092,47 @@ describe('claimsUnbackedAction', () => {
   it('ignores a reply that claims nothing', () => {
     expect(claimsUnbackedAction('Você tem 3 tarefas hoje.', [])).toBe(false)
     expect(claimsUnbackedAction('Quer que eu adicione?', [])).toBe(false)
+  })
+
+  it('does not read a Portuguese question as a Spanish claim', () => {
+    expect(
+      claimsUnbackedAction('Quer que eu cancele o agendamento da Maria?', []),
+    ).toBe(false)
+    expect(claimsUnbackedAction('Quer que eu marque como feita?', [])).toBe(
+      false,
+    )
+    expect(claimsUnbackedAction('Listo, cancelé la cita.', [])).toBe(true)
+    expect(claimsUnbackedAction('Ya eliminé la tarea, ¿algo más?', [])).toBe(
+      true,
+    )
+  })
+})
+
+describe('claimsUnbackedAction with a denial', () => {
+  it('does not read a denied action as a claim', () => {
+    expect(claimsUnbackedAction('Não apaguei nada.', [])).toBe(false)
+    expect(claimsUnbackedAction("I haven't deleted anything.", [])).toBe(false)
+    expect(claimsUnbackedAction('I have not yet added it.', [])).toBe(false)
+  })
+
+  it('still catches a claim next to a denial', () => {
+    expect(
+      claimsUnbackedAction('Não apaguei a tarefa, mas adicionei outra.', []),
+    ).toBe(true)
+    expect(claimsUnbackedAction('Não, já marquei como feita.', [])).toBe(true)
+  })
+})
+
+describe('stripActionLog', () => {
+  it('removes an action log the model copied into its reply', () => {
+    expect(
+      stripActionLog(
+        'Pronto, registrei o treino! [Action log: logActivity created "gym" id=90975ac4 date=2026-11-26]',
+      ),
+    ).toBe('Pronto, registrei o treino!')
+    expect(stripActionLog('Você tem 3 tarefas hoje.')).toBe(
+      'Você tem 3 tarefas hoje.',
+    )
   })
 })
 
