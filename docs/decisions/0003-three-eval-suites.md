@@ -28,7 +28,8 @@ duplicated), never by the wording of the reply.
   through. A low capability score is a to-do list, not a failure.
 - Each result carries `PROMPT_VERSION`, so a number can be tied to the prompt
   that produced it.
-- The suites cost money and minutes, so they run nightly and on demand, not on
-  every PR. A regression can therefore live on `main` for up to a day.
+- The suites cost money and minutes, so they run on demand, before a change to
+  the prompt or the tools is merged, and not on every PR. A regression from a
+  model update on the provider side is therefore seen only at the next run.
 - The tolerance of one run accepts some noise in exchange for a gate people do
   not learn to ignore.

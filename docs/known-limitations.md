@@ -41,13 +41,16 @@ left for a reason; none is a surprise.
   started with moved to the gated regression suite on 2026-12-05; the four
   harder ones that replaced them also pass 3 of 3 today, so it currently points
   at no open gap. See [assistant-evals.md](./assistant-evals.md).
-- **Evals run nightly and on demand, not on every PR.** They call paid APIs and
-  are not deterministic.
+- **Evals run on demand, not on a schedule and not on every PR.** They call paid
+  APIs and are not deterministic, so they run locally before a change to the
+  prompt or the tools is merged. Nothing forces that run.
 
 ## Architecture
 
 - **`container.ts` is still one long composition root** (about 1,150 lines, down
-  from about 1,500). Identity, billing, tasks, notifications and booking have their own modules, and a smoke test pins the surface. Calendar, the assistant and habits are still wired in the root.
+  from about 1,500). Identity, billing, tasks, notifications and booking have
+  their own modules, and a smoke test pins the surface. Calendar, the assistant
+  and habits are still wired in the root.
 - **Configuration is read from the environment where it is used.** There is no
   single typed config object validated at boot and injected into the adapters;
   the infrastructure adapters read `process.env` directly.

@@ -1,9 +1,6 @@
 name: Assistant evals
 
 on:
-  schedule:
-    # 06:30 UTC, after the Brazilian evening when the prompt usually changes.
-    - cron: '30 6 * * *'
   workflow_dispatch:
     inputs:
       models:
