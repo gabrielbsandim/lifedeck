@@ -177,6 +177,33 @@ describe('User', () => {
     expect(user.emailVerifiedAt).toEqual(at)
   })
 
+  it('hands back an email that was never verified', () => {
+    const user = createGuest()
+    user.register({
+      email: 'gabriel@example.com',
+      passwordHash: 'hashed',
+      emailVerifiedAt: null,
+    })
+
+    user.releaseUnverifiedEmail()
+
+    expect(user.email).toBeNull()
+    expect(user.passwordHash).toBeNull()
+    expect(user.isGuest).toBe(true)
+  })
+
+  it('refuses to release a verified email', () => {
+    const user = createGuest()
+    user.register({
+      email: 'gabriel@example.com',
+      passwordHash: 'hashed',
+      emailVerifiedAt: new Date('2026-06-22T09:00:00.000Z'),
+    })
+
+    expect(() => user.releaseUnverifiedEmail()).toThrow(ValidationError)
+    expect(user.email).toBe('gabriel@example.com')
+  })
+
   it('changes the password hash with validation', () => {
     const user = createGuest()
     user.changePassword('new-hash')
