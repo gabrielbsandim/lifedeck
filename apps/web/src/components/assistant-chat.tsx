@@ -33,7 +33,7 @@ type ChatItem =
   | { id: string; kind: 'assistant'; text: string }
   | { id: string; kind: 'card'; action: AssistantAction }
   | { id: string; kind: 'error' }
-  | { id: string; kind: 'upsell'; variant: 'locked' | 'quota' }
+  | { id: string; kind: 'upsell'; variant: UpsellVariant }
 
 let counter = 0
 function nextId(): string {
@@ -136,6 +136,16 @@ export function AssistantChat() {
           return next
         })
       } catch (error) {
+        if (
+          error instanceof ApiError &&
+          error.code === 'REGISTRATION_REQUIRED'
+        ) {
+          setItems(prev => [
+            ...prev,
+            { id: nextId(), kind: 'upsell', variant: 'guest' },
+          ])
+          return
+        }
         if (error instanceof ApiError && error.status === 403) {
           setLocked(true)
           setItems(prev => [
@@ -405,7 +415,7 @@ export function AssistantChat() {
               key={item.id}
               variant={item.variant}
               messages={messages}
-              onUpgrade={() => router.push('/settings/billing')}
+              onAction={() => router.push(UPSELL_ROUTE[item.variant])}
             />
           )
         })}
@@ -804,35 +814,53 @@ function CardButton({
   )
 }
 
+type UpsellVariant = 'locked' | 'quota' | 'guest'
+
+const UPSELL_ROUTE = {
+  locked: '/settings/billing',
+  quota: '/settings/billing',
+  guest: '/settings',
+} as const
+
+function upsellCopy(t: Messages['assistant'], variant: UpsellVariant) {
+  switch (variant) {
+    case 'locked':
+      return { title: t.lockedTitle, body: t.lockedBody, action: t.upgrade }
+    case 'quota':
+      return { title: t.quotaTitle, body: t.quotaBody, action: t.upgrade }
+    case 'guest':
+      return { title: t.guestTitle, body: t.guestBody, action: t.guestAction }
+  }
+}
+
 function UpsellCard({
   variant,
   messages,
-  onUpgrade,
+  onAction,
 }: {
-  variant: 'locked' | 'quota'
+  variant: UpsellVariant
   messages: Messages
-  onUpgrade: () => void
+  onAction: () => void
 }) {
   const t = messages.assistant
+  const copy = upsellCopy(t, variant)
   return (
     <div className="from-brand-600 flex items-center gap-4 rounded-[18px] bg-gradient-to-br to-violet-500 p-[22px] text-white">
       <div className="min-w-0 flex-1">
         <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-white/20 px-2.5 text-[11px] font-bold tracking-[0.04em]">
           {t.planBadge}
         </span>
-        <div className="mt-2 text-lg font-bold">
-          {variant === 'locked' ? t.lockedTitle : t.quotaTitle}
-        </div>
+        <div className="mt-2 text-lg font-bold">{copy.title}</div>
         <p className="mt-1 max-w-[400px] text-[13.5px] leading-snug text-white/85">
-          {variant === 'locked' ? t.lockedBody : t.quotaBody}
+          {copy.body}
         </p>
       </div>
       <button
         type="button"
-        onClick={onUpgrade}
+        onClick={onAction}
         className="text-brand-700 h-[42px] flex-none rounded-full bg-white px-5 text-[14px] font-semibold shadow-md"
       >
-        {t.upgrade}
+        {copy.action}
       </button>
     </div>
   )

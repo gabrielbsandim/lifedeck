@@ -10,6 +10,7 @@ import {
   ModelRateLimitedError,
   NotFoundError,
   QuotaExceededError,
+  RegistrationRequiredError,
   SlotTakenError,
   UnsupportedVideoAccountError,
 } from '@lifedeck/application'
@@ -81,6 +82,7 @@ describe('respond helpers', () => {
     [new SlotTakenError(), 409, 'SLOT_TAKEN'],
     [new ValidationError('bad'), 422, 'VALIDATION_ERROR'],
     [new UnsupportedVideoAccountError(), 422, 'UNSUPPORTED_ACCOUNT'],
+    [new RegistrationRequiredError(), 403, 'REGISTRATION_REQUIRED'],
     [new QuotaExceededError('weekly', 10, 10), 429, 'QUOTA_EXCEEDED'],
     [new ModelRateLimitedError(), 429, 'MODEL_RATE_LIMITED'],
     [new ModelOutputError(), 502, 'MODEL_OUTPUT_INVALID'],

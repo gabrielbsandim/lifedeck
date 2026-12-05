@@ -11,6 +11,7 @@ import {
   MediaUnderstandingUnavailableError,
   ModelRateLimitedError,
   QuotaExceededError,
+  RegistrationRequiredError,
 } from '@/errors/use-case-error'
 import type { Clock } from '@/ports/clock'
 import type { Logger } from '@/ports/logger'
@@ -33,6 +34,7 @@ export type WhatsappCopy = {
   pairWrongNumber: string
   assistantLocked: string
   assistantQuota: string
+  assistantGuest: string
   assistantError: string
   assistantMediaUnavailable: string
   assistantDone: string
@@ -58,6 +60,8 @@ export const WHATSAPP_COPY: Record<MessageLanguage, WhatsappCopy> = {
       'The Lifedeck assistant is part of a paid plan. Upgrade in the app to chat here.',
     assistantQuota:
       'You have reached your usage limit for now. It will free up again soon.',
+    assistantGuest:
+      'Create your Lifedeck account in the app to use the assistant here. It is free and keeps everything you already added.',
     assistantError:
       'Something went wrong on my side. Please try again in a moment.',
     assistantMediaUnavailable:
@@ -77,6 +81,8 @@ export const WHATSAPP_COPY: Record<MessageLanguage, WhatsappCopy> = {
       'O assistente do Lifedeck faz parte de um plano pago. Faça upgrade no app para conversar aqui.',
     assistantQuota:
       'Você atingiu seu limite de uso por enquanto. Ele será liberado novamente em breve.',
+    assistantGuest:
+      'Crie sua conta no Lifedeck pelo app para usar o assistente aqui. É grátis e mantém tudo o que você já adicionou.',
     assistantError:
       'Algo deu errado do meu lado. Tente novamente em instantes.',
     assistantMediaUnavailable:
@@ -96,6 +102,8 @@ export const WHATSAPP_COPY: Record<MessageLanguage, WhatsappCopy> = {
       'El asistente de Lifedeck es parte de un plan de pago. Mejora tu plan en la app para chatear aquí.',
     assistantQuota:
       'Has alcanzado tu límite de uso por ahora. Se liberará de nuevo pronto.',
+    assistantGuest:
+      'Crea tu cuenta de Lifedeck en la app para usar el asistente aquí. Es gratis y conserva todo lo que ya añadiste.',
     assistantError:
       'Algo salió mal de mi lado. Inténtalo de nuevo en un momento.',
     assistantMediaUnavailable:
@@ -115,6 +123,8 @@ export const WHATSAPP_COPY: Record<MessageLanguage, WhatsappCopy> = {
       'L’assistant Lifedeck fait partie d’un forfait payant. Passe à un forfait supérieur dans l’app pour discuter ici.',
     assistantQuota:
       'Tu as atteint ta limite d’utilisation pour le moment. Elle se libérera bientôt.',
+    assistantGuest:
+      'Crée ton compte Lifedeck dans l’app pour utiliser l’assistant ici. C’est gratuit et tout ce que tu as déjà ajouté est conservé.',
     assistantError:
       'Un problème est survenu de mon côté. Réessaie dans un instant.',
     assistantMediaUnavailable:
@@ -134,6 +144,8 @@ export const WHATSAPP_COPY: Record<MessageLanguage, WhatsappCopy> = {
       'Der Lifedeck-Assistent ist Teil eines kostenpflichtigen Tarifs. Wechsle in der App den Tarif, um hier zu chatten.',
     assistantQuota:
       'Du hast dein Nutzungslimit vorerst erreicht. Es wird bald wieder freigegeben.',
+    assistantGuest:
+      'Erstelle dein Lifedeck-Konto in der App, um den Assistenten hier zu nutzen. Es ist kostenlos und alles, was du schon hinzugefügt hast, bleibt erhalten.',
     assistantError:
       'Bei mir ist etwas schiefgelaufen. Versuch es gleich noch einmal.',
     assistantMediaUnavailable:
@@ -153,6 +165,8 @@ export const WHATSAPP_COPY: Record<MessageLanguage, WhatsappCopy> = {
       'L’assistente di Lifedeck fa parte di un piano a pagamento. Passa a un piano superiore nell’app per chattare qui.',
     assistantQuota:
       'Hai raggiunto il tuo limite di utilizzo per ora. Si libererà di nuovo a breve.',
+    assistantGuest:
+      'Crea il tuo account Lifedeck nell’app per usare l’assistente qui. È gratis e conserva tutto ciò che hai già aggiunto.',
     assistantError:
       'Qualcosa è andato storto da parte mia. Riprova tra un momento.',
     assistantMediaUnavailable:
@@ -188,6 +202,7 @@ export type InboundWhatsappAction =
   | 'mismatch'
   | 'blocked'
   | 'denied'
+  | 'registration'
   | 'quota'
   | 'unconfigured'
   | 'busy'
@@ -413,6 +428,10 @@ export function makeHandleInboundWhatsApp({
     try {
       await consumeCredits(userId, operation)
     } catch (error) {
+      if (error instanceof RegistrationRequiredError) {
+        await messaging.sendText(message.from, copy.assistantGuest)
+        return { action: 'registration' }
+      }
       if (error instanceof QuotaExceededError) {
         await messaging.sendText(message.from, copy.assistantQuota)
         return { action: 'quota' }

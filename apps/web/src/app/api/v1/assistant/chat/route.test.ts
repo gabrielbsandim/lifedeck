@@ -173,6 +173,15 @@ describe('assistant chat route', () => {
     expect(response.status).toBe(403)
   })
 
+  it('tells a guest to register with its own code', async () => {
+    handleInAppMessage.mockResolvedValue({ status: 'registration' })
+    const response = await POST(jsonRequest({ text: 'hi' }))
+    const body = (await response.json()) as { error: { code: string } }
+
+    expect(response.status).toBe(403)
+    expect(body.error.code).toBe('REGISTRATION_REQUIRED')
+  })
+
   it('maps quota exhaustion to 429', async () => {
     handleInAppMessage.mockResolvedValue({ status: 'quota' })
     const response = await POST(jsonRequest({ text: 'hi' }))

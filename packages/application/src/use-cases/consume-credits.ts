@@ -6,7 +6,10 @@ import {
   type AiOperation,
   type Plan,
 } from '@lifedeck/domain'
-import { QuotaExceededError } from '@/errors/use-case-error'
+import {
+  QuotaExceededError,
+  RegistrationRequiredError,
+} from '@/errors/use-case-error'
 import type { Clock } from '@/ports/clock'
 import type { IdGenerator } from '@/ports/id-generator'
 import type { UsageEventLedger } from '@/ports/usage-event-ledger'
@@ -22,6 +25,7 @@ type Dependencies = {
   usageMeter: UsageMeter
   ledger: UsageEventLedger
   resolvePlan: (userId: string) => Promise<Plan>
+  isGuest: (userId: string) => Promise<boolean>
   ids: IdGenerator
   clock: Clock
 }
@@ -30,6 +34,7 @@ export function makeConsumeCredits({
   usageMeter,
   ledger,
   resolvePlan,
+  isGuest,
   ids,
   clock,
 }: Dependencies) {
@@ -37,6 +42,9 @@ export function makeConsumeCredits({
     userId: string,
     operation: AiOperation,
   ): Promise<UsageSummary> {
+    if (await isGuest(userId)) {
+      throw new RegistrationRequiredError()
+    }
     const cost = creditCostOf(operation)
     const plan = await resolvePlan(userId)
     const quota = quotaForPlan(plan)

@@ -127,6 +127,12 @@ through the session, and `requireFeature` / `requireEntitlement` guards sit alon
 
 ## Credit metering
 
+A guest spends no credit. `consumeCredits` refuses a guest before it reads the
+meter (`RegistrationRequiredError`, HTTP `403` with code
+`REGISTRATION_REQUIRED`), because a guest account costs nothing to make and
+each one would start with a full quota. The chat shows a card that opens account
+creation; registering keeps everything the guest already added.
+
 AI usage is metered in cost-weighted credits across two rolling windows: a 5-hour
 window and a weekly window. Each operation has a credit weight in
 `packages/domain/src/value-objects/ai-operation.ts` (`assistantText` and

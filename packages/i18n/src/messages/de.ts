@@ -832,6 +832,10 @@ export const de: Messages = {
     lockedBodyPlain: 'Dein aktueller Plan enthält den Assistenten nicht.',
     quotaBodyPlain:
       'Der Free-Plan enthält ein paar Unterhaltungen pro Tag. Komm später wieder, um weiterzuchatten.',
+    guestTitle: 'Erstelle dein Konto, um den Assistenten zu nutzen',
+    guestBody:
+      'KI-Funktionen brauchen ein Konto. Es ist kostenlos, dauert eine Minute und alles, was du schon hinzugefügt hast, bleibt erhalten.',
+    guestAction: 'Konto erstellen',
     upgrade: 'Zu Pro wechseln',
   },
   auth: {

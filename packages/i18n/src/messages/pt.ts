@@ -814,6 +814,10 @@ export const pt: Messages = {
     lockedBodyPlain: 'Seu plano atual não inclui o assistente.',
     quotaBodyPlain:
       'O plano gratuito inclui algumas conversas por dia. Volte mais tarde para continuar.',
+    guestTitle: 'Crie sua conta para usar o assistente',
+    guestBody:
+      'Os recursos de IA precisam de uma conta. É grátis, leva um minuto e mantém tudo o que você já adicionou.',
+    guestAction: 'Criar conta',
     upgrade: 'Assinar o Pro',
   },
   auth: {
