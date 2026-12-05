@@ -17,7 +17,9 @@ type Dependencies = {
 }
 
 // Accounts are keyed by email, so a provider whose email is verified signs in
-// to the account that already owns it, whichever way it was created.
+// to the account that already owns it, whichever way it was created. Owning
+// means verified: a password account that never proved the address could have
+// been planted by someone else, so it loses the address instead of being joined.
 export function makeSignInWithProfile({
   users,
   sessions,
@@ -55,8 +57,12 @@ export function makeSignInWithProfile({
   ): Promise<UserView> {
     const email = profile.email.trim().toLowerCase()
     const existing = await users.findByEmail(email)
-    if (existing) {
+    if (existing?.isEmailVerified) {
       return toUserView(existing)
+    }
+    if (existing) {
+      existing.releaseUnverifiedEmail()
+      await users.save(existing)
     }
 
     const now = clock.now()

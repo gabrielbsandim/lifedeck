@@ -213,6 +213,68 @@ describe('signInWithGoogle', () => {
     expect(view.id).toBe(ID.otherUser)
   })
 
+  async function plantedAccount(users: InMemoryUserRepository) {
+    const planted = User.createGuest({
+      id: ID.otherUser,
+      displayName: 'Planted',
+      locale: 'en',
+      createdAt: NOW,
+    })
+    planted.register({
+      email: 'oauth@example.com',
+      passwordHash: await new FakePasswordHasher().hash('attacker-secret'),
+      emailVerifiedAt: null,
+    })
+    await users.save(planted)
+  }
+
+  it('does not join an account that never verified the email', async () => {
+    const ctx = setup()
+    await plantedAccount(ctx.users)
+
+    const view = await ctx.signIn('auth-code')
+
+    expect(view.id).toBe(ID.user)
+    expect(view.email).toBe('oauth@example.com')
+    expect(view.isEmailVerified).toBe(true)
+    const planted = await ctx.users.findById(asEntityId(ID.otherUser))
+    expect(planted?.email).toBeNull()
+    expect(planted?.isGuest).toBe(true)
+  })
+
+  it('kills the password planted on the unverified account', async () => {
+    const ctx = setup()
+    await plantedAccount(ctx.users)
+
+    await ctx.signIn('auth-code')
+
+    const signInWithEmail = makeSignInWithEmail({
+      users: ctx.users,
+      hasher: new FakePasswordHasher(),
+    })
+    await expect(
+      signInWithEmail({
+        email: 'oauth@example.com',
+        password: 'attacker-secret',
+      }),
+    ).rejects.toThrow(/invalid/i)
+  })
+
+  it('keeps the account when the unverified owner signs in from its own session', async () => {
+    const ctx = setup()
+    await plantedAccount(ctx.users)
+
+    const view = await ctx.signIn('auth-code', ID.otherUser)
+
+    expect(view.id).toBe(ID.otherUser)
+    expect(view.isEmailVerified).toBe(true)
+    const saved = await ctx.users.findById(asEntityId(ID.otherUser))
+    expect(saved?.passwordHash).toBeNull()
+    await expect(
+      ctx.sessions.validFrom(asEntityId(ID.otherUser)),
+    ).resolves.toEqual(NOW)
+  })
+
   it('claims the current guest so their lists carry over', async () => {
     const ctx = setup(
       new FakeOAuthProvider({

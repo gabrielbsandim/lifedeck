@@ -223,6 +223,17 @@ export class User {
     this.props.emailVerifiedAt = at
   }
 
+  // An address nobody proved they own is only a claim, so it is handed back
+  // when the real owner arrives through a provider that verified it.
+  releaseUnverifiedEmail(): void {
+    if (this.props.emailVerifiedAt !== null) {
+      throw new ValidationError('A verified email cannot be released.')
+    }
+    this.props.email = null
+    this.props.passwordHash = null
+    this.props.isGuest = true
+  }
+
   changePassword(passwordHash: string): void {
     this.props.passwordHash = guard.notEmpty(passwordHash, 'Password hash')
   }

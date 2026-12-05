@@ -45,6 +45,9 @@ export function makeVerifyEmail({
     if (!user) {
       throw new NotFoundError('User')
     }
+    if (!user.email) {
+      throw new ValidationError('This account has no email to verify.')
+    }
 
     user.verifyEmail(clock.now())
     await users.save(user)

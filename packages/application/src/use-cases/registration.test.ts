@@ -223,6 +223,17 @@ describe('verifyEmail', () => {
     await expect(ctx.verifyEmail(ID.user, { code: '123456' })).rejects.toThrow()
   })
 
+  it('rejects a code for an account that lost its unverified email', async () => {
+    const ctx = setup()
+    await register(ctx)
+    const user = await ctx.users.findById(asEntityId(ID.user))
+    user?.releaseUnverifiedEmail()
+
+    await expect(ctx.verifyEmail(ID.user, { code: '123456' })).rejects.toThrow(
+      /no email/i,
+    )
+  })
+
   it('throws when the user vanished after the code was issued', async () => {
     const ctx = setup()
     await register(ctx)

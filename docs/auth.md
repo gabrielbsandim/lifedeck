@@ -84,7 +84,12 @@ dialog closes signed in.
 short-lived `HttpOnly` cookie. The callback verifies `state`, exchanges the code
 through the `OAuthProvider` port (`GoogleOAuthProvider`), and then
 `signInWithGoogle(code)` either returns the existing user for that email or
-creates a new verified account. Requires `GOOGLE_CLIENT_ID` and
+creates a new verified account. An existing account only counts when its email
+is verified: a password account that never confirmed the address loses the
+address and its password (`User.releaseUnverifiedEmail`), so nobody can plant an
+account on someone else's email and wait for them to sign in with a provider.
+When that unverified account is the one signed in on the device, it is claimed
+like a guest and keeps its data. Requires `GOOGLE_CLIENT_ID` and
 `GOOGLE_CLIENT_SECRET`; `GOOGLE_REDIRECT_URI` is optional and defaults to
 `<NEXT_PUBLIC_SITE_URL>/api/v1/auth/google/callback`.
 
