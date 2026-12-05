@@ -61,3 +61,6 @@ Thumbs.db
 
 # Local-only docs (not committed)
 *.local.md
+
+# Local code graph, rebuilt on demand
+graphify-out/
