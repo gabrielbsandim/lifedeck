@@ -21,3 +21,16 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # The Expo SDK pins these to versions its native code was built against, so
+    # they move with `expo install --fix` on an SDK upgrade, not one at a time.
+    ignore:
+      - dependency-name: expo
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: eslint-config-expo
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-native
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native/*'
+      - dependency-name: '@react-native-community/*'

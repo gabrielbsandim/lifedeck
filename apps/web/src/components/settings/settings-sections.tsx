@@ -536,7 +536,7 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
         </div>
         <button
           type="button"
-          onClick={() => signOut.mutate(undefined, { onSuccess: onSignedOut })}
+          onClick={() => signOut.mutate('device', { onSuccess: onSignedOut })}
           disabled={signOut.isPending}
           className="border-line text-ink-700 hover:bg-bg bg-surface h-9 rounded-[10px] border px-3.5 text-[13px] font-semibold disabled:opacity-50"
         >
