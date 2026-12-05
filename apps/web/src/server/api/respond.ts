@@ -4,6 +4,7 @@ import { ZodError } from 'zod'
 import { DomainError } from '@lifedeck/domain'
 import { ApplicationError } from '@lifedeck/application'
 import { log } from '@/server/api/logger'
+import { currentRequestId } from '@/server/api/request-context'
 
 export type ApiErrorBody = {
   error: {
@@ -109,7 +110,11 @@ export function handleError(error: unknown): NextResponse<ApiErrorBody> {
   if (known) {
     return known
   }
-  Sentry.captureException(error)
+  const requestId = currentRequestId()
+  Sentry.captureException(
+    error,
+    requestId ? { tags: { request_id: requestId } } : undefined,
+  )
   log('error', 'Unhandled API error', {
     error: error instanceof Error ? error.message : String(error),
   })

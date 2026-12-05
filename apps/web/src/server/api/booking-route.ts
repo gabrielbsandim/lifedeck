@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { revalidateTag } from 'next/cache'
 import { getContainer } from '@/server/container'
 import { handleError } from '@/server/api/respond'
+import { runWithRequestId } from '@/server/api/request-context'
 import { requireScope } from '@/server/api/authenticate'
 import {
   requireEntitlement,
@@ -27,7 +28,15 @@ export async function publicBookingRoute(run: Run): Promise<Response> {
   }
 }
 
-export async function hostBookingRoute(
+export function hostBookingRoute(
+  request: Request,
+  scope: 'booking:read' | 'booking:write',
+  run: HostRun,
+): Promise<Response> {
+  return runWithRequestId(request, () => hostBooking(request, scope, run))
+}
+
+async function hostBooking(
   request: Request,
   scope: 'booking:read' | 'booking:write',
   run: HostRun,

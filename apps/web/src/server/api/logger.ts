@@ -1,12 +1,16 @@
+import { currentRequestId } from '@/server/api/request-context'
+
 type LogLevel = 'error' | 'warn' | 'info'
 
 type LogFields = Record<string, unknown>
 
 export function log(level: LogLevel, message: string, fields: LogFields = {}) {
+  const requestId = currentRequestId()
   const entry = JSON.stringify({
     level,
     message,
     time: new Date().toISOString(),
+    ...(requestId ? { requestId } : {}),
     ...fields,
   })
   if (level === 'error') {
