@@ -270,6 +270,18 @@ A turn that hits the deadline throws; both message use cases already refund the
 credit and release the lock on any failure. Webhook bodies are parsed with Zod
 after the signature check: the signature proves the sender, not the shape.
 
+## Provider fallback
+
+With both `OPENAI_API_KEY` and `GEMINI_API_KEY` set, OpenAI answers and Gemini
+is the second provider. When the first call of a turn fails (an outage, a rate
+limit, a network error), the runner redoes the turn on Gemini, under the same
+deadline, and the rest of the turn (the corrective retry, the closing call)
+stays there. The reply carries `fallback: true`, which the turn log records.
+
+Three cases get no second attempt: a tool already ran in the turn (redoing it
+could add the same task twice), the deadline has passed, or the turn is a voice
+note, which stays on the model the audio path was evaluated on.
+
 ## Tracing
 
 Every turn emits one span per model step and one per tool call, through the

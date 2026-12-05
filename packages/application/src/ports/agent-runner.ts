@@ -53,6 +53,8 @@ export type AgentReply = {
   unverifiedClaim?: boolean
   // Which revision of the instructions produced the reply, logged with the turn.
   promptVersion?: string
+  // The first provider failed and the second one answered. Logged with the turn.
+  fallback?: boolean
 }
 
 export interface AgentRunner {

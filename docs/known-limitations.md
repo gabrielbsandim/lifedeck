@@ -29,8 +29,12 @@ left for a reason; none is a surprise.
 - **The confirmation gate does not read intent.** It proves nothing is deleted
   in the turn that proposed it. Whether the next message meant yes is still the
   model's reading.
-- **No provider fallback and no streaming.** A provider outage fails the turn
-  (the credit is refunded). Replies arrive whole.
+- **The second provider only takes a turn in which nothing ran yet.** When
+  OpenAI fails before any tool was called, Gemini redoes the turn. After a tool
+  ran the turn fails instead (the credit is refunded), because redoing it could
+  do the same thing twice. Voice notes and a Gemini-only deploy have no second
+  provider.
+- **No streaming.** Replies arrive whole.
 - **The capability suite is small and not a guarantee.** The eight scenarios it
   started with moved to the gated regression suite on 2026-12-05; three of
   the four harder ones that replaced them pass 3 of 3 on both models.

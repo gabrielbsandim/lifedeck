@@ -38,6 +38,98 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
+describe('AiSdkAgentRunner provider fallback', () => {
+  type Tool = {
+    execute: (input: unknown, options: unknown) => Promise<unknown>
+  }
+
+  function withFallback(tools = spyTools()) {
+    return new AiSdkAgentRunner(
+      'main-model',
+      'main-model',
+      tools,
+      [],
+      'audio-model',
+      undefined,
+      undefined,
+      'fallback-model',
+    )
+  }
+
+  it('answers from the second provider when the first one fails', async () => {
+    generateTextMock.mockRejectedValueOnce(new Error('provider is down'))
+
+    const reply = await withFallback().run({
+      userId: USER_ID,
+      message: 'oi',
+      history: [],
+    })
+
+    expect(reply.text).toBe('assistant reply')
+    expect(reply.fallback).toBe(true)
+    expect(generateTextMock.mock.calls.map(call => call[0].model)).toEqual([
+      'main-model',
+      'fallback-model',
+    ])
+  })
+
+  it('does not mark a turn the first provider answered', async () => {
+    const reply = await withFallback().run({
+      userId: USER_ID,
+      message: 'oi',
+      history: [],
+    })
+
+    expect(reply.fallback).toBeUndefined()
+    expect(generateTextMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('never redoes a turn in which a tool already ran', async () => {
+    generateTextMock.mockImplementationOnce((async (options: {
+      tools: Record<string, Tool>
+    }) => {
+      await options.tools.getToday!.execute({}, {})
+      throw new Error('provider died halfway')
+    }) as never)
+
+    await expect(
+      withFallback().run({ userId: USER_ID, message: 'oi', history: [] }),
+    ).rejects.toThrow('provider died halfway')
+    expect(generateTextMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not start a second provider once the deadline has passed', async () => {
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(AbortSignal.abort())
+    generateTextMock.mockRejectedValueOnce(new Error('aborted'))
+
+    await expect(
+      withFallback().run({ userId: USER_ID, message: 'oi', history: [] }),
+    ).rejects.toThrow('aborted')
+    expect(generateTextMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a voice note on the model that understands audio', async () => {
+    generateTextMock.mockRejectedValueOnce(new Error('provider is down'))
+
+    await expect(
+      withFallback().run({ userId: USER_ID, audio: AUDIO, history: [] }),
+    ).rejects.toThrow('provider is down')
+    expect(generateTextMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('fails as before when no second provider is configured', async () => {
+    generateTextMock.mockRejectedValueOnce(new Error('provider is down'))
+
+    await expect(
+      new AiSdkAgentRunner('main-model', 'main-model', spyTools()).run({
+        userId: USER_ID,
+        message: 'oi',
+        history: [],
+      }),
+    ).rejects.toThrow('provider is down')
+  })
+})
+
 describe('AiSdkAgentRunner.run', () => {
   function runner(tools = spyTools()) {
     return new AiSdkAgentRunner('flash-model', 'pro-model', tools)
@@ -678,6 +770,25 @@ describe('createAgentRunner', () => {
     expect(createAgentRunner(spyTools())).toBeInstanceOf(AiSdkAgentRunner)
     vi.stubEnv('GEMINI_API_KEY', '')
     expect(createAgentRunner(spyTools())).toBeInstanceOf(AiSdkAgentRunner)
+  })
+
+  it('hands a failed OpenAI turn to Gemini when both keys are present', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test')
+    vi.stubEnv('GEMINI_API_KEY', 'key-123')
+    generateTextMock.mockRejectedValueOnce(new Error('openai is down'))
+
+    const reply = await createAgentRunner(spyTools()).run({
+      userId: USER_ID,
+      message: 'oi',
+      history: [],
+    })
+
+    const [first, second] = generateTextMock.mock.calls.map(
+      call => (call[0].model as { provider: string }).provider,
+    )
+    expect(reply.fallback).toBe(true)
+    expect(first).toContain('openai')
+    expect(second).toContain('google')
   })
 
   it('builds a Gemini-backed runner when an API key is present', () => {

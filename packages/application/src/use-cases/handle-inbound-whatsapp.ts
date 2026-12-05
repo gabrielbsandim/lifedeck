@@ -546,6 +546,7 @@ export function makeHandleInboundWhatsApp({
       model: pro ? 'pro' : 'flash',
       tools: (reply.toolCalls ?? []).join(','),
       promptVersion: reply.promptVersion,
+      fallback: reply.fallback === true,
     })
     if (reply.unverifiedClaim) {
       logger.warn('assistant_unverified_claim', { userId, kind: message.kind })
