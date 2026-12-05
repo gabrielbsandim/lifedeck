@@ -3,6 +3,7 @@ import type { Entitlement } from '@lifedeck/domain'
 import { InMemoryConversationStore } from '@/testing/in-memory-conversation-store'
 import {
   MediaUnderstandingUnavailableError,
+  ModelRateLimitedError,
   QuotaExceededError,
 } from '@/errors/use-case-error'
 import type { AgentAction, AgentReply } from '@/ports/agent-runner'
@@ -301,7 +302,7 @@ describe('handleInAppMessage', () => {
   it('refunds the credit and reports busy on a model rate limit', async () => {
     const ctx = setup({
       agentRun: async () => {
-        throw new Error('429 Too Many Requests')
+        throw new ModelRateLimitedError()
       },
     })
 

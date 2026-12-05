@@ -8,6 +8,7 @@ import {
   PROMPT_VERSION,
   buildSystemPrompt,
 } from '@/messaging/assistant-prompt'
+import { withModelErrors } from '@/messaging/model-errors'
 import { buildAssistantToolset } from '@/messaging/assistant-toolset'
 import {
   claimsUnbackedAction,
@@ -97,6 +98,10 @@ export class AiSdkAgentRunner implements AgentRunner {
   }
 
   async run(input: AgentRunInput): Promise<AgentReply> {
+    return withModelErrors(() => this.runTurn(input))
+  }
+
+  private async runTurn(input: AgentRunInput): Promise<AgentReply> {
     // A voice note goes in as audio the model understands directly, with the
     // full assistant context in the system prompt — so it disambiguates domain
     // words (e.g. "checkout") far better than a context-free transcription.

@@ -6,6 +6,7 @@ import {
   type Transcriber,
   type VisionReader,
 } from '@lifedeck/application'
+import { withModelErrors } from '@/messaging/model-errors'
 import {
   MAX_MODEL_RETRIES,
   MAX_OUTPUT_TOKENS,
@@ -63,15 +64,17 @@ export class GeminiTranscriber implements Transcriber {
   }
 
   async transcribe(audio: MediaPayload): Promise<string> {
-    const { text } = await generateText({
-      model: this.model,
-      system: TRANSCRIBE_PROMPT,
-      messages: [filePart(audio)],
-      // Deterministic decoding: transcription should faithfully follow the audio,
-      // not creatively guess an unusual name for an unclear word.
-      temperature: 0,
-      ...mediaLimits(),
-    })
+    const { text } = await withModelErrors(() =>
+      generateText({
+        model: this.model,
+        system: TRANSCRIBE_PROMPT,
+        messages: [filePart(audio)],
+        // Deterministic decoding: transcription should faithfully follow the
+        // audio, not creatively guess an unusual name for an unclear word.
+        temperature: 0,
+        ...mediaLimits(),
+      }),
+    )
     return text
   }
 }
@@ -84,12 +87,14 @@ export class GeminiVisionReader implements VisionReader {
   }
 
   async describe(image: MediaPayload): Promise<string> {
-    const { text } = await generateText({
-      model: this.model,
-      system: VISION_PROMPT,
-      messages: [filePart(image)],
-      ...mediaLimits(),
-    })
+    const { text } = await withModelErrors(() =>
+      generateText({
+        model: this.model,
+        system: VISION_PROMPT,
+        messages: [filePart(image)],
+        ...mediaLimits(),
+      }),
+    )
     return text
   }
 }

@@ -17,6 +17,7 @@ import type { AgentReply, AgentRunInput } from '@/ports/agent-runner'
 import type { TurnLock } from '@/ports/turn-lock'
 import {
   MediaUnderstandingUnavailableError,
+  ModelRateLimitedError,
   QuotaExceededError,
 } from '@/errors/use-case-error'
 import { FixedClock, ID } from '@/testing/fakes'
@@ -375,7 +376,7 @@ describe('handleInboundWhatsApp', () => {
   it('tells the user to slow down when the model is rate limited', async () => {
     const ctx = setup({
       agentRun: async () => {
-        throw new Error('You exceeded your current quota (429)')
+        throw new ModelRateLimitedError()
       },
     })
     await verified(ctx.channelIdentities)
@@ -735,7 +736,7 @@ describe('handleInboundWhatsApp', () => {
   it('surfaces a rate limit on direct audio without a transcription fallback', async () => {
     const ctx = setup()
     await verified(ctx.channelIdentities)
-    ctx.run.mockRejectedValueOnce(new Error('You exceeded your quota (429)'))
+    ctx.run.mockRejectedValueOnce(new ModelRateLimitedError())
 
     const result = await ctx.handleInboundWhatsApp({
       from: FROM,

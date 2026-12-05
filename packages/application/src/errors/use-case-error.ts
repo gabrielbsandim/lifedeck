@@ -107,3 +107,14 @@ export class WebhookSignatureError extends ApplicationError {
     super('The webhook signature is invalid.')
   }
 }
+
+// The provider refused the call for volume, not for content. Adapters raise it
+// so use cases never have to read a provider's status code or wording.
+export class ModelRateLimitedError extends ApplicationError {
+  readonly code = 'MODEL_RATE_LIMITED'
+
+  constructor(options?: ErrorOptions) {
+    super('The model is rate limited. Try again shortly.')
+    this.cause = options?.cause
+  }
+}
