@@ -104,8 +104,9 @@ left for a reason; none is a surprise.
   all 72 React components and the 30 pages are outside it; the components sit
   at about 11% line coverage and are exercised by the e2e suite. One route
   file, `auth/native`, is outside too. See [testing.md](./testing.md).
-- **15 Prisma repositories have no integration test.** Their queries are
-  exercised only through e2e.
-- **The OpenAPI document covers 50 of 112 route paths.**
+- **The OpenAPI document covers only what an API key can call.** 60 of 112
+  route files are in it. The other 52 (session only, sign-in, OAuth redirects,
+  webhooks, cron) are named with their reason in `openapi-inventory.test.ts`,
+  which fails when a route is in neither place.
 - **`pnpm audit` gates on high and critical only**, with two advisories
   ignored for a written reason. See [security.md](./security.md).

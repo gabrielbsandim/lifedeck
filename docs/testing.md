@@ -46,7 +46,7 @@ includes. Read it as "95% of the logic", not "95% of the repository":
   `auth/native`. Every React component and page is outside the gate; 6 of 72
   components have a test.
 
-Outside the gate, three other nets exist: 6 integration suites against a real
+Outside the gate, three other nets exist: 10 integration suites against a real
 Postgres (`pnpm --filter @lifedeck/infrastructure test:integration`), the
 Playwright e2e suite (`pnpm --filter @lifedeck/web test:e2e`), both in CI, and
 the assistant evals against real models, which run on demand, except the
@@ -59,7 +59,7 @@ safety suite, which also runs weekly
 | -------------- | ----------------------------- | -------------------------------------- |
 | domain         | Pure unit                     | No mocks needed.                       |
 | application    | Unit with in-memory ports     | Fakes injected through the factory.    |
-| infrastructure | Unit (mappers) + integration  | Mappers unit-tested; 6 Postgres suites.|
+| infrastructure | Unit (mappers) + integration  | Mappers unit-tested; 10 Postgres suites, every Prisma class in one.|
 | ui             | Component (Testing Library)   | Behavior and accessibility roles.      |
 | web            | Unit (server helpers)         | Route logic lives in `src/server`.     |
 

@@ -68,6 +68,13 @@ import {
   setAvailabilitySchema,
   slugAvailabilityViewSchema,
   upsertBookingPageSchema,
+  createHabitSchema,
+  updateHabitSchema,
+  logHabitSchema,
+  habitViewSchema,
+  updateCalendarOccurrenceSchema,
+  findFreeSlotsInputSchema,
+  freeSlotViewSchema,
 } from '@lifedeck/application'
 import { SITE_NAME } from '@/lib/site'
 
@@ -1224,6 +1231,220 @@ for (const entry of BOOKING_PATHS) {
     },
   })
 }
+
+const HabitView = registry.register('HabitView', habitViewSchema)
+const deleted = jsonResponse(
+  'Deletion acknowledged.',
+  z.object({ deleted: z.boolean() }),
+)
+const credentialConnection = {
+  201: jsonResponse(
+    'The calendar is connected and its events are being pulled.',
+    z.object({ connected: z.boolean(), connectionId: z.string() }),
+  ),
+  401: errorResponse,
+  403: errorResponse,
+  422: errorResponse,
+}
+
+registry.registerPath({
+  method: 'post',
+  path: '/habits',
+  summary: 'Create a habit',
+  operationId: 'createHabit',
+  security: scoped('tasks:write'),
+  request: { body: jsonBody(createHabitSchema) },
+  responses: {
+    201: jsonResponse('The created habit.', HabitView),
+    401: errorResponse,
+    403: errorResponse,
+    422: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'get',
+  path: '/habits',
+  summary: 'List habits with their streaks',
+  operationId: 'listHabits',
+  security: scoped('tasks:read'),
+  responses: {
+    200: jsonResponse('The habits of the caller.', z.array(HabitView)),
+    401: errorResponse,
+    403: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'patch',
+  path: '/habits/{id}',
+  summary: 'Update a habit',
+  operationId: 'updateHabit',
+  security: scoped('tasks:write'),
+  request: {
+    params: z.object({ id: idParam }),
+    body: jsonBody(updateHabitSchema),
+  },
+  responses: {
+    200: jsonResponse('The updated habit.', HabitView),
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    422: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'delete',
+  path: '/habits/{id}',
+  summary: 'Delete a habit and its logs',
+  operationId: 'deleteHabit',
+  security: scoped('tasks:write'),
+  request: { params: z.object({ id: idParam }) },
+  responses: {
+    200: deleted,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'post',
+  path: '/habits/{id}/logs',
+  summary: 'Mark a habit done, or not done, for a day',
+  operationId: 'logHabit',
+  description:
+    'Defaults to today in the time zone of the caller. Send `done: false` to remove the mark. Logging the same day twice is the same as logging it once.',
+  security: scoped('tasks:write'),
+  request: {
+    params: z.object({ id: idParam }),
+    body: jsonBody(logHabitSchema),
+  },
+  responses: {
+    200: jsonResponse('The habit with its refreshed streak.', HabitView),
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    422: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'post',
+  path: '/calendar/events/{id}/occurrences',
+  summary: 'Change one occurrence of a recurring event',
+  operationId: 'updateCalendarOccurrence',
+  description:
+    '`occurrenceStart` is the original start of the occurrence. The rest of the series is untouched.',
+  security: scoped('calendar:write'),
+  request: {
+    params: z.object({ id: idParam }),
+    body: jsonBody(updateCalendarOccurrenceSchema),
+  },
+  responses: {
+    200: jsonResponse('The occurrence as it now stands.', CalendarEventView),
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    422: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'delete',
+  path: '/calendar/events/{id}/occurrences',
+  summary: 'Remove one occurrence of a recurring event',
+  operationId: 'deleteCalendarOccurrence',
+  security: scoped('calendar:write'),
+  request: {
+    params: z.object({ id: idParam }),
+    query: z.object({ occurrenceStart: z.string().datetime() }),
+  },
+  responses: {
+    200: deleted,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    422: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'post',
+  path: '/calendar/find-time',
+  summary: 'Find free slots in a window',
+  operationId: 'findFreeSlots',
+  description:
+    'Reads the calendar of the caller and answers slots of the asked duration inside their work day, outside quiet hours.',
+  security: scoped('calendar:read'),
+  request: { body: jsonBody(findFreeSlotsInputSchema) },
+  responses: {
+    200: jsonResponse(
+      'Free slots, earliest first.',
+      z.array(freeSlotViewSchema),
+    ),
+    401: errorResponse,
+    403: errorResponse,
+    422: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'post',
+  path: '/calendar/apple/connect',
+  summary: 'Connect an iCloud calendar with an app password',
+  operationId: 'connectAppleCalendar',
+  security: scoped('calendar:write'),
+  request: {
+    body: jsonBody(z.object({ email: z.string(), appPassword: z.string() })),
+  },
+  responses: credentialConnection,
+})
+registry.registerPath({
+  method: 'post',
+  path: '/calendar/calcom/connect',
+  summary: 'Connect a cal.com account with an API key',
+  operationId: 'connectCalcomCalendar',
+  security: scoped('calendar:write'),
+  request: {
+    body: jsonBody(z.object({ email: z.string(), apiKey: z.string() })),
+  },
+  responses: credentialConnection,
+})
+registry.registerPath({
+  method: 'delete',
+  path: '/lists/{id}/share/{linkId}',
+  summary: 'Revoke a share link',
+  operationId: 'revokeShareLink',
+  security: scoped('lists:write'),
+  request: {
+    params: z.object({
+      id: idParam,
+      linkId: z
+        .string()
+        .uuid()
+        .openapi({ param: { name: 'linkId', in: 'path' } }),
+    }),
+  },
+  responses: {
+    200: jsonResponse('Link revoked.', z.object({ revoked: z.boolean() })),
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+})
+registry.registerPath({
+  method: 'post',
+  path: '/shared/{token}/join',
+  summary: 'Join a shared list with its link',
+  operationId: 'joinSharedList',
+  description: 'The caller becomes a member with the role the link grants.',
+  security: scoped('lists:write'),
+  request: {
+    params: z.object({
+      token: z.string().openapi({ param: { name: 'token', in: 'path' } }),
+    }),
+  },
+  responses: {
+    201: jsonResponse('The membership.', MemberView),
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+})
 
 const generated = new OpenApiGeneratorV31(
   registry.definitions,
