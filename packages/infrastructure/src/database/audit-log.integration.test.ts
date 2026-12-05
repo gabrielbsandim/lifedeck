@@ -77,12 +77,39 @@ describe('PrismaAuditLog', () => {
     ])
   })
 
+  it('lists the events of one user, newest first', async () => {
+    const log = new PrismaAuditLog(prisma)
+    const later = new Date(NOW.getTime() + 1000)
+    await prisma.auditEvent.update({
+      where: { id: EVENTS[1]! },
+      data: { userId: USER, createdAt: later },
+    })
+
+    await expect(log.listByUser(USER, 10)).resolves.toEqual([
+      {
+        id: EVENTS[1],
+        action: 'auth.signed_in',
+        userId: USER,
+        occurredAt: later,
+      },
+      {
+        id: EVENTS[0],
+        action: 'api_key.created',
+        userId: USER,
+        metadata: { keyId: 'key-1' },
+        requestId: 'req-1',
+        occurredAt: NOW,
+      },
+    ])
+    await expect(log.listByUser(USER, 1)).resolves.toHaveLength(1)
+  })
+
   it('outlives the account it describes', async () => {
     await prisma.user.deleteMany({ where: { id: USER } })
 
     await expect(
       prisma.auditEvent.count({ where: { userId: USER } }),
-    ).resolves.toBe(1)
+    ).resolves.toBe(2)
   })
 
   it('purges only what is older than the cutoff', async () => {

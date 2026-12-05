@@ -33,3 +33,8 @@ export interface AuditLog {
 export interface AuditRetention {
   purgeBefore(cutoff: Date): Promise<number>
 }
+
+export interface AuditTrail {
+  // Newest first.
+  listByUser(userId: string, limit: number): Promise<AuditEvent[]>
+}

@@ -17,8 +17,10 @@ left for a reason; none is a surprise.
   call that ends one app's grant, and an Apple app password or a cal.com key
   is revoked by its owner. Revocation is best effort, and disconnecting one
   calendar or video account does not revoke anything.
-- **The data export is incomplete.** It has not kept up with every table
-  added since it was written.
+- **The data export leaves out operational rows**: usage events, nudge and
+  job logs, and the provider ids of the billing customer. Audit events and
+  notifications are capped at the newest 1,000, and a list shared with the
+  user is named by id, without its tasks.
 - **CORS on the public API answers `*`.** Requests still need an API key or a
   session cookie, which `SameSite=Lax` keeps off cross-site calls.
 
