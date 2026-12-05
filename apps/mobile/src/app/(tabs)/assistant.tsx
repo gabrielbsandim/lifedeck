@@ -244,9 +244,11 @@ export default function AssistantScreen() {
   const canSend = hasText && !pending && !locked
 
   return (
+    // Android is edge-to-edge, so the window no longer resizes for the
+    // keyboard and the composer stays under it unless this view pads.
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={insets.bottom + 56}
+      behavior="padding"
+      keyboardVerticalOffset={Platform.OS === 'ios' ? insets.bottom + 56 : 0}
       className="bg-bg flex-1"
       style={{ paddingTop: insets.top }}
     >
