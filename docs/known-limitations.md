@@ -95,15 +95,17 @@ left for a reason; none is a surprise.
 
 ## Billing
 
-- **A rejected billing webhook is reported, not counted.** A bad signature
-  answers 401 and raises a Sentry issue, at most one per provider every ten
-  minutes per instance. Nothing measures how many deliveries were rejected or
-  whether the provider has paused its queue.
+- **Rejected billing webhooks are counted, with no screen for the count.** A
+  bad signature answers 401, adds one to a per provider, per day counter in
+  Redis (kept eight days) and raises a Sentry issue carrying that count, at
+  most one per provider every ten minutes per instance. Nothing asks the
+  provider whether it has paused its queue.
 
 ## Testing
 
-- **The 95% gate covers logic and routes, not the screens.** 40 adapter files,
-  all 72 React components and the 30 pages are outside it; the components sit
+- **The 95% gate covers logic and routes, not the screens.** The 30 Prisma
+  files (run against Postgres by the integration suites instead), all 72 React
+  components and the 30 pages are outside it; the components sit
   at about 11% line coverage and are exercised by the e2e suite. One route
   file, `auth/native`, is outside too. See [testing.md](./testing.md).
 - **The OpenAPI document covers only what an API key can call.** 60 of 112

@@ -30,8 +30,8 @@ Coverage measures logic, not wiring. The following are intentionally excluded:
 
 - Barrel files (`index.ts`) and pure type files.
 - Static data (translation catalogs).
-- I/O adapters that require a live database or network (`PrismaTaskRepository`,
-  `ResendEmailSender`, `prisma-client`).
+- Adapters that need a live database (`PrismaTaskRepository`, `prisma-client`).
+  The integration suites below run them against Postgres instead.
 - The composition root (`container.ts`) and the OpenAPI document.
 
 ### What the 95% does and does not cover
@@ -40,8 +40,9 @@ The gate is per package and applies to the files each `vitest.config.ts`
 includes. Read it as "95% of the logic", not "95% of the repository":
 
 - `domain` and `application`: everything.
-- `infrastructure`: everything except 40 adapter files listed by name in its
-  config (Prisma repositories and thin provider clients).
+- `infrastructure`: everything except the 30 Prisma files listed by name in
+  its config. Every adapter that talks to a provider over the network is inside
+  the gate, tested against a stubbed `fetch` or SDK.
 - `apps/web`: `src/lib`, `src/server` and the route files, all but
   `auth/native`. Every React component and page is outside the gate; 6 of 72
   components have a test.
