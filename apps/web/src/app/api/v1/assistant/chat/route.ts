@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import type { InAppMessage } from '@lifedeck/application'
+import type { InAppAssistantResult, InAppMessage } from '@lifedeck/application'
 import { SUPPORTED_LOCALES, isLocale, type Locale } from '@lifedeck/i18n'
 import { getContainer } from '@/server/container'
-import { fail, ok, readJson } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import {
   checkAssistantRateLimit,
   rateLimitHeaders,
@@ -81,6 +81,78 @@ async function toMessage(
     .parse({ text })
 }
 
+function respond(result: InAppAssistantResult): Response {
+  switch (result.status) {
+    case 'reply':
+      return ok({ text: result.text, actions: result.actions })
+    case 'denied':
+      return fail(
+        'ASSISTANT_LOCKED',
+        'The assistant is part of a paid plan.',
+        403,
+      )
+    case 'registration':
+      return fail(
+        'REGISTRATION_REQUIRED',
+        'Create an account to use AI features.',
+        403,
+      )
+    case 'quota':
+      return fail('QUOTA_EXCEEDED', 'Usage limit reached for now.', 429)
+    case 'busy':
+      return fail('ASSISTANT_BUSY', 'Too many messages right now.', 429)
+    case 'unconfigured':
+      return fail(
+        'ASSISTANT_UNAVAILABLE',
+        'That kind of message is not supported yet.',
+        422,
+      )
+    default:
+      return fail('INTERNAL_ERROR', 'Something went wrong.', 500)
+  }
+}
+
+function wantsEvents(request: Request): boolean {
+  return (request.headers.get('accept') ?? '').includes('text/event-stream')
+}
+
+// The turn as a stream of events: a `progress` per tool the assistant starts,
+// then one `result` carrying the status and body the plain answer would have.
+// The HTTP status is already sent by then, which is why it travels in the event.
+function streamTurn(message: InAppMessage): Response {
+  const encoder = new TextEncoder()
+  let open = true
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (event: string, data: unknown) => {
+        if (!open) {
+          return
+        }
+        controller.enqueue(
+          encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`),
+        )
+      }
+      const answer = await getContainer()
+        .handleInAppMessage(message, step => send('progress', step))
+        .then(respond, handleError)
+      send('result', { status: answer.status, body: await answer.json() })
+      if (open) {
+        controller.close()
+      }
+    },
+    // The reader left; the turn still finishes so its reply lands in history.
+    cancel() {
+      open = false
+    },
+  })
+  return new Response(body, {
+    headers: {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform',
+    },
+  })
+}
+
 export function POST(request: Request) {
   return route(request, { auth: 'session' }, async userId => {
     const rate = await checkAssistantRateLimit(`assistant:${userId}`)
@@ -90,36 +162,10 @@ export function POST(request: Request) {
       })
     }
     const message = await toMessage(userId, request)
-    const container = getContainer()
-    const result = await container.handleInAppMessage(message)
-    switch (result.status) {
-      case 'reply':
-        return ok({ text: result.text, actions: result.actions })
-      case 'denied':
-        return fail(
-          'ASSISTANT_LOCKED',
-          'The assistant is part of a paid plan.',
-          403,
-        )
-      case 'registration':
-        return fail(
-          'REGISTRATION_REQUIRED',
-          'Create an account to use AI features.',
-          403,
-        )
-      case 'quota':
-        return fail('QUOTA_EXCEEDED', 'Usage limit reached for now.', 429)
-      case 'busy':
-        return fail('ASSISTANT_BUSY', 'Too many messages right now.', 429)
-      case 'unconfigured':
-        return fail(
-          'ASSISTANT_UNAVAILABLE',
-          'That kind of message is not supported yet.',
-          422,
-        )
-      default:
-        return fail('INTERNAL_ERROR', 'Something went wrong.', 500)
+    if (wantsEvents(request)) {
+      return streamTurn(message)
     }
+    return respond(await getContainer().handleInAppMessage(message))
   })
 }
 

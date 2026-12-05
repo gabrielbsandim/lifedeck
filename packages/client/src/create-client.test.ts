@@ -133,3 +133,87 @@ describe('createApiClient', () => {
     expect(error).toMatchObject({ status: 500, code: 'UNKNOWN' })
   })
 })
+
+describe('requestWithProgress', () => {
+  function eventResponse(text: string): Response {
+    return new Response(text, {
+      headers: { 'content-type': 'text/event-stream; charset=utf-8' },
+    })
+  }
+
+  it('reports each step and resolves with the final data', async () => {
+    const { fetchMock, calls } = stubFetch(
+      eventResponse(
+        'event: progress\ndata: {"tool":"getToday","kind":"read"}\n\n' +
+          'event: result\ndata: {"status":200,"body":{"data":{"text":"oi"}}}\n\n',
+      ),
+    )
+    const client = createApiClient({ fetch: fetchMock })
+    const steps: unknown[] = []
+
+    const reply = await client.requestWithProgress(
+      '/assistant/chat',
+      { method: 'POST', body: '{}' },
+      step => steps.push(step),
+    )
+
+    expect(reply).toEqual({ text: 'oi' })
+    expect(steps).toEqual([{ tool: 'getToday', kind: 'read' }])
+    expect(calls[0]?.init.headers).toMatchObject({
+      accept: 'text/event-stream',
+    })
+  })
+
+  it('throws the same ApiError a plain request would', async () => {
+    const { fetchMock } = stubFetch(
+      eventResponse(
+        'event: result\ndata: {"status":429,"body":{"error":{"code":"QUOTA_EXCEEDED","message":"Limit."}}}\n\n',
+      ),
+    )
+    const client = createApiClient({ fetch: fetchMock })
+
+    await expect(
+      client.requestWithProgress('/assistant/chat', {}, () => {}),
+    ).rejects.toMatchObject({ status: 429, code: 'QUOTA_EXCEEDED' })
+  })
+
+  it('reads an answer that has no body stream as plain JSON', async () => {
+    const bare = { ok: true, status: 200, json: async () => ({ data: 7 }) }
+    const client = createApiClient({
+      fetch: (() => Promise.resolve(bare)) as unknown as typeof fetch,
+    })
+
+    await expect(
+      client.requestWithProgress('/assistant/chat', {}, () => {}),
+    ).resolves.toBe(7)
+  })
+
+  it('fails when the stream closes before a result', async () => {
+    const { fetchMock } = stubFetch(
+      eventResponse('event: progress\ndata: {"tool":"getToday"}\n\n'),
+    )
+    const client = createApiClient({ fetch: fetchMock })
+
+    await expect(
+      client.requestWithProgress('/assistant/chat', {}, () => {}),
+    ).rejects.toBeInstanceOf(ApiError)
+  })
+
+  it('reads a plain JSON answer, which is what a refusal before the turn is', async () => {
+    const { fetchMock } = stubFetch(
+      jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'No.' } }, 401),
+    )
+    const client = createApiClient({ fetch: fetchMock })
+
+    await expect(
+      client.requestWithProgress('/assistant/chat', {}, () => {}),
+    ).rejects.toMatchObject({ status: 401, code: 'UNAUTHORIZED' })
+
+    const ok = createApiClient({
+      fetch: stubFetch(jsonResponse({ data: { text: 'oi' } })).fetchMock,
+    })
+    await expect(
+      ok.requestWithProgress('/assistant/chat', {}, () => {}),
+    ).resolves.toEqual({ text: 'oi' })
+  })
+})

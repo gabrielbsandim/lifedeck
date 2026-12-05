@@ -137,6 +137,20 @@ describe('handleInAppMessage', () => {
     )
   })
 
+  it('hands the agent the listener for the steps of the turn', async () => {
+    const ctx = setup()
+    const onProgress = () => {}
+
+    await ctx.handleInAppMessage(
+      { userId: USER, kind: 'text', text: 'hi' },
+      onProgress,
+    )
+
+    expect(ctx.run).toHaveBeenCalledWith(
+      expect.objectContaining({ onProgress }),
+    )
+  })
+
   it('passes plan entitlements to the agent so tools can be gated', async () => {
     const ctx = setup({
       grants: ['whatsappAssistant', 'calendarSync', 'smartScheduling'],

@@ -10,7 +10,11 @@ import {
   QuotaExceededError,
   RegistrationRequiredError,
 } from '@/errors/use-case-error'
-import type { AgentAction, AgentRunner } from '@/ports/agent-runner'
+import type {
+  AgentAction,
+  AgentProgress,
+  AgentRunner,
+} from '@/ports/agent-runner'
 import type { ConversationStore } from '@/ports/conversation-store'
 import type { EntitlementService } from '@/ports/entitlement-service'
 import type { Logger } from '@/ports/logger'
@@ -136,6 +140,7 @@ export function makeHandleInAppMessage({
 }: Dependencies) {
   return async function handleInAppMessage(
     message: InAppMessage,
+    onProgress?: (step: AgentProgress) => void,
   ): Promise<InAppAssistantResult> {
     const { userId } = message
     const { entitlements: granted } = await entitlements.for(userId)
@@ -160,7 +165,7 @@ export function makeHandleInAppMessage({
       return { status: 'busy' }
     }
     try {
-      return await runTurn(message, granted)
+      return await runTurn(message, granted, onProgress)
     } finally {
       await release()
     }
@@ -169,6 +174,7 @@ export function makeHandleInAppMessage({
   async function runTurn(
     message: InAppMessage,
     granted: Entitlement[],
+    onProgress?: (step: AgentProgress) => void,
   ): Promise<InAppAssistantResult> {
     const { userId } = message
     const pro = message.kind === 'text' && wantsProModel(granted, message.text)
@@ -210,6 +216,7 @@ export function makeHandleInAppMessage({
             history,
             model: modelTier,
             entitlements: granted,
+            onProgress,
           })
           userTurn = VOICE_NOTE_HISTORY_TEXT
         } catch (directError) {
@@ -234,6 +241,7 @@ export function makeHandleInAppMessage({
             history,
             model: modelTier,
             entitlements: granted,
+            onProgress,
           })
         }
       } else if (message.kind === 'image') {
@@ -244,6 +252,7 @@ export function makeHandleInAppMessage({
           history,
           model: modelTier,
           entitlements: granted,
+          onProgress,
         })
       } else {
         userTurn = message.text
@@ -253,6 +262,7 @@ export function makeHandleInAppMessage({
           history,
           model: modelTier,
           entitlements: granted,
+          onProgress,
         })
       }
     } catch (error) {

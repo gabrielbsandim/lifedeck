@@ -389,6 +389,7 @@ export type {
   AgentReply,
   AgentAction,
   AgentModelTier,
+  AgentProgress,
 } from '@/ports/agent-runner'
 export type { AgentSpan, AgentTracer } from '@/ports/agent-tracer'
 export type {

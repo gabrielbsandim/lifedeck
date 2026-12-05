@@ -703,6 +703,7 @@ export type Messages = {
     name: string
     statusOnline: string
     statusTyping: string
+    statusWorking: string
     newConversation: string
     welcomeTitle: string
     welcomeBody: string
