@@ -68,6 +68,7 @@ const NOT_FOR_API_KEYS: Record<string, string[]> = {
     '/internal/dispatch-jobs',
     '/internal/fan-out-jobs',
   ],
+  'is read by the operator': ['/internal/webhook-rejections'],
   'is operational': ['/openapi', '/vitals'],
 }
 

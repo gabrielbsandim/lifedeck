@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Sentry from '@sentry/nextjs'
 import { WebhookSignatureError } from '@lifedeck/application'
 import {
+  readRejectedWebhooks,
   rejectedWebhookKey,
   reportRejectedWebhook,
   resetWebhookAlerts,
@@ -11,6 +12,7 @@ import { log } from '@/server/api/logger'
 
 const incr = vi.fn()
 const expire = vi.fn()
+const mget = vi.fn()
 const config = {
   redis: {
     url: undefined as string | undefined,
@@ -25,6 +27,7 @@ vi.mock('@upstash/redis', () => ({
   Redis: class {
     incr = (key: string) => incr(key)
     expire = (key: string, seconds: number) => expire(key, seconds)
+    mget = (...keys: string[]) => mget(...keys)
   },
 }))
 
@@ -113,5 +116,42 @@ describe('reportRejectedWebhook', () => {
         expect.objectContaining({ extra: { rejectedToday: null } }),
       )
     })
+  })
+})
+
+describe('readRejectedWebhooks', () => {
+  beforeEach(() => {
+    resetWebhookAlerts()
+    vi.resetAllMocks()
+    config.redis = { url: 'https://redis.test', token: 'token' }
+  })
+
+  it('reads eight days of both providers, newest first, zeros included', async () => {
+    mget.mockResolvedValue([3, null, null, '12', ...Array(12).fill(null)])
+
+    const days = await readRejectedWebhooks(NOON)
+
+    expect(mget).toHaveBeenCalledWith(
+      'lifedeck/webhook-rejected/stripe/2026-12-05',
+      'lifedeck/webhook-rejected/asaas/2026-12-05',
+      'lifedeck/webhook-rejected/stripe/2026-12-04',
+      'lifedeck/webhook-rejected/asaas/2026-12-04',
+      ...Array(12).fill(expect.any(String)),
+    )
+    expect(days).toHaveLength(16)
+    expect(days!.slice(0, 4)).toEqual([
+      { day: '2026-12-05', provider: 'stripe', rejected: 3 },
+      { day: '2026-12-05', provider: 'asaas', rejected: 0 },
+      { day: '2026-12-04', provider: 'stripe', rejected: 0 },
+      { day: '2026-12-04', provider: 'asaas', rejected: 12 },
+    ])
+    expect(days!.at(-1)!.day).toBe('2026-11-28')
+  })
+
+  it('says nothing is counting while Redis is not configured', async () => {
+    config.redis = { url: undefined, token: undefined }
+
+    expect(await readRejectedWebhooks(NOON)).toBeNull()
+    expect(mget).not.toHaveBeenCalled()
   })
 })
