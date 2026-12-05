@@ -1,10 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PrismaClient } from '@prisma/client'
 import { List, Task, User, asEntityId } from '@lifedeck/domain'
-import {
-  FakeDispatchWatermark,
-  makeEnqueueDailyDigests,
-} from '@lifedeck/application'
+import { makeEnqueueDailyDigests } from '@lifedeck/application'
+import { FakeDispatchWatermark } from '@lifedeck/application/testing'
 import { PrismaListRepository } from '@/database/prisma-list-repository'
 import { PrismaScheduledJobRepository } from '@/database/prisma-scheduled-job-repository'
 import { PrismaTaskRepository } from '@/database/prisma-task-repository'

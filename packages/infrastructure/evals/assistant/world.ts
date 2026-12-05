@@ -8,16 +8,6 @@ import {
   type EntityId,
 } from '@lifedeck/domain'
 import {
-  FakeEmailSender,
-  InMemoryHabitLogRepository,
-  InMemoryHabitRepository,
-  InMemoryListRepository,
-  InMemoryMembershipRepository,
-  InMemoryNotificationRepository,
-  InMemoryRecurringTaskRepository,
-  InMemorySubtaskRepository,
-  InMemoryTaskRepository,
-  bookingFixture,
   makeAssistantTools,
   makeBookingAssistantTools,
   makeBringTaskToToday,
@@ -52,6 +42,18 @@ import {
   makeUpsertBookingClientForHost,
   type AssistantTools,
 } from '@lifedeck/application'
+import {
+  FakeEmailSender,
+  InMemoryHabitLogRepository,
+  InMemoryHabitRepository,
+  InMemoryListRepository,
+  InMemoryMembershipRepository,
+  InMemoryNotificationRepository,
+  InMemoryRecurringTaskRepository,
+  InMemorySubtaskRepository,
+  InMemoryTaskRepository,
+  bookingFixture,
+} from '@lifedeck/application/testing'
 
 export const TIMEZONE = 'America/Sao_Paulo'
 // Thursday 2026-11-26, 12:00 in São Paulo. Fixed so every model sees the same day.

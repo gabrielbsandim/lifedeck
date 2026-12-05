@@ -97,7 +97,10 @@ retries on slow responses.
 ## The agent and tools
 
 `AgentRunner` (port) is implemented by `AiSdkAgentRunner`
-(`packages/infrastructure/src/messaging/ai-sdk-agent-runner.ts`) on the Vercel AI
+(`packages/infrastructure/src/messaging/ai-sdk-agent-runner.ts`; the prompt, the
+toolset and the reading of a finished turn live beside it in
+`assistant-prompt.ts`, `assistant-toolset.ts` and `turn-outcome.ts`, and which
+plan unlocks which tool is `packages/application/src/shared/tool-entitlements.ts`) on the Vercel AI
 SDK `generateText`. Provider resolution: `OPENAI_API_KEY` first (model
 `OPENAI_MODEL_ID`, default `gpt-6-luna`), else `GEMINI_API_KEY` direct (Gemini
 Flash, `GEMINI_MODEL_ID`), else the `AI_MODEL` gateway, else a stub. On OpenAI the

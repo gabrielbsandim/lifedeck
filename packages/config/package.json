@@ -14,6 +14,7 @@
     "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
     "./eslint/base": "./eslint/base.mjs",
     "./eslint/react": "./eslint/react.mjs",
+    "./eslint/boundaries": "./eslint/boundaries.mjs",
     "./vitest/base": "./vitest/base.ts"
   },
   "dependencies": {

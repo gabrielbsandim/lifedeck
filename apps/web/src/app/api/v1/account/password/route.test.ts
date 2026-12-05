@@ -1,13 +1,12 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { User, asEntityId } from '@lifedeck/domain'
+import { makeChangePassword, makeRevokeSessions } from '@lifedeck/application'
 import {
   FakePasswordHasher,
   InMemorySessionRevocationStore,
   InMemoryUserRepository,
-  makeChangePassword,
-  makeRevokeSessions,
-} from '@lifedeck/application'
+} from '@lifedeck/application/testing'
 
 const USER_ID = 'a1c8f2e4-5b6d-4c7e-8f90-1a2b3c4d5e6f'
 const ISSUED_AT = new Date('2026-06-21T10:00:00.000Z')

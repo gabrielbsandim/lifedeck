@@ -1,5 +1,6 @@
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
+import { webBoundaries } from '@lifedeck/config/eslint/boundaries'
 
 const config = [
   {
@@ -7,6 +8,7 @@ const config = [
   },
   ...nextVitals,
   ...nextTs,
+  ...webBoundaries,
 ]
 
 export default config

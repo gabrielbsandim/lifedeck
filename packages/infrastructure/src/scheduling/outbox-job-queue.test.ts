@@ -3,7 +3,7 @@ import { asEntityId } from '@lifedeck/domain'
 import {
   FakeDispatchWatermark,
   InMemoryScheduledJobRepository,
-} from '@lifedeck/application'
+} from '@lifedeck/application/testing'
 import { OutboxJobQueue } from '@/scheduling/outbox-job-queue'
 import { NoopJobScheduler } from '@/scheduling/noop-job-scheduler'
 
