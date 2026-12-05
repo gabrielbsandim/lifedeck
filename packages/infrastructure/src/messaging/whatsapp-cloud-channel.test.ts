@@ -161,13 +161,13 @@ describe('WhatsAppCloudChannel', () => {
       abracode: {
         apiKey: 'abra-key',
         from: '+5511988',
-        baseUrl: 'https://api.abracode.test',
+        baseUrl: 'https://api.abracode.test//',
       },
       cloud: { phoneNumberId: PHONE_ID, accessToken: TOKEN },
     }).sendText('+551199', 'hi')
 
-    expect((fetchMock.mock.calls[0] as [string])[0]).toContain(
-      'https://api.abracode.test',
+    expect((fetchMock.mock.calls[0] as [string])[0]).toBe(
+      'https://api.abracode.test/api/v1/messages',
     )
   })
 
