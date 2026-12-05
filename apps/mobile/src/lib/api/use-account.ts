@@ -3,9 +3,13 @@
 // localStorage, the avatar upload sends a file URI through FormData instead of
 // a Blob, and signing out drops the keychain token (the web drops a cookie).
 import { useEffect, useRef } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as SecureStore from 'expo-secure-store'
-import type { SetAssistantProfileInput, UserView } from '@lifedeck/application'
+import type {
+  AccountActivityView,
+  SetAssistantProfileInput,
+  UserView,
+} from '@lifedeck/application'
 import { base64ToBytes } from '@/lib/api/base64'
 import { apiRequest } from '@/lib/api/client'
 import { deviceTimeZone } from '@/lib/api/dates'
@@ -232,5 +236,15 @@ export function useDeleteAccount() {
       queryClient.setQueryData(sessionKey, null)
       queryClient.clear()
     },
+  })
+}
+
+export const accountActivityKey = ['account', 'activity'] as const
+
+export function useAccountActivity() {
+  return useQuery({
+    queryKey: accountActivityKey,
+    queryFn: () =>
+      apiRequest<AccountActivityView[]>('/api/v1/account/activity'),
   })
 }
