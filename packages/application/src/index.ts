@@ -383,6 +383,21 @@ export type {
 export type { TurnLock, ReleaseTurnLock } from '@/ports/turn-lock'
 export { InMemoryTurnLock } from '@/testing/in-memory-turn-lock'
 export type {
+  PendingAction,
+  PendingActionStore,
+} from '@/ports/pending-action-store'
+export { InMemoryPendingActionStore } from '@/testing/in-memory-pending-action-store'
+export {
+  CONFIRMATION_TTL_MS,
+  CONFIRMED_TOOLS,
+  confirmationKey,
+  isConfirmationRequest,
+  makeConfirmationGate,
+  type AssistantTurn,
+  type ConfirmationGate,
+  type ConfirmationRequest,
+} from '@/shared/confirmed-actions'
+export type {
   AssistantTools,
   AssistantContext,
   AssistantTaskSummary,

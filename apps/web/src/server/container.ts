@@ -225,6 +225,7 @@ import {
   createConversationStore,
   createWhatsappSessionWindow,
   createTurnLock,
+  createPendingActionStore,
   createTranscriber,
   createVisionReader,
   createPushSender,
@@ -964,6 +965,7 @@ function build(
   })
   const agent = createAgentRunner(assistantTools, {
     disabled: isFeatureEnabled('booking') ? [] : ['booking'],
+    pendingActions: createPendingActionStore(),
   })
   return {
     createTask,
