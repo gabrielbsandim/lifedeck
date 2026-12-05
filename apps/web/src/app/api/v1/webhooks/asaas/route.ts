@@ -19,7 +19,7 @@ async function handlePost(request: Request) {
     )
     return ok(result)
   } catch (error) {
-    reportRejectedWebhook('asaas', error)
+    await reportRejectedWebhook('asaas', error)
     return handleError(error)
   }
 }

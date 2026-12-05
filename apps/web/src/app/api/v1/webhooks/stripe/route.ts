@@ -19,7 +19,7 @@ async function handlePost(request: Request) {
     )
     return ok(result)
   } catch (error) {
-    reportRejectedWebhook('stripe', error)
+    await reportRejectedWebhook('stripe', error)
     return handleError(error)
   }
 }
