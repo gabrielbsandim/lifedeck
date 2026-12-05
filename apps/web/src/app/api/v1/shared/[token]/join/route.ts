@@ -1,21 +1,14 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
-import { requireScope } from '@/server/api/authenticate'
+import { ok } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function POST(
+export function POST(
   request: Request,
   { params }: { params: Promise<{ token: string }> },
 ) {
-  try {
-    const auth = await requireScope(request, 'lists:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+  return route(request, { auth: 'lists:write' }, async userId => {
     const { token } = await params
-    const member = await getContainer().joinListByToken(auth.userId, token)
+    const member = await getContainer().joinListByToken(userId, token)
     return ok(member, 201)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

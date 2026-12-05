@@ -1,20 +1,14 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { ok } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function DELETE(
+export function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const requesterId = await getUserIdFromRequest(request)
-    if (!requesterId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+  return route(request, { auth: 'session' }, async requesterId => {
     const { id } = await params
     await getContainer().leaveList(requesterId, id)
     return ok({ left: true })
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
 import { handleError, ok, readJson } from '@/server/api/respond'
-import { optionalUserId, requireScope } from '@/server/api/authenticate'
+import { optionalUserId } from '@/server/api/authenticate'
+import { route } from '@/server/api/route'
 
 export async function GET(
   request: Request,
@@ -17,20 +17,14 @@ export async function GET(
   }
 }
 
-export async function PATCH(
+export function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
+  return route(request, { auth: 'tasks:write' }, async userId => {
     const { id } = await params
-    const auth = await requireScope(request, 'tasks:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
     const body = await readJson(request)
-    const tasks = await getContainer().reorderTasks(auth.userId, id, body)
+    const tasks = await getContainer().reorderTasks(userId, id, body)
     return ok(tasks)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

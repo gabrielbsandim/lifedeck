@@ -26,6 +26,8 @@ export default mergeConfig(
       'src/app/api/v1/recurring-tasks/**/*.ts',
       'src/app/api/v1/subtasks/**/*.ts',
       'src/app/api/v1/tasks/**/*.ts',
+      'src/app/api/v1/lists/**/*.ts',
+      'src/app/api/v1/shared/**/*.ts',
     ],
     coverageExclude: [
       'src/**/*.test.{ts,tsx}',
