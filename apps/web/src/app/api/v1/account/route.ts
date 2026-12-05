@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import {
   SESSION_COOKIE,
   getUserIdFromRequest,
@@ -12,7 +12,7 @@ export async function PATCH(request: Request) {
     if (!userId) {
       return fail('UNAUTHORIZED', 'Authentication required.', 401)
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const user = await getContainer().renameUser(userId, body)
     return ok(user)
   } catch (error) {

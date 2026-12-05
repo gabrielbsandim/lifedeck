@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, okSession } from '@/server/api/respond'
+import { fail, handleError, okSession, readJson } from '@/server/api/respond'
 import {
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
@@ -17,7 +17,7 @@ export async function PATCH(request: Request) {
     if (!userId) {
       return fail('UNAUTHORIZED', 'Authentication required.', 401)
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const user = await getContainer().changePassword(userId, body)
     forgetSessionValidity(userId)
     const token = await createSessionToken(userId, new Date())

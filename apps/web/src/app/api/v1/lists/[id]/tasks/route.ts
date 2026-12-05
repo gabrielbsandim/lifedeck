@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
+import { handleError, ok, readJson } from '@/server/api/respond'
 import { optionalUserId, requireScope } from '@/server/api/authenticate'
 
 export async function GET(
@@ -27,7 +27,7 @@ export async function PATCH(
     if (auth instanceof NextResponse) {
       return auth
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const tasks = await getContainer().reorderTasks(auth.userId, id, body)
     return ok(tasks)
   } catch (error) {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
+import { handleError, ok, readJson } from '@/server/api/respond'
 import { requireScope } from '@/server/api/authenticate'
 import {
   requireEntitlement,
@@ -26,7 +26,7 @@ export async function POST(
       return entitled
     }
     const { id } = await params
-    const body = await request.json()
+    const body = await readJson(request)
     const event = await getContainer().updateCalendarOccurrence(
       auth.userId,
       id,

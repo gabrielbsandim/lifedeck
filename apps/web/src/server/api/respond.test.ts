@@ -2,11 +2,25 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { ValidationError } from '@lifedeck/domain'
 import {
+  ApplicationError,
   ForbiddenError,
+  InvalidIdentityTokenError,
+  MediaUnderstandingUnavailableError,
+  ModelOutputError,
   NotFoundError,
+  QuotaExceededError,
   SlotTakenError,
+  UnsupportedVideoAccountError,
 } from '@lifedeck/application'
-import { fail, handleError, ok, okPage, okSession } from '@/server/api/respond'
+import {
+  fail,
+  handleError,
+  MalformedJsonError,
+  ok,
+  okPage,
+  okSession,
+  readJson,
+} from '@/server/api/respond'
 
 describe('respond helpers', () => {
   it('wraps data with the given status', async () => {
@@ -58,25 +72,67 @@ describe('respond helpers', () => {
     })
   })
 
-  it('maps a domain ValidationError to 422', () => {
-    expect(handleError(new ValidationError('bad')).status).toBe(422)
+  it.each([
+    [new MalformedJsonError(), 400, 'MALFORMED_JSON'],
+    [new InvalidIdentityTokenError(), 401, 'UNAUTHORIZED'],
+    [new ForbiddenError('task'), 403, 'FORBIDDEN'],
+    [new NotFoundError('Task'), 404, 'NOT_FOUND'],
+    [new SlotTakenError(), 409, 'SLOT_TAKEN'],
+    [new ValidationError('bad'), 422, 'VALIDATION_ERROR'],
+    [new UnsupportedVideoAccountError(), 422, 'UNSUPPORTED_ACCOUNT'],
+    [new QuotaExceededError('weekly', 10, 10), 429, 'QUOTA_EXCEEDED'],
+    [new ModelOutputError(), 502, 'MODEL_OUTPUT_INVALID'],
+    [new MediaUnderstandingUnavailableError('audio'), 503, 'MEDIA_UNAVAILABLE'],
+  ])('maps %o to its status and code', async (error, status, code) => {
+    const response = handleError(error)
+
+    expect(response.status).toBe(status)
+    expect((await response.json()).error).toMatchObject({
+      code,
+      message: error.message,
+    })
   })
 
-  it('maps a NotFoundError to 404', () => {
-    expect(handleError(new NotFoundError('Task')).status).toBe(404)
+  it('carries the quota window in the details', async () => {
+    const response = handleError(new QuotaExceededError('fiveHour', 5, 5))
+
+    expect((await response.json()).error.details).toEqual({
+      window: 'fiveHour',
+      limit: 5,
+      used: 5,
+    })
   })
 
-  it('maps a ForbiddenError to 403', () => {
-    expect(handleError(new ForbiddenError('task')).status).toBe(403)
-  })
+  it('treats an application error with an unmapped code as a server fault', () => {
+    class Unmapped extends ApplicationError {
+      readonly code = 'NOT_IN_THE_TABLE'
+    }
 
-  it('maps a SlotTakenError to 409', async () => {
-    const response = handleError(new SlotTakenError())
-    expect(response.status).toBe(409)
-    expect((await response.json()).error.code).toBe('SLOT_TAKEN')
+    expect(handleError(new Unmapped('x')).status).toBe(500)
   })
 
   it('maps an unknown error to 500', () => {
     expect(handleError(new Error('boom')).status).toBe(500)
+  })
+
+  it('reads a JSON body', async () => {
+    const request = new Request('https://lifedeck.test', {
+      method: 'POST',
+      body: '{"a":1}',
+    })
+
+    await expect(readJson(request)).resolves.toEqual({ a: 1 })
+  })
+
+  it('answers a body that is not JSON with 400 instead of a server fault', async () => {
+    const request = new Request('https://lifedeck.test', {
+      method: 'POST',
+      body: '{not json',
+    })
+
+    const error = await readJson(request).catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(MalformedJsonError)
+    expect(handleError(error).status).toBe(400)
   })
 })

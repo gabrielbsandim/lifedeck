@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { enforceAuthRateLimit } from '@/server/api/auth-guard'
 import { getUserIdFromRequest } from '@/server/session/session'
 import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     if (limited instanceof NextResponse) {
       return limited
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const locale = resolveLocaleFromHeader(
       request.headers.get('accept-language'),
     )

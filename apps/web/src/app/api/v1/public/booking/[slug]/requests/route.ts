@@ -1,4 +1,4 @@
-import { ok } from '@/server/api/respond'
+import { ok, readJson } from '@/server/api/respond'
 import {
   enforceBookingRequestLimit,
   isHoneypotFilled,
@@ -16,7 +16,7 @@ export async function POST(
     if (blocked) {
       return blocked
     }
-    const body = (await request.json()) as RequestBookingInput
+    const body = (await readJson(request)) as RequestBookingInput
     if (isHoneypotFilled(body)) {
       return ok(null, 202)
     }

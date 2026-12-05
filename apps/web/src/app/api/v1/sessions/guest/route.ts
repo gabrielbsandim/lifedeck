@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, okSession } from '@/server/api/respond'
+import { fail, handleError, okSession, readJson } from '@/server/api/respond'
 import {
   checkGuestSessionRateLimit,
   clientIp,
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
         headers: rateLimitHeaders(rate),
       })
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const user = await getContainer().createGuestUser(body)
     const token = await createSessionToken(user.id, new Date())
 

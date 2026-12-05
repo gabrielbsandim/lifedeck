@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { getUserIdFromRequest } from '@/server/session/session'
 
 export async function GET(request: Request) {
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     if (!userId) {
       return fail('UNAUTHORIZED', 'Authentication required.', 401)
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const created = await getContainer().createApiKey(userId, body)
     return ok(created, 201)
   } catch (error) {

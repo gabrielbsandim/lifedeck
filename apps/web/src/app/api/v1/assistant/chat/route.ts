@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { InAppMessage } from '@lifedeck/application'
 import { SUPPORTED_LOCALES, isLocale, type Locale } from '@lifedeck/i18n'
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { getUserIdFromRequest } from '@/server/session/session'
 import {
   checkAssistantRateLimit,
@@ -32,7 +32,7 @@ async function toMessage(
 ): Promise<InAppMessage> {
   const contentType = request.headers.get('content-type') ?? ''
   if (!contentType.includes('multipart/form-data')) {
-    const { text, locale } = textSchema.parse(await request.json())
+    const { text, locale } = textSchema.parse(await readJson(request))
     return { userId, kind: 'text', text, locale }
   }
 

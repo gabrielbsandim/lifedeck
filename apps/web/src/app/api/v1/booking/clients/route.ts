@@ -1,4 +1,4 @@
-import { ok } from '@/server/api/respond'
+import { ok, readJson } from '@/server/api/respond'
 import { hostBookingRoute, searchQuery } from '@/server/api/booking-route'
 
 export async function GET(request: Request) {
@@ -9,6 +9,6 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   return hostBookingRoute(request, 'booking:write', async (booking, userId) =>
-    ok(await booking.upsertClient(userId, await request.json()), 201),
+    ok(await booking.upsertClient(userId, await readJson(request)), 201),
   )
 }

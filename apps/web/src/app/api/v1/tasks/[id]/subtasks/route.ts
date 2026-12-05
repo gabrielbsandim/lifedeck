@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
+import { handleError, ok, readJson } from '@/server/api/respond'
 import { requireScope } from '@/server/api/authenticate'
 
 export async function GET(
@@ -30,7 +30,7 @@ export async function POST(
       return auth
     }
     const { id } = await params
-    const body = await request.json()
+    const body = await readJson(request)
     const subtask = await getContainer().createSubtask(auth.userId, id, body)
     return ok(subtask, 201)
   } catch (error) {
@@ -48,7 +48,7 @@ export async function PATCH(
       return auth
     }
     const { id } = await params
-    const body = await request.json()
+    const body = await readJson(request)
     const subtasks = await getContainer().reorderSubtasks(auth.userId, id, body)
     return ok(subtasks)
   } catch (error) {

@@ -1,5 +1,5 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
+import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { getUserIdFromRequest } from '@/server/session/session'
 
 // Saves the durable assistant memory (home/work, routine hours, brief settings,
@@ -10,7 +10,7 @@ export async function PATCH(request: Request) {
     if (!userId) {
       return fail('UNAUTHORIZED', 'Authentication required.', 401)
     }
-    const body = await request.json()
+    const body = await readJson(request)
     const user = await getContainer().setAssistantProfile(userId, body)
     return ok(user)
   } catch (error) {

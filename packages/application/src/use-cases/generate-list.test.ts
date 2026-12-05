@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeGenerateList } from '@/use-cases/generate-list'
 import { FakeListGenerator } from '@/testing/fake-list-generator'
+import { ModelOutputError } from '@/errors/use-case-error'
 import type { GenerationBrief } from '@/dtos/ai-dto'
 
 const BRIEF: GenerationBrief = {
@@ -86,7 +87,7 @@ describe('generateList', () => {
     )
     const generateList = makeGenerateList({ generator })
 
-    await expect(generateList(BRIEF)).rejects.toThrow()
+    await expect(generateList(BRIEF)).rejects.toBeInstanceOf(ModelOutputError)
   })
 
   it('rejects an invalid brief before calling the generator', async () => {

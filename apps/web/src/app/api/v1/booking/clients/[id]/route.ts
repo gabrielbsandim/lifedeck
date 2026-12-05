@@ -1,4 +1,4 @@
-import { ok } from '@/server/api/respond'
+import { ok, readJson } from '@/server/api/respond'
 import { hostBookingRoute } from '@/server/api/booking-route'
 
 export async function PATCH(
@@ -7,6 +7,6 @@ export async function PATCH(
 ) {
   return hostBookingRoute(request, 'booking:write', async (booking, userId) => {
     const { id } = await params
-    return ok(await booking.upsertClient(userId, await request.json(), id))
+    return ok(await booking.upsertClient(userId, await readJson(request), id))
   })
 }

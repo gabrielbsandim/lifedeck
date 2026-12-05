@@ -145,14 +145,25 @@ so request/response shapes in `/docs` cannot drift from runtime behavior.
 
 ## Error codes
 
-| HTTP | `code`             | Meaning                              |
-| ---- | ------------------ | ------------------------------------ |
-| 422  | `VALIDATION_ERROR` | Request payload failed validation.   |
-| 404  | `NOT_FOUND`        | The requested resource is missing.   |
-| 401  | `UNAUTHORIZED`     | Missing or invalid credentials.      |
-| 429  | `RATE_LIMITED`     | Too many requests.                   |
-| 503  | `SERVICE_UNAVAILABLE` | A dependency (Redis) is down.     |
-| 500  | `INTERNAL_ERROR`   | Unexpected server error.             |
+Use cases raise an `ApplicationError` (or a domain `DomainError`) carrying a
+`code`. `handleError` maps the code to a status through one table in
+`apps/web/src/server/api/respond.ts`; a code missing from the table is a 500.
+
+| HTTP | `code`                 | Meaning                                         |
+| ---- | ---------------------- | ----------------------------------------------- |
+| 400  | `MALFORMED_JSON`       | The request body is not JSON.                   |
+| 401  | `UNAUTHORIZED`         | Missing or invalid credentials.                 |
+| 403  | `FORBIDDEN`            | The caller may not change this resource.        |
+| 404  | `NOT_FOUND`            | The requested resource is missing.              |
+| 409  | `SLOT_TAKEN`           | Another booking took the slot first.            |
+| 422  | `VALIDATION_ERROR`     | Request payload failed validation.              |
+| 422  | `UNSUPPORTED_ACCOUNT`  | The provider account cannot host calls.         |
+| 429  | `QUOTA_EXCEEDED`       | AI usage limit reached; `details` has the window. |
+| 429  | `RATE_LIMITED`         | Too many requests.                              |
+| 502  | `MODEL_OUTPUT_INVALID` | The model answered with something unusable.     |
+| 503  | `MEDIA_UNAVAILABLE`    | No model is configured for audio or images.     |
+| 503  | `SERVICE_UNAVAILABLE`  | A dependency (Redis) is down.                   |
+| 500  | `INTERNAL_ERROR`       | Unexpected server error.                        |
 
 ## Endpoint examples
 
