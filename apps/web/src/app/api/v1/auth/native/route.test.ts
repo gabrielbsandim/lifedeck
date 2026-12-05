@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const claimNativeAuthCode = vi.fn()
 const readSessionToken = vi.fn()
 const getUser = vi.fn()
+const enforceAuthRateLimit = vi.fn()
 
 vi.mock('@/server/session/native-auth', () => ({
   claimNativeAuthCode: (code: string, verifier: string | null) =>
@@ -13,12 +14,13 @@ vi.mock('@/server/session/session', () => ({
   readSessionToken: (token: string) => readSessionToken(token),
 }))
 vi.mock('@/server/api/auth-guard', () => ({
-  enforceAuthRateLimit: () => Promise.resolve(null),
+  enforceAuthRateLimit: () => enforceAuthRateLimit(),
 }))
 vi.mock('@/server/container', () => ({
   getContainer: () => ({ getUser }),
 }))
 
+const { NextResponse } = await import('next/server')
 const { POST } = await import('@/app/api/v1/auth/native/route')
 
 function exchange(body: unknown): Promise<Response> {
@@ -35,6 +37,7 @@ beforeEach(() => {
   claimNativeAuthCode.mockReset().mockResolvedValue('jwt-token')
   readSessionToken.mockReset().mockResolvedValue('user-1')
   getUser.mockReset().mockResolvedValue({ id: 'user-1' })
+  enforceAuthRateLimit.mockReset().mockResolvedValue(null)
 })
 
 describe('POST /api/v1/auth/native', () => {
@@ -62,5 +65,20 @@ describe('POST /api/v1/auth/native', () => {
 
   it('answers 422 without a code', async () => {
     expect((await exchange({ verifier: 'v-1' })).status).toBe(422)
+  })
+
+  it('stops a code that hit the rate limit before it is spent', async () => {
+    enforceAuthRateLimit.mockResolvedValue(
+      NextResponse.json({ error: 'slow down' }, { status: 429 }),
+    )
+
+    expect((await exchange({ code: 'code-1' })).status).toBe(429)
+    expect(claimNativeAuthCode).not.toHaveBeenCalled()
+  })
+
+  it('answers 500 when the store fails', async () => {
+    claimNativeAuthCode.mockRejectedValue(new Error('redis down'))
+
+    expect((await exchange({ code: 'code-1' })).status).toBe(500)
   })
 })
