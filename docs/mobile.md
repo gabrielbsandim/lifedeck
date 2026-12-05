@@ -301,6 +301,11 @@ the token in Redis under a 2-minute one-time code and redirects to
 over HTTPS. The token never travels through the custom-scheme URL, which any app
 on the device could claim.
 
+The code is bound with PKCE: the app keeps a random verifier in the keychain
+(`src/lib/auth/pkce-store.ts`), sends its SHA-256 as `challenge` when it opens
+the browser, and sends the verifier with the code. Without the verifier the code
+redeems nothing. See [auth.md](./auth.md).
+
 A guest keeps its lists when it signs in with Google: before opening the browser
 the app calls `POST /auth/guest-claim` (Bearer) and passes the returned one-time
 ticket as `&ticket=` to `/auth/google`. If the call fails the sign-in goes ahead

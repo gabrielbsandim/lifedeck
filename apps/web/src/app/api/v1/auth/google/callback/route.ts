@@ -13,6 +13,7 @@ import {
   parseOAuthStateCookie,
 } from '@/server/session/oauth-state'
 import {
+  challengeOfNativeState,
   isNativeAuthState,
   issueNativeAuthCode,
   nativeAuthRedirect,
@@ -78,7 +79,10 @@ async function handleGet(request: Request) {
       // The app has no cookie jar, and a session token in a custom-scheme URL
       // is interceptable, so hand over a single-use code it exchanges over
       // HTTPS instead.
-      const handoff = await issueNativeAuthCode(token)
+      const handoff = await issueNativeAuthCode(
+        token,
+        challengeOfNativeState(state),
+      )
       if (!handoff) {
         return failure()
       }

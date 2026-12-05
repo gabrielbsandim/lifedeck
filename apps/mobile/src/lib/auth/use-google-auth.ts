@@ -6,6 +6,8 @@
 // with a single-use code, and that code is exchanged over HTTPS for the session
 // token (see apps/web/src/server/session/native-auth.ts). The token itself never
 // travels through the custom-scheme URL, which any app on the device could claim.
+// The code alone is not enough either: the flow starts with a PKCE challenge,
+// and the exchange needs the verifier kept on this device (pkce-store.ts).
 //
 // The redirect reaches the app by two different roads and which one fires is not
 // ours to choose: iOS's auth session captures it and resolves the promise, while
@@ -20,6 +22,7 @@ import { API_BASE_URL, API_PREFIX } from '@/lib/api/config'
 import { apiRequest } from '@/lib/api/client'
 import { useExchangeGoogleCode } from '@/lib/api/use-auth'
 import { sessionKey, type SessionUser } from '@/lib/api/use-session'
+import { startPkce } from '@/lib/auth/pkce-store'
 
 const AUTH_URL = `${API_BASE_URL}${API_PREFIX}/auth/google?platform=native`
 const REDIRECT = 'lifedeck://auth'
@@ -59,8 +62,12 @@ async function fetchClaimTicket(): Promise<string | null> {
   }
 }
 
-export function googleAuthUrl(ticket: string | null): string {
-  return ticket ? `${AUTH_URL}&ticket=${encodeURIComponent(ticket)}` : AUTH_URL
+export function googleAuthUrl(
+  ticket: string | null,
+  challenge: string,
+): string {
+  const bound = `${AUTH_URL}&challenge=${challenge}`
+  return ticket ? `${bound}&ticket=${encodeURIComponent(ticket)}` : bound
 }
 
 export type GoogleSignIn = {
@@ -86,7 +93,7 @@ export function useGoogleSignIn(): GoogleSignIn {
       const isGuest = Boolean(user?.isGuest) && !user?.email
       const ticket = isGuest ? await fetchClaimTicket() : null
       const result = await WebBrowser.openAuthSessionAsync(
-        googleAuthUrl(ticket),
+        googleAuthUrl(ticket, await startPkce()),
         REDIRECT,
       )
       if (result.type !== 'success') {

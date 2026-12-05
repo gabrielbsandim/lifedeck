@@ -143,6 +143,15 @@ browser in both directions: `POST /api/v1/auth/native` after Google sign-in, and
 `/api/v1/auth/web-handoff` to open a web page (billing) as the same account. See
 [mobile.md](./mobile.md#auth).
 
+The Google sign-in code is bound with PKCE (RFC 7636, S256). The app makes a
+random verifier, keeps it in the keychain and opens
+`/api/v1/auth/google?platform=native&challenge=<base64url(sha256(verifier))>`.
+The challenge travels inside the OAuth state, the callback stores it beside the
+session token, and `POST /api/v1/auth/native` takes `{ code, verifier }` and
+answers 401 unless the verifier hashes to that challenge. A wrong or missing
+verifier still spends the code. A sign-in started without a challenge, which is
+what an app build from before this did, is redeemed by the code alone.
+
 ## Account settings
 
 `renameUser`, `changePassword` (verifies the current password first),

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHash } from 'node:crypto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = new Map<string, string>()
@@ -131,6 +132,27 @@ describe('GET /api/v1/auth/google/callback on native', () => {
     const code = new URL(response.headers.get('location') ?? '').searchParams
     const token = await claimNativeAuthCode(code.get('code') ?? '')
     expect(await readSessionToken(token ?? '')).toBe(GUEST_ID)
+  })
+
+  it('issues a code that only the verifier behind the challenge redeems', async () => {
+    container.signInWithGoogle.mockResolvedValue({ id: GOOGLE_ID })
+    const verifier = 'a-verifier-only-the-app-that-started-it-knows'
+    const challenge = createHash('sha256').update(verifier).digest('base64url')
+    const state = `state-1.${challenge}.native`
+
+    const stolen = await callback({ state })
+    const stolenCode = new URL(stolen.headers.get('location') ?? '')
+    await expect(
+      claimNativeAuthCode(stolenCode.searchParams.get('code') ?? ''),
+    ).resolves.toBeNull()
+
+    const own = await callback({ state })
+    const ownCode = new URL(own.headers.get('location') ?? '')
+    const token = await claimNativeAuthCode(
+      ownCode.searchParams.get('code') ?? '',
+      verifier,
+    )
+    expect(await readSessionToken(token ?? '')).toBe(GOOGLE_ID)
   })
 
   it('spends the ticket so a replay claims nothing', async () => {

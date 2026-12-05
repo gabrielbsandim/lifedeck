@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = new Map<string, string>()
@@ -20,8 +21,10 @@ vi.mock('@upstash/redis', () => ({
 vi.mock('@/server/api/logger', () => ({ log: vi.fn() }))
 
 const {
+  challengeOfNativeState,
   claimNativeAuthCode,
   isNativeAuthState,
+  isPkceChallenge,
   issueNativeAuthCode,
   nativeAuthRedirect,
   nativeAuthState,
@@ -56,6 +59,36 @@ describe('native auth handoff', () => {
     expect(code).not.toBeNull()
     await expect(claimNativeAuthCode(code as string)).resolves.toBe('jwt-token')
     await expect(claimNativeAuthCode(code as string)).resolves.toBeNull()
+  })
+
+  const VERIFIER = 'a-verifier-only-the-app-that-started-it-knows'
+  const CHALLENGE = createHash('sha256').update(VERIFIER).digest('base64url')
+
+  it('carries a challenge in the native state and reads it back', () => {
+    const state = nativeAuthState(CHALLENGE)
+    expect(isNativeAuthState(state)).toBe(true)
+    expect(challengeOfNativeState(state)).toBe(CHALLENGE)
+    expect(challengeOfNativeState(nativeAuthState())).toBeNull()
+    expect(challengeOfNativeState('id.not-a-challenge.native')).toBeNull()
+    expect(isPkceChallenge('short')).toBe(false)
+    expect(isPkceChallenge(null)).toBe(false)
+  })
+
+  it('redeems a bound code only for the verifier behind its challenge', async () => {
+    const code = (await issueNativeAuthCode('jwt-token', CHALLENGE)) as string
+    await expect(claimNativeAuthCode(code, VERIFIER)).resolves.toBe('jwt-token')
+  })
+
+  it('refuses a bound code without the verifier and spends it', async () => {
+    const stolen = (await issueNativeAuthCode('jwt-token', CHALLENGE)) as string
+    await expect(claimNativeAuthCode(stolen)).resolves.toBeNull()
+    await expect(claimNativeAuthCode(stolen, VERIFIER)).resolves.toBeNull()
+
+    const guessed = (await issueNativeAuthCode(
+      'jwt-token',
+      CHALLENGE,
+    )) as string
+    await expect(claimNativeAuthCode(guessed, 'wrong')).resolves.toBeNull()
   })
 
   it('stores the code with a short expiry', async () => {
