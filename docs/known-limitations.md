@@ -78,8 +78,8 @@ left for a reason; none is a surprise.
 - **Assistant spans are logs and Sentry spans, not OpenTelemetry.** There is no
   trace export to another backend, and a span is only in Sentry when the request
   was sampled (10%).
-- **The audit trail records successes only**, has no retention policy and no
-  screen. Rows are read with SQL.
+- **The audit trail has no screen.** Rows are read with SQL. A refusal raised
+  by a route that is not on `route()` yet is not recorded.
 - **Preview deployments do not boot.** The Preview environment has no database
   or site URL, and the app refuses to start without them, so a change is checked
   by CI (unit, integration, e2e) and on production after deploy, not on a

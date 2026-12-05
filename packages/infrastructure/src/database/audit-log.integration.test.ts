@@ -84,4 +84,23 @@ describe('PrismaAuditLog', () => {
       prisma.auditEvent.count({ where: { userId: USER } }),
     ).resolves.toBe(1)
   })
+
+  it('purges only what is older than the cutoff', async () => {
+    const log = new PrismaAuditLog(prisma)
+    const old = new Date('2020-01-01T00:00:00.000Z')
+    await prisma.auditEvent.update({
+      where: { id: EVENTS[1]! },
+      data: { createdAt: old },
+    })
+
+    await expect(
+      log.purgeBefore(new Date('2020-01-02T00:00:00.000Z')),
+    ).resolves.toBe(1)
+    await expect(
+      prisma.auditEvent.findMany({
+        where: { id: { in: EVENTS } },
+        select: { id: true },
+      }),
+    ).resolves.toEqual([{ id: EVENTS[0] }])
+  })
 })

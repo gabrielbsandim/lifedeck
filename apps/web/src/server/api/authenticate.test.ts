@@ -2,10 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const authenticateApiKey = vi.fn()
+const recordAudit = vi.fn()
 
 vi.mock('@/server/container', () => ({
   getContainer: () => ({
     authenticateApiKey,
+    recordAudit,
     sessionsValidFrom: () => Promise.resolve(null),
   }),
 }))
@@ -36,6 +38,7 @@ describe('authenticateRequest', () => {
   afterEach(() => {
     delete process.env.AUTH_SECRET
     authenticateApiKey.mockReset()
+    recordAudit.mockReset()
   })
 
   it('authenticates a Bearer API key and reports its scopes', async () => {
@@ -71,6 +74,19 @@ describe('authenticateRequest', () => {
       withHeaders({ authorization: 'Bearer tk_live_bad' }),
     )
     expect(principal).toBeNull()
+    expect(recordAudit).toHaveBeenCalledWith('api_key.rejected', {
+      userId: null,
+      metadata: { method: 'GET', path: '/api/v1/tasks' },
+    })
+  })
+
+  it('still refuses when the refusal cannot be recorded', async () => {
+    authenticateApiKey.mockResolvedValue(null)
+    recordAudit.mockRejectedValue(new Error('database is down'))
+
+    await expect(
+      authenticateRequest(withHeaders({ 'x-api-key': 'tk_live_bad' })),
+    ).resolves.toBeNull()
   })
 
   it('ignores a Bearer token that is not an API key', async () => {
@@ -101,6 +117,7 @@ describe('requireScope', () => {
   afterEach(() => {
     delete process.env.AUTH_SECRET
     authenticateApiKey.mockReset()
+    recordAudit.mockReset()
   })
 
   it('returns the user id when the scope is granted', async () => {
@@ -125,6 +142,10 @@ describe('requireScope', () => {
       'tasks:write',
     )
     expect((result as Response).status).toBe(403)
+    expect(recordAudit).toHaveBeenCalledWith('access.denied', {
+      userId: USER_ID,
+      metadata: { method: 'GET', path: '/api/v1/tasks' },
+    })
   })
 
   it('grants an API key request when within the rate limit', async () => {

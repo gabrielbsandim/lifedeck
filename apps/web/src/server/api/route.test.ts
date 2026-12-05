@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { NotFoundError } from '@lifedeck/application'
+import { ForbiddenError, NotFoundError } from '@lifedeck/application'
 import { fail, ok } from '@/server/api/respond'
 import { currentRequestId } from '@/server/api/request-context'
 import { route } from '@/server/api/route'
@@ -9,6 +9,7 @@ const requireScope = vi.fn()
 const requireFeature = vi.fn()
 const requireEntitlement = vi.fn()
 const getUserIdFromRequest = vi.fn()
+const recordRefusal = vi.fn()
 
 vi.mock('@/server/api/authenticate', () => ({
   requireScope: (...args: unknown[]) => requireScope(...args),
@@ -16,6 +17,9 @@ vi.mock('@/server/api/authenticate', () => ({
 vi.mock('@/server/api/entitlement-guard', () => ({
   requireFeature: (...args: unknown[]) => requireFeature(...args),
   requireEntitlement: (...args: unknown[]) => requireEntitlement(...args),
+}))
+vi.mock('@/server/api/audit-trail', () => ({
+  recordRefusal: (...args: unknown[]) => recordRefusal(...args),
 }))
 vi.mock('@/server/session/session', () => ({
   getUserIdFromRequest: (...args: unknown[]) => getUserIdFromRequest(...args),
@@ -122,6 +126,26 @@ describe('route', () => {
 
     expect(missing.status).toBe(404)
     expect(guardFailed.status).toBe(404)
+  })
+
+  it('audits a handler that refuses the caller, and nothing else', async () => {
+    const refused = await route(request, { auth: 'tasks:read' }, async () => {
+      throw new ForbiddenError('Not your list.')
+    })
+
+    expect(refused.status).toBe(403)
+    expect(recordRefusal).toHaveBeenCalledTimes(1)
+    expect(recordRefusal).toHaveBeenCalledWith(
+      'access.denied',
+      request,
+      'user-1',
+    )
+
+    await route(request, { auth: 'tasks:read' }, async () => {
+      throw new NotFoundError('Task')
+    })
+    await route(request, { auth: 'tasks:read' }, run)
+    expect(recordRefusal).toHaveBeenCalledTimes(1)
   })
 
   it('runs the handler inside the request context', async () => {

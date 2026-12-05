@@ -103,11 +103,21 @@ method, the provider, the key id), never a secret, an email or free text.
 - The list of actions lives in one place, `auditContainer`
   (`apps/web/src/server/audit.ts`), which wraps the use cases in the composition
   root with `makeAudited`. The use cases themselves do not know about it.
-- An event is written only after the action succeeded. A failed audit write is
-  logged and never fails the request.
+- A failed audit write is logged and never fails the request, and never turns a
+  refusal into anything else.
+- Refusals are recorded too, by the code the use case failed with and never by
+  its message: a failed sign-in (`auth.sign_in_failed`, with no user id and
+  without the address typed), a failed password change, an API key that does
+  not exist or was revoked (`api_key.rejected`), and a caller that was
+  authenticated and still refused (`access.denied`: a key without the scope, or
+  a use case that answered `FORBIDDEN` inside `route()`), with the method and
+  the path.
+- Rows older than `AUDIT_RETENTION_DAYS` (365 by default) are deleted by the
+  calendar maintenance cron, every six hours.
 - The table has no foreign key to `users`, so the record of an account deletion
   outlives the account. It keeps the opaque user id and nothing else personal.
-- Failed attempts are not recorded yet; rate limiting covers them.
+- A request with no credentials at all is not recorded: it is the bulk of the
+  noise and names nobody. Rate limiting covers it.
 
 ## Supply chain
 

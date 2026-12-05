@@ -14,6 +14,7 @@ describe('loadConfig', () => {
       cronSecret: undefined,
     })
     expect(config.proactive).toEqual({ nudgeHour: 18, dailyCap: 3 })
+    expect(config.audit).toEqual({ retentionDays: 365 })
     expect(config.release).toBeUndefined()
     expect(config.email.resendApiKey).toBeUndefined()
   })

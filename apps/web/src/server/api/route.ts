@@ -9,6 +9,8 @@ import type { Feature } from '@/server/api/features'
 import { runWithRequestId } from '@/server/api/request-context'
 import { fail, handleError } from '@/server/api/respond'
 import { getUserIdFromRequest } from '@/server/session/session'
+import { ForbiddenError } from '@lifedeck/application'
+import { recordRefusal } from '@/server/api/audit-trail'
 
 export type RouteGuard = {
   // Off answers 404 before anything about the caller is read.
@@ -51,9 +53,24 @@ async function guarded(
     if (denied) {
       return denied
     }
-    return await run(caller.userId)
+    return await refusalAudited(request, caller.userId, run)
   } catch (error) {
     return handleError(error)
+  }
+}
+
+async function refusalAudited(
+  request: Request,
+  userId: string,
+  run: Run,
+): Promise<Response> {
+  try {
+    return await run(userId)
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordRefusal('access.denied', request, userId)
+    }
+    throw error
   }
 }
 
