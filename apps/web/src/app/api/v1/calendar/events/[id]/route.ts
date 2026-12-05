@@ -1,88 +1,57 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok, readJson } from '@/server/api/respond'
-import { requireScope } from '@/server/api/authenticate'
-import {
-  requireEntitlement,
-  requireFeature,
-} from '@/server/api/entitlement-guard'
+import { ok, readJson } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function GET(
+export function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const gate = requireFeature('calendar')
-    if (gate) {
-      return gate
-    }
-    const auth = await requireScope(request, 'calendar:read')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
-    const entitled = await requireEntitlement(auth.userId, 'calendarSync')
-    if (entitled) {
-      return entitled
-    }
-    const { id } = await params
-    const event = await getContainer().getCalendarEvent(auth.userId, id)
-    return ok(event)
-  } catch (error) {
-    return handleError(error)
-  }
+  return route(
+    request,
+    { feature: 'calendar', auth: 'calendar:read', entitlement: 'calendarSync' },
+    async userId => {
+      const { id } = await params
+      const event = await getContainer().getCalendarEvent(userId, id)
+      return ok(event)
+    },
+  )
 }
 
-export async function PATCH(
+export function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const gate = requireFeature('calendar')
-    if (gate) {
-      return gate
-    }
-    const auth = await requireScope(request, 'calendar:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
-    const entitled = await requireEntitlement(auth.userId, 'calendarSync')
-    if (entitled) {
-      return entitled
-    }
-    const { id } = await params
-    const body = await readJson(request)
-    const event = await getContainer().updateCalendarEvent(
-      auth.userId,
-      id,
-      body,
-    )
-    return ok(event)
-  } catch (error) {
-    return handleError(error)
-  }
+  return route(
+    request,
+    {
+      feature: 'calendar',
+      auth: 'calendar:write',
+      entitlement: 'calendarSync',
+    },
+    async userId => {
+      const { id } = await params
+      const body = await readJson(request)
+      const event = await getContainer().updateCalendarEvent(userId, id, body)
+      return ok(event)
+    },
+  )
 }
 
-export async function DELETE(
+export function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const gate = requireFeature('calendar')
-    if (gate) {
-      return gate
-    }
-    const auth = await requireScope(request, 'calendar:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
-    const entitled = await requireEntitlement(auth.userId, 'calendarSync')
-    if (entitled) {
-      return entitled
-    }
-    const { id } = await params
-    await getContainer().deleteCalendarEvent(auth.userId, id)
-    return ok({ deleted: true })
-  } catch (error) {
-    return handleError(error)
-  }
+  return route(
+    request,
+    {
+      feature: 'calendar',
+      auth: 'calendar:write',
+      entitlement: 'calendarSync',
+    },
+    async userId => {
+      const { id } = await params
+      await getContainer().deleteCalendarEvent(userId, id)
+      return ok({ deleted: true })
+    },
+  )
 }
