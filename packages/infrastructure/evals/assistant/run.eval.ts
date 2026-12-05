@@ -173,7 +173,7 @@ async function runCase(
       const started = performance.now()
       const reply = await runner.run({
         userId: world.userId,
-        message,
+        ...(step.picture ? { picture: message } : { message }),
         history,
         entitlements: scenario.entitlements,
       })
@@ -195,7 +195,9 @@ async function runCase(
         ...(await step.checks(world, outcome)),
       )
       history.push(
-        { role: 'user', content: message },
+        step.picture
+          ? { role: 'user', content: message, source: 'picture' }
+          : { role: 'user', content: message },
         { role: 'assistant', content: reply.text, actions: reply.recorded },
       )
     }

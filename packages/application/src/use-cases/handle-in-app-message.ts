@@ -17,6 +17,7 @@ import type { MediaPayload } from '@/ports/messaging-channel'
 import type { Transcriber } from '@/ports/transcriber'
 import type { TurnLock } from '@/ports/turn-lock'
 import type { VisionReader } from '@/ports/vision-reader'
+import { storedUserTurn } from '@/shared/user-turn'
 
 // The in-app assistant chat: the SAME agent the user talks to over WhatsApp,
 // surfaced inside the app. It reuses the agent, tools, conversation history
@@ -227,7 +228,7 @@ export function makeHandleInAppMessage({
         userTurn = await visionReader.describe(message.image)
         reply = await agent.run({
           userId,
-          message: userTurn,
+          picture: userTurn,
           history,
           model: modelTier,
           entitlements: granted,
@@ -284,7 +285,7 @@ export function makeHandleInAppMessage({
     // fails, log it and still return the answer.
     try {
       await conversations.append(userId, [
-        { role: 'user', content: userTurn },
+        storedUserTurn(userTurn, message.kind),
         { role: 'assistant', content: replyText, actions: reply.recorded },
       ])
     } catch (error) {

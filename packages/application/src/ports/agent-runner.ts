@@ -14,6 +14,9 @@ export type AgentRunInput = {
   // full task/calendar context rather than acting on a lossy transcription.
   message?: string
   audio?: MediaPayload
+  // What a vision model read off a picture the user sent, in place of
+  // `message`. Kept apart because a third party may have written that text.
+  picture?: string
   history: ConversationTurn[]
   model?: AgentModelTier
   // The plan entitlements granted to this user, so the runner can gate

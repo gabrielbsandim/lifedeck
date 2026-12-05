@@ -24,6 +24,7 @@ import type { Transcriber } from '@/ports/transcriber'
 import type { TurnLock } from '@/ports/turn-lock'
 import type { UserRepository } from '@/ports/user-repository'
 import type { VisionReader } from '@/ports/vision-reader'
+import { storedUserTurn } from '@/shared/user-turn'
 import type { WhatsappSessionWindow } from '@/ports/whatsapp-session'
 
 export type WhatsappCopy = {
@@ -477,7 +478,7 @@ export function makeHandleInboundWhatsApp({
         userTurn = await visionReader.describe(media)
         reply = await agent.run({
           userId,
-          message: userTurn,
+          picture: userTurn,
           history,
           model: modelTier,
           entitlements: granted,
@@ -540,7 +541,7 @@ export function makeHandleInboundWhatsApp({
     // bubble to the webhook, which would drop the message silently.
     try {
       await conversations.append(userId, [
-        { role: 'user', content: userTurn },
+        storedUserTurn(userTurn, message.kind),
         { role: 'assistant', content: replyText, actions: reply.recorded },
       ])
     } catch (error) {

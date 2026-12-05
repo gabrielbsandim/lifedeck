@@ -1,5 +1,5 @@
 import type { ModelMessage } from 'ai'
-import { quoteForLog, unfence } from '@/messaging/untrusted-text'
+import { pictureTurn, quoteForLog, unfence } from '@/messaging/untrusted-text'
 import {
   isConfirmationRequest,
   type AgentAction,
@@ -271,6 +271,9 @@ function describeAction(action: RecordedAction): string {
 
 /** A stored turn as the model reads it: an assistant reply carries its action log. */
 export function renderTurn(turn: ConversationTurn): ModelMessage {
+  if (turn.role === 'user' && turn.source === 'picture') {
+    return { role: 'user', content: pictureTurn(turn.content) }
+  }
   if (turn.role === 'user' || !turn.actions?.length) {
     return { role: turn.role, content: turn.content }
   }

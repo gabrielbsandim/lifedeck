@@ -12,6 +12,9 @@ export type ConversationTurn = {
   role: 'user' | 'assistant'
   content: string
   actions?: RecordedAction[]
+  // Set when `content` was read off a picture by a vision model, so it goes
+  // back to the model as data and never as words the user wrote.
+  source?: 'picture'
 }
 
 export interface ConversationStore {

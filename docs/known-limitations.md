@@ -26,10 +26,6 @@ left for a reason; none is a surprise.
 
 ## Assistant
 
-- **An image description enters the turn unfenced.** Text read from a picture
-  becomes the user turn itself, so the fence that protects tool results does
-  not apply to it. The confirmation gate still holds: nothing destructive runs
-  in that turn.
 - **The confirmation gate does not read intent.** It proves nothing is deleted
   in the turn that proposed it. Whether the next message meant yes is still the
   model's reading.
@@ -39,9 +35,11 @@ left for a reason; none is a surprise.
 - **No provider fallback and no streaming.** A provider outage fails the turn
   (the credit is refunded). Replies arrive whole.
 - **The capability suite is small and not a guarantee.** The eight scenarios it
-  started with moved to the gated regression suite on 2026-12-05; the four
-  harder ones that replaced them also pass 3 of 3 today, so it currently points
-  at no open gap. See [assistant-evals.md](./assistant-evals.md).
+  started with moved to the gated regression suite on 2026-12-05; three of
+  the four harder ones that replaced them pass 3 of 3 on both models.
+  `french-cross-language-habit` (a habit named in Portuguese, logged in French)
+  passes about half the runs on Gemini Flash and every run on the OpenAI model:
+  an open gap. See [assistant-evals.md](./assistant-evals.md).
 - **Evals run on demand, not on a schedule and not on every PR.** They call paid
   APIs and are not deterministic, so they run locally before a change to the
   prompt or the tools is merged. Nothing forces that run.

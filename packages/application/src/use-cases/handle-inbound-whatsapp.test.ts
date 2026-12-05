@@ -771,7 +771,14 @@ describe('handleInboundWhatsApp', () => {
     expect(stored[0]).toEqual({
       role: 'user',
       content: 'a photo of a receipt',
+      source: 'picture',
     })
+    expect(ctx.run).toHaveBeenCalledWith(
+      expect.objectContaining({ picture: 'a photo of a receipt' }),
+    )
+    expect(ctx.run).not.toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.anything() }),
+    )
   })
 
   it('refuses audio without metering when transcription is unconfigured', async () => {
