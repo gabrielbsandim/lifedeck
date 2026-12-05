@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   // `platform=native` marks the state so the callback hands the session to the
   // app over a single-use code instead of setting a browser cookie.
   const native = params.get('platform') === 'native'
-  const state = native ? nativeAuthState() : randomUUID()
+  const state = native ? nativeAuthState(params.get('challenge')) : randomUUID()
   const url = getContainer().getGoogleAuthUrl(state)
 
   const response = NextResponse.redirect(url)
