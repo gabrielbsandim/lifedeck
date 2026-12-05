@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getContainer, googleCalendarRedirectUri } from '@/server/container'
 import { isFeatureEnabled } from '@/server/api/features'
-import { requireEntitlement } from '@/server/api/entitlement-guard'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { browserCaller } from '@/server/api/browser-caller'
 import { oauthStateCookieOptions } from '@/server/session/oauth-state'
 import { CALENDAR_OAUTH_STATE_COOKIE } from '@/server/calendar/oauth-cookie'
 import { withRequestId } from '@/server/api/request-context'
@@ -38,14 +37,11 @@ async function handleGet(request: Request) {
   }
 
   try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return NextResponse.redirect(new URL('/?auth=required', request.url))
-    }
-    if (await requireEntitlement(userId, 'calendarSync')) {
-      return NextResponse.redirect(
-        new URL('/calendar?calendar=error', request.url),
-      )
+    const userId = await browserCaller(request, 'calendarSync', () =>
+      NextResponse.redirect(new URL('/calendar?calendar=error', request.url)),
+    )
+    if (userId instanceof NextResponse) {
+      return userId
     }
 
     const container = getContainer()

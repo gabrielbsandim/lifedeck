@@ -1,11 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import {
-  requireEntitlement,
-  requireFeature,
-} from '@/server/api/entitlement-guard'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { browserCaller } from '@/server/api/browser-caller'
+import { requireFeature } from '@/server/api/entitlement-guard'
 import { oauthStateCookieOptions } from '@/server/session/oauth-state'
 import {
   VIDEO_OAUTH_STATE_COOKIE,
@@ -23,13 +20,12 @@ async function handleGet(
   if (gate || !provider) {
     return NextResponse.redirect(new URL('/', request.url))
   }
-  const userId = await getUserIdFromRequest(request)
-  if (!userId) {
-    return NextResponse.redirect(new URL('/?auth=required', request.url))
-  }
   const failed = new URL('/booking?video=error', request.url)
-  if (await requireEntitlement(userId, 'booking')) {
-    return NextResponse.redirect(failed)
+  const userId = await browserCaller(request, 'booking', () =>
+    NextResponse.redirect(failed),
+  )
+  if (userId instanceof NextResponse) {
+    return userId
   }
   const state = randomUUID()
   try {
