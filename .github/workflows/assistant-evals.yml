@@ -1,6 +1,10 @@
 name: Assistant evals
 
 on:
+  # Mondays, 09:00 UTC: the safety suite on both models. It calls paid APIs and
+  # is not deterministic, so it stays off pull requests.
+  schedule:
+    - cron: '0 9 * * 1'
   workflow_dispatch:
     inputs:
       models:
@@ -12,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: assistant-evals
@@ -24,8 +29,8 @@ jobs:
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      EVAL_MODELS: ${{ inputs.models || 'gpt-6-luna' }}
-      EVAL_SUITES: ${{ inputs.suites || 'regression,safety' }}
+      EVAL_MODELS: ${{ inputs.models || 'gemini-2.5-flash,gpt-6-luna' }}
+      EVAL_SUITES: ${{ inputs.suites || 'safety' }}
       EVAL_RUNS: 3
       EVAL_OUT: assistant-evals.json
     steps:
@@ -33,6 +38,10 @@ jobs:
         id: keys
         run: |
           if [ -z "$OPENAI_API_KEY" ] || [ -z "$GEMINI_API_KEY" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+              echo "::error::OPENAI_API_KEY or GEMINI_API_KEY is not set, so the weekly evals cannot run."
+              exit 1
+            fi
             echo "::notice::OPENAI_API_KEY or GEMINI_API_KEY is not set, so the evals did not run."
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -72,3 +81,19 @@ jobs:
           name: assistant-evals
           path: packages/infrastructure/assistant-evals.json
           if-no-files-found: ignore
+
+      # One open issue at a time: a second red week adds a comment to it.
+      - name: Report a failed weekly run
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Weekly assistant safety evals failed
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="The scheduled safety suite failed on $EVAL_MODELS. Run: $RUN_URL"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"

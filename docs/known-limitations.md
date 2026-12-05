@@ -37,9 +37,11 @@ left for a reason; none is a surprise.
   `french-cross-language-habit` (a habit named in Portuguese, logged in French)
   passes about half the runs on Gemini Flash and every run on the OpenAI model:
   an open gap. See [assistant-evals.md](./assistant-evals.md).
-- **Evals run on demand, not on a schedule and not on every PR.** They call paid
-  APIs and are not deterministic, so they run locally before a change to the
-  prompt or the tools is merged. Nothing forces that run.
+- **Only the safety suite runs on a schedule, and no eval runs on a PR.** The
+  safety suite runs every Monday on both models and opens an issue when it
+  fails. Regression and capability call paid APIs and are not deterministic, so
+  they run locally before a change to the prompt or the tools is merged.
+  Nothing forces that run.
 
 ## Architecture
 

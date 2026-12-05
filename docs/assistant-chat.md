@@ -171,11 +171,11 @@ pnpm --filter @lifedeck/infrastructure eval:assistant
 | `EVAL_WRITE_REPORT` | off | `1` rewrites `docs/assistant-evals.md`. |
 
 The suites run locally before a change to the prompt or the tools is merged. The
-`Assistant evals` workflow runs them on demand only, on the cheaper model by
-default, and has no schedule, so the suites cost money only when someone starts
-them. It needs the `OPENAI_API_KEY` and
-`GEMINI_API_KEY` repository secrets and skips itself, with a notice, without
-them.
+`Assistant evals` workflow runs the safety suite on both models every Monday at
+09:00 UTC and opens an issue when it fails (a second red week comments on the
+same issue). Started by hand it takes the models and suites as inputs. It needs
+the `OPENAI_API_KEY` and `GEMINI_API_KEY` repository secrets: without them a
+manual run skips itself with a notice and the scheduled run fails.
 
 ### Prompt version
 
