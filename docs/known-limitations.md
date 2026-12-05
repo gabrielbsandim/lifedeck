@@ -47,23 +47,26 @@ left for a reason; none is a surprise.
 
 ## Architecture
 
-- **`container.ts` is still one long composition root** (about 1,150 lines, down
-  from about 1,500). Identity, billing, tasks, notifications and booking have
-  their own modules, and a smoke test pins the surface. Calendar, the assistant
-  and habits are still wired in the root.
-- **Configuration is read from the environment where it is used.** There is no
-  single typed config object validated at boot and injected into the adapters;
-  the infrastructure adapters read `process.env` directly.
+- **`container.ts` is still a long composition root** (about 870 lines, down
+  from about 1,500). Identity, billing, tasks, notifications, booking, calendar,
+  habits and the assistant have their own modules, and a smoke test pins the
+  surface. The job queue and the proactive messages (brief, nudge, digest,
+  reminder) are still wired in the root.
+- **The typed config covers the composition root, not the adapters.**
+  `loadConfig()` parses what the root and the identity module need and hands it
+  down. 18 infrastructure files, the webhook routes and the rate limiter still
+  read `process.env` where they use it, and booking is handed the raw
+  environment for its link secret.
 - **Four in-memory adapters live under `application/src/testing`** and are used
   by production as the fallback when Redis is not configured. They belong in
   their own folder, under the coverage gate.
 - **Web and mobile duplicate about 1,670 lines** of screen logic across 21 file
   pairs that should live in `@lifedeck/client`.
-- **Most routes still repeat their guards inline.** Errors map to a status
-  through one table, and a shared `route()` wrapper exists, but only the booking
-  host routes and the API key routes use it (20 of 112 route files). 66 files
-  still authenticate by hand. Each remaining group moves behind its own route
-  tests, and most have none yet.
+- **Not every route is on the shared wrapper.** 77 of 112 route files go
+  through `route()`, each group moved behind its own route tests. The rest are
+  sign-in and the other routes that run before a session exists, OAuth
+  redirects, webhooks, cron and the public booking pages. Eight of them still
+  check the session by hand because they answer with a redirect or a cookie.
 
 ## Observability
 
