@@ -86,10 +86,12 @@ left for a reason; none is a surprise.
   was sampled (10%).
 - **The audit trail has no screen.** Rows are read with SQL. A refusal raised
   by a route that is not on `route()` yet is not recorded.
-- **Preview deployments do not boot.** The Preview environment has no database
-  or site URL, and the app refuses to start without them, so a change is checked
-  by CI (unit, integration, e2e) and on production after deploy, not on a
-  preview.
+- **Every preview shares one database and production's other services.** The
+  Preview environment runs on the `preview` branch of the production Neon
+  project, emptied of user data, with a role that cannot change the schema.
+  Migrations reach it only after they merge, so a pull request that adds one is
+  not exercised on its preview. Redis, QStash, Stripe, Asaas, WhatsApp and email
+  use the production credentials, and Google sign-in redirects to production.
 
 ## Billing
 
