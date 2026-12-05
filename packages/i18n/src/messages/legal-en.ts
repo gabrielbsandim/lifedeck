@@ -309,7 +309,7 @@ const privacy: LegalDocument = {
             '**Zoom:** creating, moving and deleting the Zoom meetings of your bookings, when you connect Zoom;',
             '**Microsoft (Teams):** creating, moving and deleting the Teams meetings of your bookings, when you connect Teams;',
             '**Meta (WhatsApp Cloud API):** delivering the assistant’s messages, when you link WhatsApp;',
-            '**AI providers (Google Gemini, via Vercel AI Gateway):** generating AI list drafts and processing assistant messages (text, audio, images);',
+            '**AI providers (OpenAI and Google Gemini):** generating AI list drafts and processing assistant messages (text, audio, images);',
             '**Stripe and Asaas:** processing subscription payments;',
             '**Sentry:** error monitoring for diagnostics and Platform stability;',
             '**Public authorities:** when required by law, court order or request from a competent body.',

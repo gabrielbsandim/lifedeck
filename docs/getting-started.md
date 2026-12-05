@@ -62,9 +62,11 @@ pnpm check           # everything above, in one command
 | Path                       | Package                  | Responsibility                       |
 | -------------------------- | ------------------------ | ------------------------------------ |
 | `apps/web`                 | `@lifedeck/web`            | UI + REST API + composition root     |
+| `apps/mobile`              | `@lifedeck/mobile`         | Expo client of `/api/v1`             |
 | `packages/domain`          | `@lifedeck/domain`         | Entities, value objects, errors      |
 | `packages/application`     | `@lifedeck/application`    | Use cases, ports, DTOs               |
 | `packages/infrastructure`  | `@lifedeck/infrastructure` | Prisma, Resend, adapters             |
+| `packages/client`          | `@lifedeck/client`         | Typed API transport and contracts    |
 | `packages/ui`              | `@lifedeck/ui`             | Design system                        |
 | `packages/i18n`            | `@lifedeck/i18n`           | Locale detection + messages          |
 | `packages/config`          | `@lifedeck/config`         | Shared tooling presets               |
