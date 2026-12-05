@@ -110,6 +110,25 @@ describe('startTurnTrace', () => {
     ])
   })
 
+  it('emits the turn as one span from its start to its end', () => {
+    const span = vi.fn()
+    const times = [1_000, 1_900]
+    const trace = startTurnTrace({ span }, 'turn-9', () => times.shift()!)
+
+    trace.end(false)
+
+    expect(span).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'turn',
+        name: 'turn',
+        turnId: 'turn-9',
+        startedAt: new Date(1_000),
+        latencyMs: 900,
+        ok: false,
+      }),
+    )
+  })
+
   it('never lets a failing tracer break the turn', async () => {
     const span = vi.fn(() => {
       throw new Error('tracer is down')

@@ -229,8 +229,31 @@ describe('AiSdkAgentRunner.run', () => {
         outputTokens: 30,
         promptVersion: PROMPT_VERSION,
       },
+      { kind: 'turn', name: 'turn', ok: true },
     ])
     expect(new Set(spans.map(s => s.turnId)).size).toBe(1)
+  })
+
+  it('closes the span of a turn that failed', async () => {
+    const span = vi.fn()
+    const traced = new AiSdkAgentRunner(
+      'flash-model',
+      'pro-model',
+      spyTools({}),
+      [],
+      undefined,
+      undefined,
+      { span },
+    )
+    generateTextMock.mockRejectedValueOnce(new Error('model down'))
+
+    await expect(
+      traced.run({ userId: USER_ID, message: 'hoje?', history: [] }),
+    ).rejects.toThrow()
+
+    expect(span.mock.calls.map(call => call[0])).toMatchObject([
+      { kind: 'turn', ok: false },
+    ])
   })
 
   it('offers the booking tools and rules to a plan that grants booking', async () => {

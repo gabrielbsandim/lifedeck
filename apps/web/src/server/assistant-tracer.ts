@@ -8,7 +8,11 @@ import {
 import { log } from '@/server/api/logger'
 import { appConfig } from '@/server/config'
 
-const OPERATION = { step: 'gen_ai.chat', tool: 'gen_ai.execute_tool' } as const
+const OPERATION = {
+  step: 'gen_ai.chat',
+  tool: 'gen_ai.execute_tool',
+  turn: 'gen_ai.invoke_agent',
+} as const
 
 // Writes each span as a structured log line and, when the request is sampled,
 // as a Sentry span under the request's trace.
@@ -29,7 +33,8 @@ export const assistantTracer: AgentTracer = {
         'gen_ai.usage.input_tokens': span.inputTokens,
         'gen_ai.usage.output_tokens': span.outputTokens,
         'gen_ai.response.finish_reasons': span.finishReason,
-        'lifedeck.tool_ok': span.ok,
+        'lifedeck.tool_ok': span.kind === 'tool' ? span.ok : undefined,
+        'lifedeck.turn_ok': span.kind === 'turn' ? span.ok : undefined,
       },
     }).end(span.startedAt.getTime() + span.latencyMs)
   },
