@@ -1,11 +1,8 @@
-import { asEntityId, type VideoProviderName } from '@lifedeck/domain'
+import { type VideoProviderName } from '@lifedeck/domain'
 import {
   makeAssistantTools,
   makeBookingAssistantTools,
-  makeAuthenticateApiKey,
   makeBringTaskToToday,
-  makeChangePassword,
-  makeRevokeSessions,
   makeConnectGoogleCalendar,
   makeConnectCalendarWithCredentials,
   makeListCalendarConnections,
@@ -13,9 +10,7 @@ import {
   makeSetDefaultCalendar,
   makeConsumeCredits,
   makeRefundCredits,
-  makeCreateApiKey,
   makeCreateCalendarEvent,
-  makeCreateGuestUser,
   makeDeleteRemoteCalendarEvent,
   makeDeliverReminder,
   makeSendProactiveMessage,
@@ -75,18 +70,15 @@ import {
   makeGenerateList,
   makeGetAnalytics,
   makeGetDailyBoard,
-  makeGetGoogleAuthUrl,
   makeGetList,
   makeGetSharedBoard,
   makeGetUsage,
-  makeGetUser,
   makeHandleSubscriptionWebhook,
   makeGetSubscription,
   makeCancelSubscription,
   makeStartLocalCheckout,
   makeInviteToList,
   makeJoinListByToken,
-  makeListApiKeys,
   makeListListTasks,
   makeCreateSubtask,
   makeListSubtasks,
@@ -103,12 +95,8 @@ import {
   makeListRecurringTasks,
   makeListShareLinks,
   makeListUserLists,
-  makeRegisterWithEmail,
   makeRemoveMember,
-  makeRenameUser,
-  makeRequestEmailVerification,
   makeResolvePlanFromSubscription,
-  makeRevokeApiKey,
   makeRevokeShareLink,
   makeSendDailyDigest,
   makeStartCheckout,
@@ -120,15 +108,9 @@ import {
   makeClearAssistantHistory,
   makeSetAvatar,
   makeRemoveAvatar,
-  makeSignInWithEmail,
-  makeSignInWithApple,
-  makeSignInWithGoogle,
   makeUpdateCalendarEvent,
   makeUpdateRecurringTask,
   makeUpdateTask,
-  makeVerifyEmail,
-  makeRequestPasswordReset,
-  makeConfirmPasswordReset,
   type AnalyticsRepository,
   type ApiKeyRepository,
   type EmailSender,
@@ -144,7 +126,6 @@ import {
   type SessionRevocationStore,
   type PushSender,
   type IdentityTokenVerifier,
-  type AppleGrants,
   type OAuthProvider,
   type PasswordHasher,
   type RecurringTaskRepository,
@@ -181,10 +162,6 @@ import {
   AiSdkListGenerator,
   ConsoleEmailSender,
   createGoogleListGenerator,
-  AppleIdentityVerifier,
-  HttpAppleTokenClient,
-  PrismaAppleGrantStore,
-  GoogleOAuthProvider,
   NumericCodeGenerator,
   PrismaAnalyticsRepository,
   PrismaApiKeyRepository,
@@ -261,8 +238,15 @@ import { log } from '@/server/api/logger'
 import { SITE_NAME, siteUrl } from '@/lib/site'
 import { buildBooking, type BookingContainer } from '@/server/booking-container'
 import { isFeatureEnabled } from '@/server/api/features'
+import {
+  buildAppleGrants,
+  buildAppleIdentityVerifier,
+  buildGoogleProvider,
+  buildIdentity,
+  type IdentityContainer,
+} from '@/server/identity-container'
 
-type Container = {
+type Container = IdentityContainer & {
   createTask: ReturnType<typeof makeCreateTask>
   updateTask: ReturnType<typeof makeUpdateTask>
   deleteTask: ReturnType<typeof makeDeleteTask>
@@ -272,21 +256,6 @@ type Container = {
   updateSubtask: ReturnType<typeof makeUpdateSubtask>
   deleteSubtask: ReturnType<typeof makeDeleteSubtask>
   reorderSubtasks: ReturnType<typeof makeReorderSubtasks>
-  createGuestUser: ReturnType<typeof makeCreateGuestUser>
-  getUser: ReturnType<typeof makeGetUser>
-  registerWithEmail: ReturnType<typeof makeRegisterWithEmail>
-  requestEmailVerification: ReturnType<typeof makeRequestEmailVerification>
-  verifyEmail: ReturnType<typeof makeVerifyEmail>
-  requestPasswordReset: ReturnType<typeof makeRequestPasswordReset>
-  confirmPasswordReset: ReturnType<typeof makeConfirmPasswordReset>
-  signInWithEmail: ReturnType<typeof makeSignInWithEmail>
-  signInWithGoogle: ReturnType<typeof makeSignInWithGoogle>
-  signInWithApple: ReturnType<typeof makeSignInWithApple>
-  getGoogleAuthUrl: ReturnType<typeof makeGetGoogleAuthUrl>
-  changePassword: ReturnType<typeof makeChangePassword>
-  revokeSessions: ReturnType<typeof makeRevokeSessions>
-  sessionsValidFrom: (userId: string) => Promise<Date | null>
-  renameUser: ReturnType<typeof makeRenameUser>
   deleteUser: ReturnType<typeof makeDeleteUser>
   exportUserData: ReturnType<typeof makeExportUserData>
   createList: ReturnType<typeof makeCreateList>
@@ -334,10 +303,6 @@ type Container = {
   unregisterPushDevice: ReturnType<typeof makeUnregisterPushDevice>
   markNotificationRead: ReturnType<typeof makeMarkNotificationRead>
   markAllNotificationsRead: ReturnType<typeof makeMarkAllNotificationsRead>
-  createApiKey: ReturnType<typeof makeCreateApiKey>
-  listApiKeys: ReturnType<typeof makeListApiKeys>
-  revokeApiKey: ReturnType<typeof makeRevokeApiKey>
-  authenticateApiKey: ReturnType<typeof makeAuthenticateApiKey>
   checkHealth: ReturnType<typeof makeCheckHealth>
   dispatchDueJobs: ReturnType<typeof makeDispatchDueJobs>
   hasDueJobs: (now: Date) => Promise<boolean>
@@ -968,6 +933,23 @@ function build(
     disabled: isFeatureEnabled('booking') ? [] : ['booking'],
     pendingActions: createPendingActionStore(),
   })
+  const identity = buildIdentity({
+    users,
+    emailVerifications,
+    sessions,
+    apiKeys,
+    hasher,
+    keyHasher,
+    emailSender,
+    oauth,
+    appleIdentity,
+    appleGrants,
+    tokens,
+    codes,
+    ids,
+    clock,
+    unitOfWork,
+  })
   return {
     createTask,
     updateTask,
@@ -984,67 +966,7 @@ function build(
       memberships,
       unitOfWork,
     }),
-    createGuestUser: makeCreateGuestUser({ users, ids, clock }),
-    getUser: makeGetUser({ users }),
-    registerWithEmail: makeRegisterWithEmail({
-      users,
-      emailVerifications,
-      hasher,
-      codes,
-      emailSender,
-      ids,
-      clock,
-      unitOfWork,
-    }),
-    requestEmailVerification: makeRequestEmailVerification({
-      users,
-      emailVerifications,
-      hasher,
-      codes,
-      emailSender,
-      ids,
-      clock,
-      unitOfWork,
-    }),
-    verifyEmail: makeVerifyEmail({ users, emailVerifications, hasher, clock }),
-    requestPasswordReset: makeRequestPasswordReset({
-      users,
-      emailVerifications,
-      hasher,
-      codes,
-      emailSender,
-      ids,
-      clock,
-      unitOfWork,
-    }),
-    confirmPasswordReset: makeConfirmPasswordReset({
-      users,
-      emailVerifications,
-      hasher,
-      sessions,
-      clock,
-    }),
-    signInWithEmail: makeSignInWithEmail({ users, hasher }),
-    signInWithGoogle: makeSignInWithGoogle({
-      users,
-      oauth,
-      sessions,
-      ids,
-      clock,
-    }),
-    signInWithApple: makeSignInWithApple({
-      users,
-      apple: appleIdentity,
-      sessions,
-      ids,
-      clock,
-      grants: appleGrants,
-    }),
-    getGoogleAuthUrl: makeGetGoogleAuthUrl({ oauth }),
-    changePassword: makeChangePassword({ users, hasher, sessions, clock }),
-    revokeSessions: makeRevokeSessions({ sessions, clock }),
-    sessionsValidFrom: userId => sessions.validFrom(asEntityId(userId)),
-    renameUser: makeRenameUser({ users }),
+    ...identity,
     deleteUser: makeDeleteUser({
       users,
       conversations,
@@ -1149,20 +1071,6 @@ function build(
     markNotificationRead: makeMarkNotificationRead({ notifications, clock }),
     markAllNotificationsRead: makeMarkAllNotificationsRead({
       notifications,
-      clock,
-    }),
-    createApiKey: makeCreateApiKey({
-      apiKeys,
-      hasher: keyHasher,
-      tokens,
-      ids,
-      clock,
-    }),
-    listApiKeys: makeListApiKeys({ apiKeys }),
-    revokeApiKey: makeRevokeApiKey({ apiKeys, clock }),
-    authenticateApiKey: makeAuthenticateApiKey({
-      apiKeys,
-      hasher: keyHasher,
       clock,
     }),
     checkHealth: makeCheckHealth({
@@ -1321,42 +1229,6 @@ function buildEmailSender(): EmailSender {
   return new ConsoleEmailSender()
 }
 
-// The iOS app's bundle id, the audience of its Sign in with Apple tokens.
-const APPLE_BUNDLE_ID = 'com.gbs.lifedeck'
-
-const APPLE_TEAM_ID = '7NDK3458CP'
-
-// Without the Sign in with Apple key the app still signs in; only the grant
-// revocation on account deletion is skipped.
-function buildAppleGrants(
-  db: ReturnType<typeof createTransactionalClient>,
-): AppleGrants | undefined {
-  const keyId = process.env.APPLE_SIGNIN_KEY_ID?.trim()
-  const privateKey = process.env.APPLE_SIGNIN_PRIVATE_KEY?.replace(/\\n/g, '\n')
-  if (!keyId || !privateKey) {
-    return undefined
-  }
-  return {
-    client: new HttpAppleTokenClient({
-      teamId: APPLE_TEAM_ID,
-      keyId,
-      privateKey,
-      clientId: APPLE_BUNDLE_ID,
-    }),
-    store: new PrismaAppleGrantStore(db),
-  }
-}
-
-function buildGoogleProvider(): GoogleOAuthProvider {
-  return new GoogleOAuthProvider({
-    clientId: process.env.GOOGLE_CLIENT_ID ?? '',
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
-    redirectUri:
-      process.env.GOOGLE_REDIRECT_URI ??
-      `${siteUrl()}/api/v1/auth/google/callback`,
-  })
-}
-
 export function googleCalendarRedirectUri(): string {
   return (
     process.env.GOOGLE_CALENDAR_REDIRECT_URI ??
@@ -1453,9 +1325,7 @@ export function getContainer(): Container {
         keyHasher: new Sha256KeyHasher(),
         emailSender: buildEmailSender(),
         oauth: buildGoogleProvider(),
-        appleIdentity: new AppleIdentityVerifier({
-          audiences: [APPLE_BUNDLE_ID],
-        }),
+        appleIdentity: buildAppleIdentityVerifier(),
         listGenerator: buildListGenerator(),
         healthProbes: buildHealthProbes(),
         fileStorage: new VercelBlobStorage(),
