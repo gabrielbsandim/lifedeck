@@ -1,18 +1,14 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok, readJson } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { fail, ok, readJson } from '@/server/api/respond'
 import { isFeatureEnabled } from '@/server/api/features'
 import {
   checkGenerateRateLimit,
   rateLimitHeaders,
 } from '@/server/api/rate-limit'
+import { route } from '@/server/api/route'
 
-export async function POST(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const rate = await checkGenerateRateLimit(`generate:${userId}`)
     if (!rate.ok) {
       return fail('RATE_LIMITED', 'Too many requests.', 429, undefined, {
@@ -36,7 +32,5 @@ export async function POST(request: Request) {
       }
       throw error
     }
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

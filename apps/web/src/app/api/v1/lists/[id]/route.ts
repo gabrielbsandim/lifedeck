@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
 import { handleError, ok, readJson } from '@/server/api/respond'
-import { optionalUserId, requireScope } from '@/server/api/authenticate'
+import { optionalUserId } from '@/server/api/authenticate'
+import { route } from '@/server/api/route'
 
 export async function GET(
   request: Request,
@@ -17,37 +17,25 @@ export async function GET(
   }
 }
 
-export async function PATCH(
+export function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
+  return route(request, { auth: 'lists:write' }, async userId => {
     const { id } = await params
-    const auth = await requireScope(request, 'lists:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
     const body = await readJson(request)
-    const list = await getContainer().renameList(auth.userId, id, body)
+    const list = await getContainer().renameList(userId, id, body)
     return ok(list)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
-export async function DELETE(
+export function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
+  return route(request, { auth: 'lists:write' }, async userId => {
     const { id } = await params
-    const auth = await requireScope(request, 'lists:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
-    await getContainer().deleteList(auth.userId, id)
+    await getContainer().deleteList(userId, id)
     return ok({ deleted: true })
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

@@ -1,18 +1,13 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok } from '@/server/api/respond'
-import { requireScope } from '@/server/api/authenticate'
+import { ok } from '@/server/api/respond'
 import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
+import { route } from '@/server/api/route'
 
-export async function POST(
+export function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const auth = await requireScope(request, 'lists:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+  return route(request, { auth: 'lists:write' }, async userId => {
     const { id } = await params
     const body = await request.json().catch(() => ({}))
     const appUrl = process.env.APP_URL ?? new URL(request.url).origin
@@ -20,14 +15,12 @@ export async function POST(
       request.headers.get('accept-language'),
     )
     const link = await getContainer().inviteToList(
-      auth.userId,
+      userId,
       id,
       body,
       appUrl,
       locale,
     )
     return ok(link, 201)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
