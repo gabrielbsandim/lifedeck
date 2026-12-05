@@ -46,16 +46,46 @@ left for a reason; none is a surprise.
 
 ## Architecture
 
-- **`container.ts` is one large composition root** (about 1,500 lines). It is
-  wiring only, but it is long.
+- **`container.ts` is still one long composition root** (about 1,150 lines, down
+  from about 1,500). Identity, billing, tasks, notifications and booking have their own modules, and a smoke test pins the surface. Calendar, the assistant and habits are still wired in the root.
+- **Configuration is read from the environment where it is used.** There is no
+  single typed config object validated at boot and injected into the adapters;
+  the infrastructure adapters read `process.env` directly.
 - **Four in-memory adapters live under `application/src/testing`** and are used
   by production as the fallback when Redis is not configured. They belong in
   their own folder, under the coverage gate.
 - **Web and mobile duplicate about 1,670 lines** of screen logic across 21 file
   pairs that should live in `@lifedeck/client`.
-- **Errors are mapped to HTTP per route.** There is no single route wrapper or
-  error taxonomy, so status codes for the same failure can differ.
-- **No audit trail.** Security events are logged, not stored.
+- **Most routes still repeat their guards inline.** Errors map to a status
+  through one table, and a shared `route()` wrapper exists, but only the booking
+  host routes and the API key routes use it (20 of 112 route files). 66 files
+  still authenticate by hand. Each remaining group moves behind its own route
+  tests, and most have none yet.
+
+## Observability
+
+- **The request id reaches logs only inside `route()`.** Every response carries
+  `x-request-id`, and audit events carry it everywhere, but a log line from a
+  route that is not on the wrapper has no id.
+- **Sentry transactions are not scrubbed.** Error events go through
+  `beforeSend`; performance transactions keep their URLs as sent.
+- **Redaction is by pattern.** Emails, phone numbers, tokens and secret-named
+  keys are caught. A name or an address inside free text is not.
+- **Assistant spans are logs and Sentry spans, not OpenTelemetry.** There is no
+  trace export to another backend, and a span is only in Sentry when the request
+  was sampled (10%).
+- **The audit trail records successes only**, has no retention policy and no
+  screen. Rows are read with SQL.
+- **Preview deployments do not boot.** The Preview environment has no database
+  or site URL, and the app refuses to start without them, so a change is checked
+  by CI (unit, integration, e2e) and on production after deploy, not on a
+  preview.
+
+## Billing
+
+- **A webhook with a bad signature now answers 401**, so a wrong secret pauses
+  the Asaas queue after 15 failures instead of dropping events in silence.
+  Nothing alerts on that pause except the provider's own email.
 
 ## Testing
 
