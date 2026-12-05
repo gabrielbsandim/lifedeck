@@ -605,6 +605,7 @@ model Booking {
   meetingUrl      String?  @map("meeting_url")
   seriesId        String?  @map("series_id")
   clientTimezone  String?  @map("client_timezone")
+  contactEmail    String?  @map("contact_email")
   note            String?
   cancelReason    String?  @map("cancel_reason")
   createdAt       DateTime @default(now()) @map("created_at")

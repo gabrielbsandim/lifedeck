@@ -263,6 +263,25 @@ describe('Booking', () => {
     })
   }
 
+  it('keeps the address typed on the form, normalized, or none', () => {
+    const typed = Booking.create({
+      ...booking().toJSON(),
+      requiresApproval: false,
+      contactEmail: ' JP@Mail.com ',
+      now: NOW,
+    })
+    expect(typed.toJSON().contactEmail).toBe('jp@mail.com')
+    expect(booking().toJSON().contactEmail).toBeNull()
+    expect(() =>
+      Booking.create({
+        ...booking().toJSON(),
+        requiresApproval: false,
+        contactEmail: 'not-an-email',
+        now: NOW,
+      }),
+    ).toThrow(ValidationError)
+  })
+
   it('starts confirmed, or pending when the service needs approval', () => {
     const confirmed = booking(false, 'Europe/Lisbon')
     expect(confirmed.status).toBe('confirmed')

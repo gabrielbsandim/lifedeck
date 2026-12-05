@@ -80,11 +80,13 @@ export function makeRequestBooking({
 
     const seriesId = data.repeat ? ids.generate() : null
     const bookings = await unitOfWork.run(async () => {
-      const client = await upsertBookingClient(page.ownerId, {
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-      })
+      const client = await upsertBookingClient(
+        page.ownerId,
+        { name: data.name, email: data.email, phone: data.phone },
+        'public',
+      )
+      const typedEmail = data.email?.trim().toLowerCase() || null
+      const contactEmail = typedEmail === client.email ? null : typedEmail
       const opened = []
       for (const [index, item] of occurrences.entries()) {
         opened.push(
@@ -96,6 +98,7 @@ export function makeRequestBooking({
             source: 'public',
             requiresApproval: service.requiresApproval,
             clientTimezone: data.timezone,
+            contactEmail,
             note: data.note,
             byClient: true,
             calendarStale: !fresh,

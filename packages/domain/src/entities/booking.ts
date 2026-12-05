@@ -7,6 +7,7 @@ import {
   type BookingSource,
   type BookingStatus,
 } from '@/value-objects/booking-status'
+import { Email } from '@/value-objects/email'
 import { isTimeZone } from '@/value-objects/time-zone'
 import type { VideoProviderName } from '@/value-objects/video-provider'
 
@@ -35,6 +36,9 @@ export type BookingProps = {
   seriesId: EntityId | null
   // Only for showing times back to the client; the slot itself is absolute.
   clientTimezone: string | null
+  // Set when the public form gave an address the stored client does not have:
+  // this booking's notices go there and the client record is left alone.
+  contactEmail: string | null
   note: string | null
   cancelReason: string | null
   createdAt: Date
@@ -68,6 +72,7 @@ export class Booking {
     requiresApproval: boolean
     source: BookingSource
     clientTimezone?: string | null
+    contactEmail?: string | null
     note?: string | null
     seriesId?: EntityId | null
     now: Date
@@ -87,6 +92,9 @@ export class Booking {
       meeting: null,
       seriesId: input.seriesId ?? null,
       clientTimezone: zone !== null && isTimeZone(zone) ? zone : null,
+      contactEmail: input.contactEmail
+        ? Email.create(input.contactEmail).value
+        : null,
       note: optionalText(input.note),
       cancelReason: null,
       createdAt: input.now,

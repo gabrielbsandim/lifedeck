@@ -137,6 +137,7 @@ export type BookingRecord = {
   meetingUrl: string | null
   seriesId: string | null
   clientTimezone: string | null
+  contactEmail: string | null
   note: string | null
   cancelReason: string | null
   createdAt: Date
