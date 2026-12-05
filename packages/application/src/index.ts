@@ -52,6 +52,7 @@ export type {
 export {
   ApplicationError,
   ModelOutputError,
+  ModelRateLimitedError,
   NotFoundError,
   ForbiddenError,
   QuotaExceededError,

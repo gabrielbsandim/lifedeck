@@ -7,6 +7,7 @@ import {
   InvalidIdentityTokenError,
   MediaUnderstandingUnavailableError,
   ModelOutputError,
+  ModelRateLimitedError,
   NotFoundError,
   QuotaExceededError,
   SlotTakenError,
@@ -81,6 +82,7 @@ describe('respond helpers', () => {
     [new ValidationError('bad'), 422, 'VALIDATION_ERROR'],
     [new UnsupportedVideoAccountError(), 422, 'UNSUPPORTED_ACCOUNT'],
     [new QuotaExceededError('weekly', 10, 10), 429, 'QUOTA_EXCEEDED'],
+    [new ModelRateLimitedError(), 429, 'MODEL_RATE_LIMITED'],
     [new ModelOutputError(), 502, 'MODEL_OUTPUT_INVALID'],
     [new MediaUnderstandingUnavailableError('audio'), 503, 'MEDIA_UNAVAILABLE'],
   ])('maps %o to its status and code', async (error, status, code) => {
