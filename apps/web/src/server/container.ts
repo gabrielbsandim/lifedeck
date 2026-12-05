@@ -57,12 +57,6 @@ import {
   makeExportUserData,
   makeGenerateList,
   makeGetAnalytics,
-  makeListNotifications,
-  makePublishNotification,
-  makeRegisterPushDevice,
-  makeUnregisterPushDevice,
-  makeMarkAllNotificationsRead,
-  makeMarkNotificationRead,
   makeSendDailyDigest,
   makeSetCarryOverMode,
   makeSetReminderPreferences,
@@ -207,9 +201,14 @@ import {
   type IdentityContainer,
 } from '@/server/identity-container'
 import { buildTasks, type TasksContainer } from '@/server/tasks-container'
+import {
+  buildNotifications,
+  type NotificationsContainer,
+} from '@/server/notifications-container'
 import { buildBilling, type BillingContainer } from '@/server/billing-container'
 
 export type Container = IdentityContainer &
+  NotificationsContainer &
   BillingContainer &
   TasksContainer & {
     deleteUser: ReturnType<typeof makeDeleteUser>
@@ -233,11 +232,6 @@ export type Container = IdentityContainer &
     generateList: ReturnType<typeof makeGenerateList>
     sendDailyDigest: ReturnType<typeof makeSendDailyDigest>
     sendDailyBrief: ReturnType<typeof makeSendDailyBrief>
-    listNotifications: ReturnType<typeof makeListNotifications>
-    registerPushDevice: ReturnType<typeof makeRegisterPushDevice>
-    unregisterPushDevice: ReturnType<typeof makeUnregisterPushDevice>
-    markNotificationRead: ReturnType<typeof makeMarkNotificationRead>
-    markAllNotificationsRead: ReturnType<typeof makeMarkAllNotificationsRead>
     checkHealth: ReturnType<typeof makeCheckHealth>
     dispatchDueJobs: ReturnType<typeof makeDispatchDueJobs>
     hasDueJobs: (now: Date) => Promise<boolean>
@@ -487,12 +481,14 @@ function build(
     whatsappSession,
     logger: appLogger,
   })
-  // Every in-app notification goes through here, so push mirrors the bell
-  // without each use case having to know push exists.
-  const publishNotification = makePublishNotification({
+  // Every in-app notification goes through publishNotification, so push
+  // mirrors the bell without each use case having to know push exists.
+  const { publishNotification, ...notificationCenter } = buildNotifications({
     notifications,
     pushDevices,
     push,
+    ids,
+    clock,
     logger: appLogger,
   })
   const taskBoard = buildTasks({
@@ -855,6 +851,7 @@ function build(
   })
   return auditContainer(audited, {
     ...taskBoard,
+    ...notificationCenter,
     ...identity,
     deleteUser: makeDeleteUser({
       users,
@@ -901,14 +898,6 @@ function build(
     generateList: makeGenerateList({ generator: listGenerator }),
     sendDailyDigest,
     sendDailyBrief,
-    listNotifications: makeListNotifications({ notifications }),
-    registerPushDevice: makeRegisterPushDevice({ pushDevices, ids, clock }),
-    unregisterPushDevice: makeUnregisterPushDevice({ pushDevices }),
-    markNotificationRead: makeMarkNotificationRead({ notifications, clock }),
-    markAllNotificationsRead: makeMarkAllNotificationsRead({
-      notifications,
-      clock,
-    }),
     checkHealth: makeCheckHealth({
       probes: healthProbes,
       clock,
