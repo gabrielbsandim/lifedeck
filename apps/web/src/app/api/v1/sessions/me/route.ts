@@ -1,14 +1,10 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { ok } from '@/server/api/respond'
 import { isFeatureEnabled } from '@/server/api/features'
+import { route } from '@/server/api/route'
 
-export async function GET(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'No active session.', 401)
-    }
+export function GET(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const container = getContainer()
     const user = await container.getUser(userId)
     const { plan, entitlements } = await container.entitlements.for(userId)
@@ -22,7 +18,5 @@ export async function GET(request: Request) {
     // language). Absent in local dev; the client falls back to the locale.
     const country = request.headers.get('x-vercel-ip-country')
     return ok({ ...user, plan, entitlements, features, country })
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

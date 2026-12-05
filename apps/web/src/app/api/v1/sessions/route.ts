@@ -1,11 +1,8 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
-import {
-  SESSION_COOKIE,
-  getUserIdFromRequest,
-  sessionCookieOptions,
-} from '@/server/session/session'
+import { ok } from '@/server/api/respond'
+import { SESSION_COOKIE, sessionCookieOptions } from '@/server/session/session'
 import { forgetSessionValidity } from '@/server/session/session-validity'
+import { route } from '@/server/api/route'
 
 function signedOut() {
   const response = ok({ signedOut: true })
@@ -19,15 +16,9 @@ export async function DELETE(request: Request) {
   if (scope !== 'all') {
     return signedOut()
   }
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+  return route(request, { auth: 'session' }, async userId => {
     await getContainer().revokeSessions(userId)
     forgetSessionValidity(userId)
     return signedOut()
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

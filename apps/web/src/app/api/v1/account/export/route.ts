@@ -1,14 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { fail, handleError } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { route } from '@/server/api/route'
 
-export async function GET(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function GET(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const data = await getContainer().exportUserData(userId, new Date())
     return new NextResponse(JSON.stringify({ data }, null, 2), {
       status: 200,
@@ -17,7 +12,5 @@ export async function GET(request: Request) {
         'content-disposition': 'attachment; filename="lifedeck-export.json"',
       },
     })
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

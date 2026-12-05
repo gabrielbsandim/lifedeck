@@ -1,15 +1,11 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { fail, ok } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
 const MAX_BYTES = 512 * 1024
 
-export async function POST(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const contentType = request.headers.get('content-type') ?? ''
     const buffer = await request.arrayBuffer()
     if (buffer.byteLength > MAX_BYTES) {
@@ -24,20 +20,12 @@ export async function POST(request: Request) {
       contentType,
     })
     return ok(user)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
-export async function DELETE(request: Request) {
-  try {
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'Authentication required.', 401)
-    }
+export function DELETE(request: Request) {
+  return route(request, { auth: 'session' }, async userId => {
     const user = await getContainer().removeAvatar(userId)
     return ok(user)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }

@@ -1,21 +1,14 @@
 import { getContainer } from '@/server/container'
-import { fail, handleError, ok } from '@/server/api/respond'
-import { requireFeature } from '@/server/api/entitlement-guard'
-import { getUserIdFromRequest } from '@/server/session/session'
+import { ok } from '@/server/api/respond'
+import { route } from '@/server/api/route'
 
-export async function GET(request: Request) {
-  try {
-    const gate = requireFeature('billing')
-    if (gate) {
-      return gate
-    }
-    const userId = await getUserIdFromRequest(request)
-    if (!userId) {
-      return fail('UNAUTHORIZED', 'No active session.', 401)
-    }
-    const subscription = await getContainer().getSubscription(userId)
-    return ok({ subscription })
-  } catch (error) {
-    return handleError(error)
-  }
+export function GET(request: Request) {
+  return route(
+    request,
+    { feature: 'billing', auth: 'session' },
+    async userId => {
+      const subscription = await getContainer().getSubscription(userId)
+      return ok({ subscription })
+    },
+  )
 }
