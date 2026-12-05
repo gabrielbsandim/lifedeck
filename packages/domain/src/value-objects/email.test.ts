@@ -13,6 +13,25 @@ describe('Email', () => {
     expect(() => Email.create('nope')).toThrow(ValidationError)
   })
 
+  it.each([
+    ['no at sign', 'ana.example.com'],
+    ['two at signs', 'ana@home@example.com'],
+    ['nothing before the at sign', '@example.com'],
+    ['no dot in the domain', 'ana@localhost'],
+    ['a dot that opens the domain', 'ana@.com'],
+    ['a dot that closes the domain', 'ana@example.'],
+    ['whitespace inside', 'ana maria@example.com'],
+  ])('rejects an address with %s', (_, raw) => {
+    expect(() => Email.create(raw)).toThrow()
+  })
+
+  it('decides a hostile input at once', () => {
+    const started = performance.now()
+
+    expect(() => Email.create(`!@${'!.'.repeat(200_000)}@`)).toThrow()
+    expect(performance.now() - started).toBeLessThan(500)
+  })
+
   it('compares two addresses by value', () => {
     expect(Email.create('a@b.com').equals(Email.create('A@B.com'))).toBe(true)
     expect(Email.create('a@b.com').equals(Email.create('c@d.com'))).toBe(false)

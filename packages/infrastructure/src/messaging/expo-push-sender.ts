@@ -39,13 +39,21 @@ const DEAD_TOKEN_ERROR = 'DeviceNotRegistered'
  * endpoint; the one failure that matters for data hygiene, a token that no
  * longer exists, is already reported synchronously and is what this prunes.
  */
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length
+  while (end > 0 && url[end - 1] === '/') {
+    end -= 1
+  }
+  return url.slice(0, end)
+}
+
 export class ExpoPushSender implements PushSender {
   private readonly accessToken?: string
   private readonly baseUrl: string
 
   constructor(config: ExpoPushSenderConfig = {}) {
     this.accessToken = config.accessToken
-    this.baseUrl = (config.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '')
+    this.baseUrl = withoutTrailingSlashes(config.baseUrl ?? DEFAULT_BASE_URL)
   }
 
   async send(messages: PushMessage[]): Promise<PushSendResult> {

@@ -7,7 +7,7 @@ type LanguageEntry = {
 
 function parseEntry(part: string): LanguageEntry {
   const trimmed = part.trim()
-  const tag = trimmed.replace(/;.*$/, '').trim().toLowerCase()
+  const tag = trimmed.split(';', 1)[0]!.trim().toLowerCase()
   const qualityMatch = /;\s*q=([0-9.]+)/.exec(trimmed)
   const quality = qualityMatch === null ? 1 : Number(qualityMatch[1])
   return { tag, quality }

@@ -1,6 +1,14 @@
 import { ValidationError } from '@/shared/domain-error'
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// One "@", no whitespace, and a dot inside the domain with something on both
+// sides. Written without a backtracking pattern: the input is whatever was typed.
+function isWellFormed(value: string): boolean {
+  const at = value.indexOf('@')
+  if (at < 1 || at !== value.lastIndexOf('@') || /\s/.test(value)) {
+    return false
+  }
+  return value.slice(at + 2, -1).includes('.')
+}
 
 // RFC 2606 / RFC 6761 reserve these for documentation and testing; no mail
 // provider will ever deliver to them. Seed and fixture accounts use them, and
@@ -16,7 +24,7 @@ const UNDELIVERABLE_SUFFIXES = ['.test', '.invalid', '.localhost', '.example']
 /** `false` for addresses no mail provider will ever accept. */
 export function isDeliverableEmail(raw: string): boolean {
   const normalized = raw.trim().toLowerCase()
-  if (!EMAIL_PATTERN.test(normalized)) {
+  if (!isWellFormed(normalized)) {
     return false
   }
   const domain = normalized.slice(normalized.lastIndexOf('@') + 1)
@@ -31,7 +39,7 @@ export class Email {
 
   static create(raw: string): Email {
     const normalized = raw.trim().toLowerCase()
-    if (!EMAIL_PATTERN.test(normalized)) {
+    if (!isWellFormed(normalized)) {
       throw new ValidationError('Email address is invalid.')
     }
     return new Email(normalized)
