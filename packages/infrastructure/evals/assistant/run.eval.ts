@@ -5,10 +5,8 @@ import { wrapLanguageModel, type LanguageModel } from 'ai'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createOpenAI } from '@ai-sdk/openai'
 import type { ConversationTurn } from '@lifedeck/application'
-import {
-  AiSdkAgentRunner,
-  PROMPT_VERSION,
-} from '@/messaging/ai-sdk-agent-runner'
+import { AiSdkAgentRunner } from '@/messaging/ai-sdk-agent-runner'
+import { PROMPT_VERSION } from '@/messaging/assistant-prompt'
 import { CAPABILITY } from '@evals/assistant/capability'
 import {
   renderReport,

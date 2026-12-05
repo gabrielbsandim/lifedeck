@@ -402,6 +402,11 @@ export {
   type ConfirmationGate,
   type ConfirmationRequest,
 } from '@/shared/confirmed-actions'
+export {
+  BOOKING_TOOLS,
+  TOOL_ENTITLEMENTS,
+  gateTools,
+} from '@/shared/tool-entitlements'
 export type {
   AssistantTools,
   AssistantContext,

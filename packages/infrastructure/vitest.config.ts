@@ -10,6 +10,7 @@ export default mergeConfig(
         'src/**/*.test.ts',
         'src/**/index.ts',
         'src/**/*.types.ts',
+        'src/testing/**',
         'src/database/prisma-client.ts',
         'src/database/prisma-unit-of-work.ts',
         'src/database/prisma-task-repository.ts',
