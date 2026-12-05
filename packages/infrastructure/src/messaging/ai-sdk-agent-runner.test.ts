@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateText } from 'ai'
-import type { AssistantContext, AssistantTools } from '@lifedeck/application'
+import {
+  InMemoryPendingActionStore,
+  type AssistantContext,
+  type AssistantTools,
+} from '@lifedeck/application'
 import {
   AiSdkAgentRunner,
   buildAssistantToolset,
   buildSystemPrompt,
   claimsUnbackedAction,
+  collectPerformedToolNames,
   collectRecordedActions,
   collectToolNames,
   createAgentRunner,
@@ -880,6 +885,111 @@ describe('collectToolNames', () => {
 
   it('handles a turn with no steps at all', () => {
     expect(collectToolNames()).toEqual([])
+  })
+})
+
+describe('confirmation of destructive tools', () => {
+  const TASK = { taskId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301' }
+  const ASKED = { done: false, needsConfirmation: true }
+  type Run = (input: unknown, options: unknown) => Promise<unknown>
+
+  async function turn(runner: AiSdkAgentRunner, userId = USER_ID) {
+    generateTextMock.mockClear()
+    await runner.run({ userId, message: 'apaga', history: [] })
+    const tools = genCall().tools as unknown as Record<string, { execute: Run }>
+    return (name: string, input: unknown) => tools[name]!.execute(input, {})
+  }
+
+  it('asks first and deletes only in a later turn', async () => {
+    const tools = spyTools()
+    const runner = new AiSdkAgentRunner('flash', 'pro', tools)
+
+    const first = await turn(runner)
+    await expect(first('deleteTask', TASK)).resolves.toEqual(ASKED)
+    await expect(first('deleteTask', TASK)).resolves.toEqual(ASKED)
+    expect(tools.deleteTask).not.toHaveBeenCalled()
+
+    const second = await turn(runner)
+    await expect(second('deleteTask', TASK)).resolves.toEqual({ ok: true })
+    expect(tools.deleteTask).toHaveBeenCalledTimes(1)
+    expect(tools.deleteTask).toHaveBeenCalledWith(USER_ID, TASK.taskId)
+  })
+
+  it('does not let one user confirm for another', async () => {
+    const tools = spyTools()
+    const runner = new AiSdkAgentRunner('flash', 'pro', tools)
+
+    await (
+      await turn(runner)
+    )('deleteTask', TASK)
+    const other = await turn(runner, 'b2c3d4e5-0000-4000-8000-000000000002')
+
+    await expect(other('deleteTask', TASK)).resolves.toEqual(ASKED)
+    expect(tools.deleteTask).not.toHaveBeenCalled()
+  })
+
+  it('runs every other tool at once', async () => {
+    const tools = spyTools()
+    const run = await turn(new AiSdkAgentRunner('flash', 'pro', tools))
+
+    await run('completeTask', TASK)
+
+    expect(tools.completeTask).toHaveBeenCalledWith(USER_ID, TASK.taskId)
+  })
+
+  it('shares pending actions through the store it is given', async () => {
+    const store = new InMemoryPendingActionStore()
+    const tools = spyTools()
+    const make = () =>
+      new AiSdkAgentRunner('flash', 'pro', tools, [], undefined, store)
+
+    await (
+      await turn(make())
+    )('deleteTask', TASK)
+    await (
+      await turn(make())
+    )('deleteTask', TASK)
+
+    expect(tools.deleteTask).toHaveBeenCalledTimes(1)
+  })
+
+  it('treats a confirmation request as nothing done', async () => {
+    const steps = [
+      {
+        toolResults: [
+          { toolName: 'deleteTask', input: TASK, output: ASKED },
+          { toolName: 'getToday', input: {}, output: { tasks: [] } },
+        ],
+      },
+    ]
+    expect(collectPerformedToolNames(steps)).toEqual(['getToday'])
+    expect(collectPerformedToolNames()).toEqual([])
+    expect(collectRecordedActions(steps)).toEqual([])
+
+    generateTextMock.mockReset()
+    generateTextMock.mockResolvedValue({
+      text: 'Pronto, apaguei.',
+      steps,
+    } as never)
+    const reply = await new AiSdkAgentRunner('flash', 'pro', spyTools()).run({
+      userId: USER_ID,
+      message: 'apaga a tarefa',
+      history: [],
+    })
+
+    expect(generateTextMock).toHaveBeenCalledTimes(2)
+    expect(reply.unverifiedClaim).toBe(true)
+    expect(reply.actions?.map(action => action.tool)).toEqual(['getToday'])
+    expect(reply.recorded).toEqual([])
+  })
+
+  it('tells the model how confirmation works', async () => {
+    await new AiSdkAgentRunner('flash', 'pro', spyTools()).run({
+      userId: USER_ID,
+      message: 'oi',
+      history: [],
+    })
+    expect(genCall().system).toContain('answers needsConfirmation')
   })
 })
 

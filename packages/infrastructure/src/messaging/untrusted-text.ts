@@ -52,6 +52,38 @@ type Executable = {
   execute?: (input: never, options: never) => unknown
 }
 
+type Execute = (input: unknown, options: unknown) => unknown
+
+/**
+ * Puts a step in front of the tools that have an `execute`: `around` gets the
+ * tool name, the arguments and a function that runs the tool itself.
+ */
+export function wrapTools<T extends Record<string, unknown>>(
+  tools: T,
+  around: (
+    name: string,
+    input: unknown,
+    run: Execute,
+    options: unknown,
+  ) => unknown,
+): T {
+  const wrapped = Object.entries(tools).map(([name, definition]) => {
+    const { execute } = definition as Executable
+    if (!execute) {
+      return [name, definition]
+    }
+    return [
+      name,
+      {
+        ...(definition as object),
+        execute: async (input: unknown, options: unknown) =>
+          around(name, input, execute as Execute, options),
+      },
+    ]
+  })
+  return Object.fromEntries(wrapped) as T
+}
+
 /**
  * Wraps each tool so its arguments arrive without marks and its result goes
  * back fenced. One wrapper covers every tool, so a new tool cannot forget it.
@@ -59,22 +91,9 @@ type Executable = {
 export function fenceToolOutputs<T extends Record<string, unknown>>(
   tools: T,
 ): T {
-  const wrapped = Object.entries(tools).map(([name, definition]) => {
-    const { execute } = definition as Executable
-    if (!execute) {
-      return [name, definition]
-    }
-    const run = execute as (input: unknown, options: unknown) => unknown
-    return [
-      name,
-      {
-        ...(definition as object),
-        execute: async (input: unknown, options: unknown) =>
-          fence(await run(unfence(input), options)),
-      },
-    ]
-  })
-  return Object.fromEntries(wrapped) as T
+  return wrapTools(tools, async (_name, input, run, options) =>
+    fence(await run(unfence(input), options)),
+  )
 }
 
 /** A title inside the action log line cannot close the quote or the bracket. */

@@ -179,3 +179,31 @@ place:
 Delimiters lower the odds; they do not make injection impossible. What limits
 the damage is that every tool runs as the signed-in user (the user id never
 comes from the model).
+
+## Confirmed actions
+
+Six tools destroy or move something a person may not get back: `deleteTask`,
+`deleteEvent`, `cancelOccurrence`, `cancelBooking`, `rescheduleBooking` (the
+client is emailed) and `undoActivity` when it deletes a task. The prompt asks the
+model to confirm first, but a prompt is a request, and injected text can talk a
+model out of it. The server enforces it instead
+(`packages/application/src/shared/confirmed-actions.ts`):
+
+- The first call of one of these tools runs nothing. It stores a pending action
+  (`PendingActionStore`) and answers `{ done: false, needsConfirmation: true }`.
+- The action runs when the same tool is called for the same target in a **later
+  turn**, within 5 minutes. A turn starts only with a new user message, so the
+  model cannot ask and answer for itself, however many steps it takes.
+- The pending action is keyed by user, tool and target (the id, plus the scope
+  or the new time). Free text such as a cancel reason is left out. It is used
+  once.
+- A confirmation request is not an action: no card, no action log entry, and a
+  reply that claims the deletion happened is caught by the unbacked claim check.
+
+Production keeps pending actions in Upstash Redis, because the confirming turn
+can land on another instance. Unlike the turn lock, this store fails closed: if
+Redis is down, the destructive tools fail and everything else keeps working.
+
+What this does not prove is that the user's second message meant yes. The model
+still reads that message. The guarantee is narrower and holds without the
+model's cooperation: nothing is deleted in the turn that first proposed it.
