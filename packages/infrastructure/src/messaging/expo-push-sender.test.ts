@@ -33,6 +33,19 @@ afterEach(() => {
 })
 
 describe('ExpoPushSender', () => {
+  it('drops the slashes a configured base URL ends with', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(respond([{ status: 'ok' }]))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await new ExpoPushSender({ baseUrl: 'https://push.test/api//' }).send([
+      message('t1'),
+    ])
+
+    expect(call(fetchMock).url).toBe(
+      'https://push.test/api/--/api/v2/push/send',
+    )
+  })
+
   it('posts every message and counts the accepted ones', async () => {
     const fetchMock = vi
       .fn()

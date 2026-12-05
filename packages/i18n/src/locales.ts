@@ -32,7 +32,7 @@ export function resolveLocale(tag: string): Locale | null {
   if (!normalized) {
     return null
   }
-  const base = normalized.replace(/-.*$/, '')
+  const base = normalized.split('-', 1)[0]!
   for (const locale of SUPPORTED_LOCALES) {
     const tags = LOCALE_TAGS[locale]
     if (tags.includes(normalized) || tags.includes(base)) {
