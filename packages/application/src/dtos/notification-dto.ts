@@ -3,7 +3,7 @@ import { z } from 'zod'
 export const notificationViewSchema = z.object({
   id: z.string().uuid(),
   type: z.string(),
-  data: z.record(z.string()),
+  data: z.record(z.string(), z.string()),
   isRead: z.boolean(),
   createdAt: z.string().datetime(),
 })

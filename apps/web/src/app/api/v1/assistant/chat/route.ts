@@ -53,7 +53,7 @@ async function toMessage(
         {
           code: 'too_big',
           maximum: MAX_MEDIA_BYTES,
-          type: 'array',
+          origin: 'file',
           inclusive: true,
           path: [file.kind],
           message: 'File is too large.',

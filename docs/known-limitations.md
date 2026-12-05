@@ -106,6 +106,7 @@ left for a reason; none is a surprise.
 - **15 Prisma repositories have no integration test.** Their queries are
   exercised only through e2e.
 - **The OpenAPI document covers 50 of 112 route paths.**
-- **`pnpm audit` does not gate CI.** See [security.md](./security.md).
+- **`pnpm audit` gates on high and critical only**, with two advisories
+  ignored for a written reason. See [security.md](./security.md).
 - **`apps/mobile` is outside the boundary lint rules.** It uses the Expo
   config.

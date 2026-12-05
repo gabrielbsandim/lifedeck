@@ -126,9 +126,14 @@ method, the provider, the key id), never a secret, an email or free text.
 
 - `actions/dependency-review-action` blocks a PR that adds a dependency with a
   known high-severity advisory.
-- `pnpm audit --prod` runs in CI but does not gate: the registry endpoint pnpm
-  9.15 calls was retired, so the step is `continue-on-error` until pnpm is
-  upgraded. Treat it as a log, not a control.
+- `pnpm audit --prod --audit-level high` gates CI. Two advisories are ignored
+  in `package.json` (`pnpm.auditConfig`), each for a written reason:
+  `GHSA-qr28-fpjm-wq7f` (`decode-uri-component`, a slow decode of a malformed
+  URL) is reached only through `expo-router` in the mobile app, which parses
+  its own deep links; the fixed release is ESM-only and the `query-string` that
+  Expo pins loads it with `require`, so forcing it breaks link parsing.
+  `GHSA-fx2h-pf6j-xcff` is in the Vite dev server, which is never deployed.
+  Moderate and low advisories are logged and do not fail the build.
 - A CodeQL workflow (security-extended queries) scans on push, PR, and weekly.
 - gitleaks scans the commits of every push and pull request for secrets.
 - Third-party actions are pinned to a commit, not a tag, and Dependabot

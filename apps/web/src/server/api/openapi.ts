@@ -77,6 +77,12 @@ export const API_VERSION = 'v1'
 
 const registry = new OpenAPIRegistry()
 
+// The DTO schemas are built when @lifedeck/application loads, before the
+// extension above runs, so they lack `.openapi`. A clone picks it up.
+const registerSchema = registry.register.bind(registry)
+registry.register = ((name: string, schema: z.ZodType) =>
+  registerSchema(name, schema.clone())) as typeof registry.register
+
 const ApiKeyAuth = registry.registerComponent('securitySchemes', 'ApiKeyAuth', {
   type: 'http',
   scheme: 'bearer',
