@@ -3,7 +3,7 @@
 import type { CalendarEventView } from '@lifedeck/application'
 import { cn } from '@lifedeck/ui'
 import { useI18n } from '@/lib/i18n/messages-provider'
-import { monthGrid } from '@/lib/calendar/calendar-view'
+import { monthGrid } from '@lifedeck/client'
 import { eventColor, eventTint } from '@/components/calendar/event-format'
 
 type Props = {

@@ -16,11 +16,7 @@ import {
   usePreviewPublicSeries,
   useRequestBooking,
 } from '@/lib/api/use-public-booking'
-import {
-  CLIENT_MAX_SESSIONS,
-  repeatInput,
-  weekdayIn,
-} from '@/lib/booking/series'
+import { CLIENT_MAX_SESSIONS, repeatInput, weekdayIn } from '@lifedeck/client'
 import { formatSlotMoment } from '@/lib/booking/slot-days'
 import { useViewerTimeZone } from '@/lib/booking/use-viewer-time-zone'
 import {

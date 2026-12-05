@@ -37,7 +37,7 @@ import {
   ProfileSection,
   SecuritySection,
 } from '@/components/settings/settings-sections'
-import { planName } from '@/lib/billing/plan-display'
+import { planName } from '@lifedeck/client'
 
 export type SectionKey =
   | 'profile'

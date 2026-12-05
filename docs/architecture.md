@@ -92,13 +92,17 @@ both clients run on it.
 | ----- | --- | --------------- |
 | `@lifedeck/domain`, `@lifedeck/application` | shared | shared (types and pure logic, no DOM) |
 | `@lifedeck/i18n` | shared | shared |
-| `@lifedeck/client` | typed transport for `/api/v1` | same transport |
+| `@lifedeck/client` | typed transport for `/api/v1`, data hooks, calendar, booking and price helpers | same code, its own transport |
 | REST API `/api/v1` | served and consumed | consumed |
 | `@lifedeck/ui` | yes (Tailwind + DOM) | no, the mobile app owns its React Native UI |
 
-The mobile app is a client of the API. About 1,670
-lines of screen logic are still duplicated between the two apps instead of
-living in `@lifedeck/client` (see [known limitations](./known-limitations.md)).
+The mobile app is a client of the API. A data hook is written once in
+`@lifedeck/client` as a factory (`createListsHooks(deps)`) and each app wires
+it in a three-line file with its own transport and its own query hooks. The
+package never imports React or the query library at run time: Metro resolves
+an import from the importing package's own `node_modules`, and a second copy
+of React breaks hooks. What is still mirrored between the apps is in
+[known limitations](./known-limitations.md).
 
 ## Dependency rule in practice
 

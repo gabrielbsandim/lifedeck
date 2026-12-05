@@ -25,7 +25,7 @@ import {
   availableSections,
   type SectionKey,
 } from '@/components/settings/settings-sections'
-import { planName } from '@/lib/billing/plan-display'
+import { planName } from '@lifedeck/client'
 import { useSession } from '@/lib/api/use-session'
 import { useWebCheckout } from '@/lib/billing/use-web-checkout'
 import { useI18n } from '@/lib/i18n/messages-provider'

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, cn, Dialog, TextField } from '@lifedeck/ui'
 import type { CalendarEventView } from '@lifedeck/application'
 import { useI18n } from '@/lib/i18n/messages-provider'
-import type { CalendarRange } from '@/lib/calendar/calendar-view'
+import type { CalendarRange } from '@lifedeck/client'
 import {
   useCreateCalendarEvent,
   useDeleteCalendarEvent,

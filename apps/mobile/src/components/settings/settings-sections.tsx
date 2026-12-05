@@ -41,11 +41,7 @@ import {
   useCancelSubscription,
   useSubscription,
 } from '@/lib/api/use-subscription'
-import {
-  planName,
-  renewLine,
-  subscriptionBadge,
-} from '@/lib/billing/plan-display'
+import { planName, renewLine, subscriptionBadge } from '@lifedeck/client'
 import { useWebCheckout } from '@/lib/billing/use-web-checkout'
 import { useI18n } from '@/lib/i18n/messages-provider'
 import { useThemeColors } from '@/theme/tokens'

@@ -6,7 +6,7 @@ import { Pressable, Text, TextInput, View } from 'react-native'
 import type { CalendarEventView } from '@lifedeck/application'
 import { DateField, TimeField } from '@/components/date-time-picker'
 import { Button, Dialog, Switch, TextField } from '@/components/ui'
-import type { CalendarRange } from '@/lib/calendar/calendar-view'
+import type { CalendarRange } from '@lifedeck/client'
 import {
   useCreateCalendarEvent,
   useDeleteCalendarEvent,

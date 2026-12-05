@@ -26,10 +26,25 @@
   },
   "devDependencies": {
     "@lifedeck/config": "workspace:*",
+    "@tanstack/react-query": "5.62.11",
+    "@testing-library/react": "16.1.0",
+    "@types/react": "19.2.0",
+    "@types/react-dom": "19.2.0",
     "@vitest/coverage-v8": "2.1.8",
     "eslint": "9.17.0",
+    "jsdom": "25.0.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
     "tsup": "8.3.5",
     "typescript": "5.7.2",
     "vitest": "2.1.8"
+  },
+  "dependencies": {
+    "@lifedeck/application": "workspace:*",
+    "@lifedeck/domain": "workspace:*",
+    "@lifedeck/i18n": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": ">=5"
   }
 }

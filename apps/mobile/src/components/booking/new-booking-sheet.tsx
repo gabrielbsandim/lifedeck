@@ -23,7 +23,7 @@ import {
   toggleWeekday,
   weekdayIn,
   weekdayOptions,
-} from '@/lib/booking/series'
+} from '@lifedeck/client'
 import { useI18n } from '@/lib/i18n/messages-provider'
 import { cn } from '@/lib/cn'
 
