@@ -32,6 +32,19 @@ const deployedEnvSchema = productionEnvSchema.extend({
     .min(1, 'GOOGLE_CALENDAR_WEBHOOK_TOKEN is required'),
 })
 
+// A preview gets a new host on every deploy, so its site URL is the one Vercel
+// assigned unless the variable says otherwise.
+function withPreviewSiteUrl(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const derivable =
+    source.VERCEL_ENV === 'preview' &&
+    !source.NEXT_PUBLIC_SITE_URL &&
+    Boolean(source.VERCEL_URL)
+  if (!derivable) {
+    return source
+  }
+  return { ...source, NEXT_PUBLIC_SITE_URL: `https://${source.VERCEL_URL}` }
+}
+
 export function assertProductionEnv(
   source: NodeJS.ProcessEnv = process.env,
 ): void {
@@ -42,7 +55,7 @@ export function assertProductionEnv(
   // users behind them, so only the live deployment gets the stricter list.
   const schema =
     source.VERCEL_ENV === 'production' ? deployedEnvSchema : productionEnvSchema
-  const result = schema.safeParse(source)
+  const result = schema.safeParse(withPreviewSiteUrl(source))
   if (result.success) {
     return
   }

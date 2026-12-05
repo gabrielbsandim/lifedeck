@@ -191,3 +191,16 @@ and FCM, and EAS holds the per-platform keys. Full setup lives in
 4. Turn on the flags: `FEATURES_V2` + `FEATURE_CALENDAR` / `FEATURE_WHATSAPP` /
    `FEATURE_BILLING` depending on the pillar you are launching.
 5. Confirm the cron (Vercel Cron already in `vercel.json`, or QStash).
+
+## Preview deployments
+
+A Vercel preview boots against the `preview` branch of the production Neon
+project. The branch holds the schema and no user data; `DATABASE_URL` and
+`DATABASE_URL_UNPOOLED` in the Preview environment log in as `preview_app`,
+which can read and write rows and cannot alter tables. `NEXT_PUBLIC_SITE_URL` is
+not set there: `assertProductionEnv` takes it from `VERCEL_URL`.
+
+The `Migrate` workflow applies merged migrations to that branch right after
+production, as the owner role. If the branch drifts, reset it from its parent in
+Neon, truncate every table except `_prisma_migrations`, and create `preview_app`
+again, since a reset replaces the roles too.

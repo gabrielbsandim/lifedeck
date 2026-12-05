@@ -43,3 +43,17 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+
+      # The preview branch copies production's owner role, so the production URL
+      # with the endpoint swapped reaches it. It must not hold a production deploy.
+      - name: Apply pending migrations to the preview branch
+        continue-on-error: true
+        run: |
+          export DATABASE_URL="${DATABASE_URL//$PRODUCTION_ENDPOINT/$PREVIEW_ENDPOINT}"
+          export DATABASE_URL_UNPOOLED="${DATABASE_URL_UNPOOLED//$PRODUCTION_ENDPOINT/$PREVIEW_ENDPOINT}"
+          pnpm --filter @lifedeck/infrastructure run db:deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          PRODUCTION_ENDPOINT: ep-quiet-salad-bevhhsh9
+          PREVIEW_ENDPOINT: ep-solitary-dew-beslfywr

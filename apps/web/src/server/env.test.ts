@@ -79,4 +79,30 @@ describe('assertProductionEnv', () => {
       assertProductionEnv({ ...VALID, VERCEL_ENV: 'preview' }),
     ).not.toThrow()
   })
+
+  it('takes the site URL of a preview from the host Vercel assigned', () => {
+    const preview = {
+      ...VALID,
+      VERCEL_ENV: 'preview',
+      NEXT_PUBLIC_SITE_URL: undefined,
+    }
+
+    expect(() =>
+      assertProductionEnv({
+        ...preview,
+        VERCEL_URL: 'lifedeck-abc.vercel.app',
+      }),
+    ).not.toThrow()
+    expect(() => assertProductionEnv(preview)).toThrow(/NEXT_PUBLIC_SITE_URL/)
+  })
+
+  it('does not derive the site URL outside a preview', () => {
+    expect(() =>
+      assertProductionEnv({
+        ...VALID,
+        NEXT_PUBLIC_SITE_URL: undefined,
+        VERCEL_URL: 'lifedeck-abc.vercel.app',
+      }),
+    ).toThrow(/NEXT_PUBLIC_SITE_URL/)
+  })
 })
