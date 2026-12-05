@@ -11,8 +11,9 @@ import {
   oauthStateCookieOptions,
 } from '@/server/session/oauth-state'
 import { nativeAuthState } from '@/server/session/native-auth'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   const params = new URL(request.url).searchParams
   // `platform=native` marks the state so the callback hands the session to the
   // app over a single-use code instead of setting a browser cookie.
@@ -35,3 +36,5 @@ export async function GET(request: Request) {
   }
   return response
 }
+
+export const GET = withRequestId(handleGet)

@@ -2,12 +2,14 @@ import { getContainer } from '@/server/container'
 import { fail, handleError, ok } from '@/server/api/respond'
 import { isAuthorizedCron } from '@/server/api/cron-guard'
 import { warmDb } from '@/server/db/warm-db'
+import { withRequestId } from '@/server/api/request-context'
 
 // A large batch of due jobs (reminders, digests, calendar reconcile) must not
 // be cut off mid-dispatch by the default duration.
+export const POST = withRequestId(handlePost)
 export const maxDuration = 300
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     if (!isAuthorizedCron(request)) {
       return fail('UNAUTHORIZED', 'Invalid cron credentials.', 401)

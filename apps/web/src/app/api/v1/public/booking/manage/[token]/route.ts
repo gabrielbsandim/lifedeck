@@ -1,8 +1,9 @@
 import { ok } from '@/server/api/respond'
 import { enforceBookingSlotsLimit } from '@/server/api/booking-guard'
 import { publicBookingRoute } from '@/server/api/booking-route'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function GET(
+async function handleGet(
   request: Request,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -15,3 +16,5 @@ export async function GET(
     return ok(await booking.getManaged(token))
   })
 }
+
+export const GET = withRequestId(handleGet)

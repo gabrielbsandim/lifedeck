@@ -4,6 +4,7 @@ import { log } from '@/server/api/logger'
 import {
   currentRequestId,
   runWithRequestId,
+  withRequestId,
 } from '@/server/api/request-context'
 import { REQUEST_ID_HEADER, newRequestId } from '@/server/api/request-id'
 
@@ -25,6 +26,17 @@ describe('request context', () => {
     })
 
     expect(seen).toBe('req-1')
+  })
+
+  it('gives a handler outside route() the id, and its other arguments', async () => {
+    const handler = withRequestId(
+      async (_request: Request, context: { slug: string }) =>
+        `${currentRequestId()}:${context.slug}`,
+    )
+
+    await expect(handler(requestWith('req-9'), { slug: 'ana' })).resolves.toBe(
+      'req-9:ana',
+    )
   })
 
   it('keeps concurrent requests apart', async () => {

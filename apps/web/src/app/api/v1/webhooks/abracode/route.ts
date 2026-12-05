@@ -13,6 +13,7 @@ import {
   markMessageProcessed,
   releaseMessageClaim,
 } from '@/server/api/whatsapp-dedup'
+import { withRequestId } from '@/server/api/request-context'
 
 // Inbound webhook when WhatsApp is routed through the Abracode gateway. Abracode
 // registers this endpoint via its API (no hub.challenge handshake), POSTs a
@@ -22,9 +23,10 @@ import {
 // the message to the provider-agnostic assistant.
 // The inbound handler runs the assistant in after() once the 200 is acked, so
 // give it room; a truncated turn would drop the user's reply silently.
+export const POST = withRequestId(handlePost)
 export const maxDuration = 60
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     if (!isFeatureEnabled('whatsapp')) {
       return new NextResponse(null, { status: 404 })

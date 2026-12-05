@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { ErrorEvent } from '@sentry/nextjs'
-import { redact, redactText, scrubEvent } from '@/lib/redact'
+import {
+  redact,
+  redactLog,
+  redactText,
+  scrubEvent,
+  scrubTransaction,
+} from '@/lib/redact'
 
 // Assembled here so the secret scanner does not read a literal token.
 const JWT = [
@@ -81,6 +87,61 @@ describe('redact', () => {
     loop.self = loop
 
     expect(JSON.stringify(redact(loop))).toContain('[truncated]')
+  })
+})
+
+describe('redactLog', () => {
+  it('replaces typed text by its length and keeps the rest of the line', () => {
+    expect(
+      redactLog({
+        message: 'task_created',
+        title: 'Call Ana Souza about the house on Rua das Flores 12',
+        task: { notes: 'she prefers mornings', id: 'task-1' },
+        error: 'failed for ana@example.com',
+      }),
+    ).toEqual({
+      message: 'task_created',
+      title: '[text, 51 chars]',
+      task: { notes: '[text, 20 chars]', id: 'task-1' },
+      error: 'failed for [email]',
+    })
+  })
+
+  it('leaves the same keys alone outside a log line', () => {
+    expect(redact({ title: 'Checkout' })).toEqual({ title: 'Checkout' })
+  })
+})
+
+describe('scrubTransaction', () => {
+  it('scrubs the name, the request, the user and every span', () => {
+    const scrubbed = scrubTransaction({
+      type: 'transaction',
+      transaction: 'GET /api/v1/shared/x?token=abc',
+      user: { id: 'user-1', email: 'ana@example.com' },
+      request: { url: 'https://lifedeck.test/reset?token=abc' },
+      spans: [
+        {
+          span_id: 's1',
+          trace_id: 't1',
+          start_timestamp: 0,
+          description: 'GET https://api.test/users?key=abc',
+          data: { 'http.query': '?email=ana@example.com' },
+        },
+        { span_id: 's2', trace_id: 't1', start_timestamp: 0, data: {} },
+      ],
+    })
+
+    const text = JSON.stringify(scrubbed)
+    expect(text).not.toContain('abc')
+    expect(text).not.toContain('ana@example.com')
+    expect(scrubbed.user).toEqual({ id: 'user-1' })
+    expect(scrubbed.spans).toHaveLength(2)
+  })
+
+  it('passes a transaction with none of those parts through', () => {
+    expect(scrubTransaction({ type: 'transaction' })).toEqual({
+      type: 'transaction',
+    })
   })
 })
 

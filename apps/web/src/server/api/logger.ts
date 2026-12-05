@@ -1,4 +1,4 @@
-import { redact } from '@/lib/redact'
+import { redactLog } from '@/lib/redact'
 import { currentRequestId } from '@/server/api/request-context'
 
 type LogLevel = 'error' | 'warn' | 'info'
@@ -8,7 +8,7 @@ type LogFields = Record<string, unknown>
 export function log(level: LogLevel, message: string, fields: LogFields = {}) {
   const requestId = currentRequestId()
   const entry = JSON.stringify(
-    redact({
+    redactLog({
       level,
       message,
       time: new Date().toISOString(),

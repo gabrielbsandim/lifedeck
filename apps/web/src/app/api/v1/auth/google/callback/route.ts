@@ -25,6 +25,7 @@ import {
 import { getUserIdFromRequest } from '@/server/session/session'
 import { forgetSessionValidity } from '@/server/session/session-validity'
 import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
+import { withRequestId } from '@/server/api/request-context'
 
 // The system browser behind a native sign-in has no app session, so the guest
 // to carry over comes from the claim ticket the app put in a cookie. The
@@ -43,7 +44,7 @@ function clearHandoffCookies(response: NextResponse): void {
   response.cookies.set(GUEST_CLAIM_COOKIE, '', oauthStateCookieOptions(0))
 }
 
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   const url = new URL(request.url)
   const code = url.searchParams.get('code')
   const state = url.searchParams.get('state')
@@ -103,3 +104,5 @@ export async function GET(request: Request) {
     return failure()
   }
 }
+
+export const GET = withRequestId(handleGet)

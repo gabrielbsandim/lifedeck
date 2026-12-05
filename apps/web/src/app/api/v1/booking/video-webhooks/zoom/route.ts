@@ -5,6 +5,7 @@ import {
 } from '@lifedeck/infrastructure'
 import { getContainer } from '@/server/container'
 import { fail } from '@/server/api/respond'
+import { withRequestId } from '@/server/api/request-context'
 
 type ZoomEvent = {
   event?: string
@@ -13,7 +14,7 @@ type ZoomEvent = {
 
 // Zoom calls this when a host removes the app, and Marketplace review
 // requires that the tokens are dropped right then.
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const secret = process.env.ZOOM_WEBHOOK_SECRET?.trim() ?? ''
   const body = await request.text()
   const signed = verifyZoomSignature({
@@ -36,3 +37,5 @@ export async function POST(request: Request) {
   }
   return NextResponse.json({ received: true })
 }
+
+export const POST = withRequestId(handlePost)

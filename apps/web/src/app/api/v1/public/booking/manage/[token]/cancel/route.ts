@@ -5,8 +5,9 @@ import {
   readOptionalJson,
 } from '@/server/api/booking-route'
 import type { BookingReasonInput } from '@lifedeck/application'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(
+async function handlePost(
   request: Request,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -20,3 +21,5 @@ export async function POST(
     return ok(await booking.cancelByToken(token, body))
   })
 }
+
+export const POST = withRequestId(handlePost)

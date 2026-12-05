@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
 import { handleError } from '@/server/api/respond'
 import { isFeatureEnabled } from '@/server/api/features'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     if (!isFeatureEnabled('calendar')) {
       return new NextResponse(null, { status: 404 })
@@ -33,3 +34,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)

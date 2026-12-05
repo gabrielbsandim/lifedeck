@@ -12,8 +12,9 @@ import {
   parseVideoProvider,
   videoStateValue,
 } from '@/server/video/oauth-state'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function GET(
+async function handleGet(
   request: Request,
   { params }: { params: Promise<{ provider: string }> },
 ) {
@@ -44,3 +45,5 @@ export async function GET(
     return NextResponse.redirect(failed)
   }
 }
+
+export const GET = withRequestId(handleGet)

@@ -11,6 +11,7 @@ import {
   readVideoState,
   videoStateValue,
 } from '@/server/video/oauth-state'
+import { withRequestId } from '@/server/api/request-context'
 
 function back(request: Request, outcome: string): NextResponse {
   const response = NextResponse.redirect(
@@ -20,7 +21,7 @@ function back(request: Request, outcome: string): NextResponse {
   return response
 }
 
-export async function GET(
+async function handleGet(
   request: Request,
   { params }: { params: Promise<{ provider: string }> },
 ) {
@@ -59,3 +60,5 @@ export async function GET(
     )
   }
 }
+
+export const GET = withRequestId(handleGet)

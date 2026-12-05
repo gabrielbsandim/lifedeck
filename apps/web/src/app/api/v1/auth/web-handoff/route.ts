@@ -14,6 +14,7 @@ import {
   webHandoffUrl,
 } from '@/server/session/web-handoff'
 import { route } from '@/server/api/route'
+import { withRequestId } from '@/server/api/request-context'
 
 // The signed-in app asks for a URL that opens a web page as the same account.
 export function POST(request: Request) {
@@ -38,7 +39,7 @@ export function POST(request: Request) {
 
 // The system browser lands here, trades the code for a session cookie and goes
 // on to the page. A spent or forged code falls back to sign-in for that page.
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   const url = new URL(request.url)
   const destination = webHandoffDestination(url.searchParams.get('next')) ?? '/'
   const code = url.searchParams.get('code') ?? ''
@@ -64,3 +65,5 @@ export async function GET(request: Request) {
   )
   return response
 }
+
+export const GET = withRequestId(handleGet)

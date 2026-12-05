@@ -1,8 +1,9 @@
 import { ok, readJson } from '@/server/api/respond'
 import { enforceBookingSlotsLimit } from '@/server/api/booking-guard'
 import { publicBookingRoute } from '@/server/api/booking-route'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(
+async function handlePost(
   request: Request,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -16,3 +17,5 @@ export async function POST(
     return ok(await booking.rescheduleByToken(token, body))
   })
 }
+
+export const POST = withRequestId(handlePost)

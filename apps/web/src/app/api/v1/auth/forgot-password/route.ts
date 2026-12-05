@@ -8,10 +8,11 @@ import {
 } from '@/server/api/auth-guard'
 import { log } from '@/server/api/logger'
 import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
+import { withRequestId } from '@/server/api/request-context'
 
 // Answers the same whether or not the account exists. The lookup and the email
 // run in after() so response time does not leak it either.
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const input = requestPasswordResetSchema.parse(
       await request.json().catch(() => ({})),
@@ -40,3 +41,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)

@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
-import { scrubEvent } from '@/lib/redact'
+import { scrubEvent, scrubTransaction } from '@/lib/redact'
 import { initBotId } from 'botid/client/core'
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN
@@ -10,6 +10,7 @@ if (dsn) {
     tracesSampleRate: 0.1,
     enabled: process.env.NODE_ENV === 'production',
     beforeSend: scrubEvent,
+    beforeSendTransaction: scrubTransaction,
   })
 }
 

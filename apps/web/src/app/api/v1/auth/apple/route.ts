@@ -9,6 +9,7 @@ import {
 } from '@/server/session/session'
 import { forgetSessionValidity } from '@/server/session/session-validity'
 import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
+import { withRequestId } from '@/server/api/request-context'
 
 const TOKEN_MAX = 8192
 const NAME_MAX = 200
@@ -21,7 +22,7 @@ function text(value: unknown, max: number): string | null {
 // Sign in with Apple from the iOS app. The native sheet hands the app an
 // identity token signed by Apple, verified here; the session comes back in the
 // body because the app has no cookie jar.
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const limited = await enforceAuthRateLimit(request, 'apple-auth', 'ios')
     if (limited instanceof NextResponse) {
@@ -58,3 +59,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)

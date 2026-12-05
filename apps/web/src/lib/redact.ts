@@ -1,10 +1,20 @@
-import type { ErrorEvent } from '@sentry/nextjs'
+import type { BrowserOptions, ErrorEvent } from '@sentry/nextjs'
+
+type TransactionEvent = Parameters<
+  NonNullable<BrowserOptions['beforeSendTransaction']>
+>[0]
 
 const REDACTED = '[redacted]'
 const MAX_DEPTH = 6
 
 const SENSITIVE_KEY =
   /pass(word)?|secret|token|authorization|cookie|api[-_]?key|signature|credential/i
+
+// Keys whose value is something a person typed, where a name or an address has
+// no shape a pattern can catch. Log lines only: a Sentry event has `title` and
+// `description` keys of its own.
+const FREE_TEXT_KEY =
+  /^(text|title|notes?|description|transcript|prompt|reply|address)$/i
 
 // Order matters: a token or a signed URL can contain something that looks like
 // an email or a phone, so the wider shapes are replaced first.
@@ -30,7 +40,7 @@ export function redactText(text: string): string {
   )
 }
 
-export function redact(value: unknown, depth = 0): unknown {
+export function redact(value: unknown, depth = 0, freeText = false): unknown {
   if (typeof value === 'string') {
     return redactText(value)
   }
@@ -44,21 +54,37 @@ export function redact(value: unknown, depth = 0): unknown {
     return { name: value.name, message: redactText(value.message) }
   }
   if (Array.isArray(value)) {
-    return value.map(item => redact(item, depth + 1))
+    return value.map(item => redact(item, depth + 1, freeText))
   }
   return Object.fromEntries(
     Object.entries(value).map(([key, entry]) => [
       key,
-      redactEntry(key, entry, depth),
+      redactEntry(key, entry, depth, freeText),
     ]),
   )
 }
 
-function redactEntry(key: string, entry: unknown, depth: number): unknown {
-  if (typeof entry === 'string' && SENSITIVE_KEY.test(key)) {
+function redactEntry(
+  key: string,
+  entry: unknown,
+  depth: number,
+  freeText: boolean,
+): unknown {
+  if (typeof entry !== 'string') {
+    return redact(entry, depth + 1, freeText)
+  }
+  if (SENSITIVE_KEY.test(key)) {
     return REDACTED
   }
-  return redact(entry, depth + 1)
+  if (freeText && FREE_TEXT_KEY.test(key)) {
+    return `[text, ${entry.length} chars]`
+  }
+  return redactText(entry)
+}
+
+/** For a log line: what `redact` does, and typed text replaced by its length. */
+export function redactLog(value: unknown): unknown {
+  return redact(value, 0, true)
 }
 
 type SentryRequest = NonNullable<ErrorEvent['request']>
@@ -70,13 +96,15 @@ function scrubRequest(request: SentryRequest): SentryRequest {
   return redact(Object.fromEntries(withoutCookies)) as SentryRequest
 }
 
-// Sentry's beforeSend. The user id stays, since it is how an event is tied to
-// an account; everything else that can carry personal data goes through redact.
-export function scrubEvent(event: ErrorEvent): ErrorEvent {
-  const scrubbed: ErrorEvent = { ...event }
-  if (event.message) {
-    scrubbed.message = redactText(event.message)
-  }
+type Shared = Pick<
+  ErrorEvent,
+  'user' | 'request' | 'extra' | 'contexts' | 'breadcrumbs'
+>
+
+// The user id stays, since it is how an event is tied to an account; everything
+// else that can carry personal data goes through redact.
+function scrubShared(event: Shared): Shared {
+  const scrubbed: Shared = {}
   if (event.user) {
     scrubbed.user = event.user.id === undefined ? {} : { id: event.user.id }
   }
@@ -96,6 +124,15 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
       ErrorEvent['breadcrumbs']
     >
   }
+  return scrubbed
+}
+
+// Sentry's beforeSend.
+export function scrubEvent(event: ErrorEvent): ErrorEvent {
+  const scrubbed: ErrorEvent = { ...event, ...scrubShared(event) }
+  if (event.message) {
+    scrubbed.message = redactText(event.message)
+  }
   if (event.exception?.values) {
     scrubbed.exception = {
       ...event.exception,
@@ -104,6 +141,25 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
         ...(value.value ? { value: redactText(value.value) } : {}),
       })),
     }
+  }
+  return scrubbed
+}
+
+// Sentry's beforeSendTransaction. A span describes a query or an outbound call,
+// so its description and data can carry the same things an error can.
+export function scrubTransaction(event: TransactionEvent): TransactionEvent {
+  const scrubbed: TransactionEvent = { ...event, ...scrubShared(event) }
+  if (event.transaction) {
+    scrubbed.transaction = redactText(event.transaction)
+  }
+  if (event.spans) {
+    scrubbed.spans = event.spans.map(span => ({
+      ...span,
+      ...(span.description
+        ? { description: redactText(span.description) }
+        : {}),
+      data: redact(span.data) as typeof span.data,
+    }))
   }
   return scrubbed
 }

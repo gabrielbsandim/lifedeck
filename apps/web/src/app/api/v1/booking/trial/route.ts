@@ -4,6 +4,7 @@ import { handleError, ok } from '@/server/api/respond'
 import { requireScope } from '@/server/api/authenticate'
 import { requireFeature } from '@/server/api/entitlement-guard'
 import type { BookingContainer } from '@/server/booking-container'
+import { withRequestId } from '@/server/api/request-context'
 
 // Outside hostBookingRoute on purpose: a user without the entitlement is exactly
 // who reads and starts the trial.
@@ -27,14 +28,17 @@ async function trialRoute(
   }
 }
 
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   return trialRoute(request, 'booking:read', (booking, userId) =>
     booking.getTrial(userId),
   )
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   return trialRoute(request, 'booking:write', (booking, userId) =>
     booking.startTrial(userId),
   )
 }
+
+export const GET = withRequestId(handleGet)
+export const POST = withRequestId(handlePost)

@@ -1,8 +1,9 @@
 import { handleError, ok } from '@/server/api/respond'
 import { log } from '@/server/api/logger'
 import { enforcePublicRateLimit } from '@/server/api/public-guard'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const limited = await enforcePublicRateLimit(request, 'vitals')
     if (limited) {
@@ -27,3 +28,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)
