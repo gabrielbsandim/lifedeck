@@ -2,8 +2,9 @@ import { getContainer } from '@/server/container'
 import { handleError, ok, readJson } from '@/server/api/respond'
 import { optionalUserId } from '@/server/api/authenticate'
 import { route } from '@/server/api/route'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function GET(
+async function handleGet(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -28,3 +29,5 @@ export function PATCH(
     return ok(tasks)
   })
 }
+
+export const GET = withRequestId(handleGet)

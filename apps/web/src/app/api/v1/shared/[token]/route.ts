@@ -1,8 +1,9 @@
 import { getContainer } from '@/server/container'
 import { handleError, ok } from '@/server/api/respond'
 import { enforcePublicRateLimit } from '@/server/api/public-guard'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function GET(
+async function handleGet(
   request: Request,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -18,3 +19,5 @@ export async function GET(
     return handleError(error)
   }
 }
+
+export const GET = withRequestId(handleGet)

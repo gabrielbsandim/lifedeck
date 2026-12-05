@@ -4,8 +4,9 @@ import { fail, handleError, ok, readJson } from '@/server/api/respond'
 import { enforceAuthRateLimit } from '@/server/api/auth-guard'
 import { getUserIdFromRequest } from '@/server/session/session'
 import { resolveLocaleFromHeader } from '@/lib/i18n/get-locale'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const userId = await getUserIdFromRequest(request)
     if (!userId) {
@@ -25,3 +26,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)

@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
-import { scrubEvent } from '@/lib/redact'
+import { scrubEvent, scrubTransaction } from '@/lib/redact'
 import { assertProductionEnv } from '@/server/env'
 
 export async function register() {
@@ -17,6 +17,7 @@ export async function register() {
       tracesSampleRate: 0.1,
       enabled: process.env.NODE_ENV === 'production',
       beforeSend: scrubEvent,
+      beforeSendTransaction: scrubTransaction,
     })
   }
 }

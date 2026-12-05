@@ -5,6 +5,7 @@ import { requireEntitlement } from '@/server/api/entitlement-guard'
 import { getUserIdFromRequest } from '@/server/session/session'
 import { oauthStateCookieOptions } from '@/server/session/oauth-state'
 import { CALENDAR_OAUTH_STATE_COOKIE } from '@/server/calendar/oauth-cookie'
+import { withRequestId } from '@/server/api/request-context'
 
 function readStateCookie(request: Request): string | null {
   const header = request.headers.get('cookie')
@@ -20,7 +21,7 @@ function readStateCookie(request: Request): string | null {
   return null
 }
 
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   if (!isFeatureEnabled('calendar')) {
     return NextResponse.redirect(new URL('/', request.url))
   }
@@ -83,3 +84,5 @@ export async function GET(request: Request) {
     )
   }
 }
+
+export const GET = withRequestId(handleGet)

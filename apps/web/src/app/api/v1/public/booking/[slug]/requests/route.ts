@@ -6,8 +6,9 @@ import {
 } from '@/server/api/booking-guard'
 import { publicBookingRoute } from '@/server/api/booking-route'
 import type { RequestBookingInput } from '@lifedeck/application'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(
+async function handlePost(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
@@ -31,3 +32,5 @@ export async function POST(
     return ok(await booking.request(slug, body), 201)
   })
 }
+
+export const POST = withRequestId(handlePost)

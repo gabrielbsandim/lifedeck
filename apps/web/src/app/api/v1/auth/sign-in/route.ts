@@ -11,8 +11,9 @@ import {
   createSessionToken,
   sessionCookieOptions,
 } from '@/server/session/session'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = await readJson(request)
     const email =
@@ -39,3 +40,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)

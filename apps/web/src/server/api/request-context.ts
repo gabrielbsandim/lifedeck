@@ -17,3 +17,11 @@ export function runWithRequestId<T>(request: Request, run: () => T): T {
 export function currentRequestId(): string | undefined {
   return storage.getStore()?.requestId
 }
+
+// For a handler that is not on route(): its log lines carry the request id too.
+export function withRequestId<Q extends Request, A extends unknown[], R>(
+  handler: (request: Q, ...rest: A) => R,
+): (request: Q, ...rest: A) => R {
+  return (request, ...rest) =>
+    runWithRequestId(request, () => handler(request, ...rest))
+}

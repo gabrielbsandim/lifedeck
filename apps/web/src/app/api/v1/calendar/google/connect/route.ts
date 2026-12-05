@@ -8,8 +8,9 @@ import {
 import { getUserIdFromRequest } from '@/server/session/session'
 import { oauthStateCookieOptions } from '@/server/session/oauth-state'
 import { CALENDAR_OAUTH_STATE_COOKIE } from '@/server/calendar/oauth-cookie'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   const gate = requireFeature('calendar')
   if (gate) {
     return gate
@@ -34,3 +35,5 @@ export async function GET(request: Request) {
   )
   return response
 }
+
+export const GET = withRequestId(handleGet)

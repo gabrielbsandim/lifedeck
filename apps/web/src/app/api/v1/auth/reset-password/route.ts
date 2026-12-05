@@ -11,10 +11,11 @@ import {
   createSessionToken,
   sessionCookieOptions,
 } from '@/server/session/session'
+import { withRequestId } from '@/server/api/request-context'
 
 // The per-email budget caps wrong guesses at the 6 digit code however many IPs
 // they come from; a wrong guess answers with the same generic error as expiry.
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = await request.json().catch(() => ({}))
     const email =
@@ -39,3 +40,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)

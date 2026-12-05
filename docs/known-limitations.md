@@ -76,13 +76,11 @@ left for a reason; none is a surprise.
 
 ## Observability
 
-- **The request id reaches logs only inside `route()`.** Every response carries
-  `x-request-id`, and audit events carry it everywhere, but a log line from a
-  route that is not on the wrapper has no id.
-- **Sentry transactions are not scrubbed.** Error events go through
-  `beforeSend`; performance transactions keep their URLs as sent.
-- **Redaction is by pattern.** Emails, phone numbers, tokens and secret-named
-  keys are caught. A name or an address inside free text is not.
+- **Redaction cannot see a name inside an error message.** Emails, phone
+  numbers, tokens and secret-named keys are caught by pattern, and a log field
+  that holds typed text (`title`, `notes`, `text` and the like) is replaced by
+  its length. A person's name or an address quoted inside an error string from
+  a provider or the database still goes through.
 - **Assistant spans are logs and Sentry spans, not OpenTelemetry.** There is no
   trace export to another backend, and a span is only in Sentry when the request
   was sampled (10%).
@@ -95,9 +93,10 @@ left for a reason; none is a surprise.
 
 ## Billing
 
-- **A webhook with a bad signature now answers 401**, so a wrong secret pauses
-  the Asaas queue after 15 failures instead of dropping events in silence.
-  Nothing alerts on that pause except the provider's own email.
+- **A rejected billing webhook is reported, not counted.** A bad signature
+  answers 401 and raises a Sentry issue, at most one per provider every ten
+  minutes per instance. Nothing measures how many deliveries were rejected or
+  whether the provider has paused its queue.
 
 ## Testing
 

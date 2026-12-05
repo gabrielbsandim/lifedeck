@@ -13,13 +13,16 @@ import {
   markMessageProcessed,
   releaseMessageClaim,
 } from '@/server/api/whatsapp-dedup'
+import { withRequestId } from '@/server/api/request-context'
 
 // The inbound handler runs the assistant (media transcription + tool steps) in
 // after() once the 200 is acked, so give it room; a truncated turn would drop
 // the user's reply silently (Meta already got its 200 and will not retry).
+export const GET = withRequestId(handleGet)
+export const POST = withRequestId(handlePost)
 export const maxDuration = 60
 
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   if (!isFeatureEnabled('whatsapp')) {
     return new NextResponse(null, { status: 404 })
   }
@@ -34,7 +37,7 @@ export async function GET(request: Request) {
   return new NextResponse(null, { status: 403 })
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     if (!isFeatureEnabled('whatsapp')) {
       return new NextResponse(null, { status: 404 })

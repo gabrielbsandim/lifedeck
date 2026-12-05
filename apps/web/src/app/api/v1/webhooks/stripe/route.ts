@@ -1,8 +1,10 @@
 import { getContainer } from '@/server/container'
 import { handleError, ok } from '@/server/api/respond'
 import { requireFeature } from '@/server/api/entitlement-guard'
+import { reportRejectedWebhook } from '@/server/api/webhook-alert'
+import { withRequestId } from '@/server/api/request-context'
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const gate = requireFeature('billing')
     if (gate) {
@@ -17,6 +19,9 @@ export async function POST(request: Request) {
     )
     return ok(result)
   } catch (error) {
+    reportRejectedWebhook('stripe', error)
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)

@@ -4,10 +4,11 @@ import { fail, handleError, okSession, readJson } from '@/server/api/respond'
 import { enforceAuthRateLimit } from '@/server/api/auth-guard'
 import { claimNativeAuthCode } from '@/server/session/native-auth'
 import { readSessionToken } from '@/server/session/session'
+import { withRequestId } from '@/server/api/request-context'
 
 // Exchanges the single-use code the Google callback deep-linked to the app for
 // the real session token. The code is consumed on read, so a replay fails.
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = (await readJson(request)) as { code?: unknown }
     const code = typeof body.code === 'string' ? body.code.trim() : ''
@@ -29,3 +30,5 @@ export async function POST(request: Request) {
     return handleError(error)
   }
 }
+
+export const POST = withRequestId(handlePost)
