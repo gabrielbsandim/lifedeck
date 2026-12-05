@@ -94,7 +94,8 @@ text requests stay JSON. Statuses map to `reply` → 200, `denied` → 403 (code
 ## Web UI
 
 `AssistantChat` is a WhatsApp-style thread: an online header with a "new chat"
-reset (it calls `DELETE`, so a reload does not bring the old thread back), user/assistant bubbles, a typing indicator, and the inline action cards
+reset (it calls `DELETE`, so a reload does not bring the old thread back),
+user/assistant bubbles, a typing indicator, and the inline action cards
 (task added, event scheduled, habit created, list created, "your day", weather, a
 free slot). An empty thread shows suggestion chips that are concrete example
 requests ("Buy milk tomorrow", "How does my day look?") — tapping one sends it, so
@@ -169,8 +170,10 @@ pnpm --filter @lifedeck/infrastructure eval:assistant
 | `EVAL_WRITE_BASELINE` | off | `1` rewrites `baseline.json` from this run instead of gating against it. |
 | `EVAL_WRITE_REPORT` | off | `1` rewrites `docs/assistant-evals.md`. |
 
-The `Assistant evals` workflow runs the gated suites nightly on the cheaper
-model and on demand with any model. It needs the `OPENAI_API_KEY` and
+The suites run locally before a change to the prompt or the tools is merged. The
+`Assistant evals` workflow runs them on demand only, on the cheaper model by
+default, and has no schedule, so the suites cost money only when someone starts
+them. It needs the `OPENAI_API_KEY` and
 `GEMINI_API_KEY` repository secrets and skips itself, with a notice, without
 them.
 

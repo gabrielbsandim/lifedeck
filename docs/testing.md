@@ -49,7 +49,7 @@ includes. Read it as "95% of the logic", not "95% of the repository":
 Outside the gate, three other nets exist: 6 integration suites against a real
 Postgres (`pnpm --filter @lifedeck/infrastructure test:integration`), the
 Playwright e2e suite (`pnpm --filter @lifedeck/web test:e2e`), both in CI, and
-the assistant evals against real models, which run on demand and nightly
+the assistant evals against real models, which run on demand
 ([assistant-evals.md](./assistant-evals.md)).
 
 ## Layer-by-layer
