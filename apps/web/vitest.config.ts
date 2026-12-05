@@ -20,6 +20,12 @@ export default mergeConfig(
       'src/app/api/v1/auth/guest-claim/**/*.ts',
       'src/app/api/v1/booking/**/*.ts',
       'src/app/api/v1/public/booking/**/*.ts',
+      'src/app/api/v1/analytics/**/*.ts',
+      'src/app/api/v1/daily/**/*.ts',
+      'src/app/api/v1/habits/**/*.ts',
+      'src/app/api/v1/recurring-tasks/**/*.ts',
+      'src/app/api/v1/subtasks/**/*.ts',
+      'src/app/api/v1/tasks/**/*.ts',
     ],
     coverageExclude: [
       'src/**/*.test.{ts,tsx}',

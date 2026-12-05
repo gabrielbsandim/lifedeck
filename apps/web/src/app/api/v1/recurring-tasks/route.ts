@@ -1,38 +1,22 @@
-import { NextResponse } from 'next/server'
 import { getContainer } from '@/server/container'
-import { handleError, ok, okPage, readJson } from '@/server/api/respond'
-import { requireScope } from '@/server/api/authenticate'
+import { ok, okPage, readJson } from '@/server/api/respond'
 import { parsePageParams } from '@/server/api/pagination'
+import { route } from '@/server/api/route'
 
-export async function POST(request: Request) {
-  try {
-    const auth = await requireScope(request, 'tasks:write')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+export function POST(request: Request) {
+  return route(request, { auth: 'tasks:write' }, async userId => {
     const body = await readJson(request)
-    const definition = await getContainer().createRecurringTask(
-      auth.userId,
-      body,
-    )
+    const definition = await getContainer().createRecurringTask(userId, body)
     return ok(definition, 201)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
 
-export async function GET(request: Request) {
-  try {
-    const auth = await requireScope(request, 'tasks:read')
-    if (auth instanceof NextResponse) {
-      return auth
-    }
+export function GET(request: Request) {
+  return route(request, { auth: 'tasks:read' }, async userId => {
     const page = await getContainer().listRecurringTasks(
-      auth.userId,
+      userId,
       parsePageParams(request),
     )
     return okPage(page)
-  } catch (error) {
-    return handleError(error)
-  }
+  })
 }
