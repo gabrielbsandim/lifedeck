@@ -8,8 +8,6 @@ import {
   makeListCalendarConnections,
   makeDisconnectCalendar,
   makeSetDefaultCalendar,
-  makeConsumeCredits,
-  makeRefundCredits,
   makeCreateCalendarEvent,
   makeDeleteRemoteCalendarEvent,
   makeDeliverReminder,
@@ -72,11 +70,6 @@ import {
   makeGetDailyBoard,
   makeGetList,
   makeGetSharedBoard,
-  makeGetUsage,
-  makeHandleSubscriptionWebhook,
-  makeGetSubscription,
-  makeCancelSubscription,
-  makeStartLocalCheckout,
   makeInviteToList,
   makeJoinListByToken,
   makeListListTasks,
@@ -96,10 +89,8 @@ import {
   makeListShareLinks,
   makeListUserLists,
   makeRemoveMember,
-  makeResolvePlanFromSubscription,
   makeRevokeShareLink,
   makeSendDailyDigest,
-  makeStartCheckout,
   makeSetCarryOverMode,
   makeSetReminderPreferences,
   makeSetTimezone,
@@ -155,7 +146,6 @@ import {
   type UnitOfWork,
   type UserRepository,
   type FileStorage,
-  type EntitlementService,
   type VideoMeetingProviderRegistry,
 } from '@lifedeck/application'
 import {
@@ -188,8 +178,6 @@ import {
   PrismaTaskRepository,
   PrismaSubtaskRepository,
   PrismaUserRepository,
-  AsaasPaymentGateway,
-  StripePaymentGateway,
   GoogleCalendarProvider,
   AppleCalendarProvider,
   CalcomCalendarProvider,
@@ -214,7 +202,6 @@ import {
   ResendEmailSender,
   ScryptPasswordHasher,
   Sha256KeyHasher,
-  PlanEntitlementService,
   PrismaFeatureTrialRepository,
   OpenMeteoWeatherProvider,
   StubListGenerator,
@@ -245,113 +232,108 @@ import {
   buildIdentity,
   type IdentityContainer,
 } from '@/server/identity-container'
+import { buildBilling, type BillingContainer } from '@/server/billing-container'
 
-type Container = IdentityContainer & {
-  createTask: ReturnType<typeof makeCreateTask>
-  updateTask: ReturnType<typeof makeUpdateTask>
-  deleteTask: ReturnType<typeof makeDeleteTask>
-  listListTasks: ReturnType<typeof makeListListTasks>
-  createSubtask: ReturnType<typeof makeCreateSubtask>
-  listSubtasks: ReturnType<typeof makeListSubtasks>
-  updateSubtask: ReturnType<typeof makeUpdateSubtask>
-  deleteSubtask: ReturnType<typeof makeDeleteSubtask>
-  reorderSubtasks: ReturnType<typeof makeReorderSubtasks>
-  deleteUser: ReturnType<typeof makeDeleteUser>
-  exportUserData: ReturnType<typeof makeExportUserData>
-  createList: ReturnType<typeof makeCreateList>
-  renameList: ReturnType<typeof makeRenameList>
-  deleteList: ReturnType<typeof makeDeleteList>
-  reorderTasks: ReturnType<typeof makeReorderTasks>
-  getList: ReturnType<typeof makeGetList>
-  listUserLists: ReturnType<typeof makeListUserLists>
-  getDailyBoard: ReturnType<typeof makeGetDailyBoard>
-  bringTaskToToday: ReturnType<typeof makeBringTaskToToday>
-  setCarryOverMode: ReturnType<typeof makeSetCarryOverMode>
-  setReminderPreferences: ReturnType<typeof makeSetReminderPreferences>
-  setTimezone: ReturnType<typeof makeSetTimezone>
-  setAssistantProfile: ReturnType<typeof makeSetAssistantProfile>
-  getAssistantHistory: ReturnType<typeof makeGetAssistantHistory>
-  clearAssistantHistory: ReturnType<typeof makeClearAssistantHistory>
-  setAvatar: ReturnType<typeof makeSetAvatar>
-  removeAvatar: ReturnType<typeof makeRemoveAvatar>
-  createRecurringTask: ReturnType<typeof makeCreateRecurringTask>
-  listRecurringTasks: ReturnType<typeof makeListRecurringTasks>
-  updateRecurringTask: ReturnType<typeof makeUpdateRecurringTask>
-  deleteRecurringTask: ReturnType<typeof makeDeleteRecurringTask>
-  createHabit: ReturnType<typeof makeCreateHabit>
-  listHabits: ReturnType<typeof makeListHabits>
-  updateHabit: ReturnType<typeof makeUpdateHabit>
-  deleteHabit: ReturnType<typeof makeDeleteHabit>
-  logHabit: ReturnType<typeof makeLogHabit>
-  sendHabitCheckin: ReturnType<typeof makeSendHabitCheckin>
-  sendNudge: ReturnType<typeof makeSendNudge>
-  createShareLink: ReturnType<typeof makeCreateShareLink>
-  inviteToList: ReturnType<typeof makeInviteToList>
-  listShareLinks: ReturnType<typeof makeListShareLinks>
-  revokeShareLink: ReturnType<typeof makeRevokeShareLink>
-  getSharedBoard: ReturnType<typeof makeGetSharedBoard>
-  joinListByToken: ReturnType<typeof makeJoinListByToken>
-  listMembers: ReturnType<typeof makeListMembers>
-  removeMember: ReturnType<typeof makeRemoveMember>
-  leaveList: ReturnType<typeof makeLeaveList>
-  getAnalytics: ReturnType<typeof makeGetAnalytics>
-  generateList: ReturnType<typeof makeGenerateList>
-  sendDailyDigest: ReturnType<typeof makeSendDailyDigest>
-  sendDailyBrief: ReturnType<typeof makeSendDailyBrief>
-  listNotifications: ReturnType<typeof makeListNotifications>
-  registerPushDevice: ReturnType<typeof makeRegisterPushDevice>
-  unregisterPushDevice: ReturnType<typeof makeUnregisterPushDevice>
-  markNotificationRead: ReturnType<typeof makeMarkNotificationRead>
-  markAllNotificationsRead: ReturnType<typeof makeMarkAllNotificationsRead>
-  checkHealth: ReturnType<typeof makeCheckHealth>
-  dispatchDueJobs: ReturnType<typeof makeDispatchDueJobs>
-  hasDueJobs: (now: Date) => Promise<boolean>
-  startCheckout: ReturnType<typeof makeStartCheckout>
-  handleSubscriptionWebhook: ReturnType<typeof makeHandleSubscriptionWebhook>
-  startLocalCheckout: ReturnType<typeof makeStartLocalCheckout>
-  getSubscription: ReturnType<typeof makeGetSubscription>
-  cancelSubscription: ReturnType<typeof makeCancelSubscription>
-  consumeCredits: ReturnType<typeof makeConsumeCredits>
-  refundCredits: ReturnType<typeof makeRefundCredits>
-  getUsage: ReturnType<typeof makeGetUsage>
-  createCalendarEvent: ReturnType<typeof makeCreateCalendarEvent>
-  updateCalendarEvent: ReturnType<typeof makeUpdateCalendarEvent>
-  updateCalendarOccurrence: ReturnType<typeof makeUpdateCalendarOccurrence>
-  deleteCalendarEvent: ReturnType<typeof makeDeleteCalendarEvent>
-  deleteCalendarOccurrence: ReturnType<typeof makeDeleteCalendarOccurrence>
-  listCalendarEvents: ReturnType<typeof makeListCalendarEvents>
-  findFreeSlots: ReturnType<typeof makeFindFreeSlots>
-  getCalendarEvent: ReturnType<typeof makeGetCalendarEvent>
-  connectGoogleCalendar: ReturnType<typeof makeConnectGoogleCalendar>
-  connectCalendarWithCredentials: ReturnType<
-    typeof makeConnectCalendarWithCredentials
-  >
-  listCalendarConnections: ReturnType<typeof makeListCalendarConnections>
-  disconnectCalendar: ReturnType<typeof makeDisconnectCalendar>
-  setDefaultCalendar: ReturnType<typeof makeSetDefaultCalendar>
-  pullCalendarChanges: ReturnType<typeof makePullCalendarChanges>
-  enqueueReminderBackfill: ReturnType<typeof makeEnqueueReminderBackfill>
-  pushCalendarEvent: ReturnType<typeof makePushCalendarEvent>
-  watchGoogleCalendar: ReturnType<typeof makeWatchGoogleCalendar>
-  handleCalendarNotification: ReturnType<typeof makeHandleCalendarNotification>
-  googleCalendarAuthUrl: (state: string) => string
-  runScheduledFanOut: () => Promise<{
-    digests: number
-    briefs: number
-    checkins: number
-    nudges: number
-  }>
-  runCalendarMaintenance: () => Promise<{
-    reconciled: number
-    renewed: number
-  }>
-  startWhatsappPairing: ReturnType<typeof makeStartWhatsappPairing>
-  getWhatsappChannel: ReturnType<typeof makeGetWhatsappChannel>
-  handleInboundWhatsApp: ReturnType<typeof makeHandleInboundWhatsApp>
-  handleInAppMessage: ReturnType<typeof makeHandleInAppMessage>
-  entitlements: EntitlementService
-  booking: BookingContainer
-}
+type Container = IdentityContainer &
+  BillingContainer & {
+    createTask: ReturnType<typeof makeCreateTask>
+    updateTask: ReturnType<typeof makeUpdateTask>
+    deleteTask: ReturnType<typeof makeDeleteTask>
+    listListTasks: ReturnType<typeof makeListListTasks>
+    createSubtask: ReturnType<typeof makeCreateSubtask>
+    listSubtasks: ReturnType<typeof makeListSubtasks>
+    updateSubtask: ReturnType<typeof makeUpdateSubtask>
+    deleteSubtask: ReturnType<typeof makeDeleteSubtask>
+    reorderSubtasks: ReturnType<typeof makeReorderSubtasks>
+    deleteUser: ReturnType<typeof makeDeleteUser>
+    exportUserData: ReturnType<typeof makeExportUserData>
+    createList: ReturnType<typeof makeCreateList>
+    renameList: ReturnType<typeof makeRenameList>
+    deleteList: ReturnType<typeof makeDeleteList>
+    reorderTasks: ReturnType<typeof makeReorderTasks>
+    getList: ReturnType<typeof makeGetList>
+    listUserLists: ReturnType<typeof makeListUserLists>
+    getDailyBoard: ReturnType<typeof makeGetDailyBoard>
+    bringTaskToToday: ReturnType<typeof makeBringTaskToToday>
+    setCarryOverMode: ReturnType<typeof makeSetCarryOverMode>
+    setReminderPreferences: ReturnType<typeof makeSetReminderPreferences>
+    setTimezone: ReturnType<typeof makeSetTimezone>
+    setAssistantProfile: ReturnType<typeof makeSetAssistantProfile>
+    getAssistantHistory: ReturnType<typeof makeGetAssistantHistory>
+    clearAssistantHistory: ReturnType<typeof makeClearAssistantHistory>
+    setAvatar: ReturnType<typeof makeSetAvatar>
+    removeAvatar: ReturnType<typeof makeRemoveAvatar>
+    createRecurringTask: ReturnType<typeof makeCreateRecurringTask>
+    listRecurringTasks: ReturnType<typeof makeListRecurringTasks>
+    updateRecurringTask: ReturnType<typeof makeUpdateRecurringTask>
+    deleteRecurringTask: ReturnType<typeof makeDeleteRecurringTask>
+    createHabit: ReturnType<typeof makeCreateHabit>
+    listHabits: ReturnType<typeof makeListHabits>
+    updateHabit: ReturnType<typeof makeUpdateHabit>
+    deleteHabit: ReturnType<typeof makeDeleteHabit>
+    logHabit: ReturnType<typeof makeLogHabit>
+    sendHabitCheckin: ReturnType<typeof makeSendHabitCheckin>
+    sendNudge: ReturnType<typeof makeSendNudge>
+    createShareLink: ReturnType<typeof makeCreateShareLink>
+    inviteToList: ReturnType<typeof makeInviteToList>
+    listShareLinks: ReturnType<typeof makeListShareLinks>
+    revokeShareLink: ReturnType<typeof makeRevokeShareLink>
+    getSharedBoard: ReturnType<typeof makeGetSharedBoard>
+    joinListByToken: ReturnType<typeof makeJoinListByToken>
+    listMembers: ReturnType<typeof makeListMembers>
+    removeMember: ReturnType<typeof makeRemoveMember>
+    leaveList: ReturnType<typeof makeLeaveList>
+    getAnalytics: ReturnType<typeof makeGetAnalytics>
+    generateList: ReturnType<typeof makeGenerateList>
+    sendDailyDigest: ReturnType<typeof makeSendDailyDigest>
+    sendDailyBrief: ReturnType<typeof makeSendDailyBrief>
+    listNotifications: ReturnType<typeof makeListNotifications>
+    registerPushDevice: ReturnType<typeof makeRegisterPushDevice>
+    unregisterPushDevice: ReturnType<typeof makeUnregisterPushDevice>
+    markNotificationRead: ReturnType<typeof makeMarkNotificationRead>
+    markAllNotificationsRead: ReturnType<typeof makeMarkAllNotificationsRead>
+    checkHealth: ReturnType<typeof makeCheckHealth>
+    dispatchDueJobs: ReturnType<typeof makeDispatchDueJobs>
+    hasDueJobs: (now: Date) => Promise<boolean>
+    createCalendarEvent: ReturnType<typeof makeCreateCalendarEvent>
+    updateCalendarEvent: ReturnType<typeof makeUpdateCalendarEvent>
+    updateCalendarOccurrence: ReturnType<typeof makeUpdateCalendarOccurrence>
+    deleteCalendarEvent: ReturnType<typeof makeDeleteCalendarEvent>
+    deleteCalendarOccurrence: ReturnType<typeof makeDeleteCalendarOccurrence>
+    listCalendarEvents: ReturnType<typeof makeListCalendarEvents>
+    findFreeSlots: ReturnType<typeof makeFindFreeSlots>
+    getCalendarEvent: ReturnType<typeof makeGetCalendarEvent>
+    connectGoogleCalendar: ReturnType<typeof makeConnectGoogleCalendar>
+    connectCalendarWithCredentials: ReturnType<
+      typeof makeConnectCalendarWithCredentials
+    >
+    listCalendarConnections: ReturnType<typeof makeListCalendarConnections>
+    disconnectCalendar: ReturnType<typeof makeDisconnectCalendar>
+    setDefaultCalendar: ReturnType<typeof makeSetDefaultCalendar>
+    pullCalendarChanges: ReturnType<typeof makePullCalendarChanges>
+    enqueueReminderBackfill: ReturnType<typeof makeEnqueueReminderBackfill>
+    pushCalendarEvent: ReturnType<typeof makePushCalendarEvent>
+    watchGoogleCalendar: ReturnType<typeof makeWatchGoogleCalendar>
+    handleCalendarNotification: ReturnType<
+      typeof makeHandleCalendarNotification
+    >
+    googleCalendarAuthUrl: (state: string) => string
+    runScheduledFanOut: () => Promise<{
+      digests: number
+      briefs: number
+      checkins: number
+      nudges: number
+    }>
+    runCalendarMaintenance: () => Promise<{
+      reconciled: number
+      renewed: number
+    }>
+    startWhatsappPairing: ReturnType<typeof makeStartWhatsappPairing>
+    getWhatsappChannel: ReturnType<typeof makeGetWhatsappChannel>
+    handleInboundWhatsApp: ReturnType<typeof makeHandleInboundWhatsApp>
+    handleInAppMessage: ReturnType<typeof makeHandleInAppMessage>
+    booking: BookingContainer
+  }
 
 type Repositories = {
   tasks: TaskRepository
@@ -658,26 +640,21 @@ function build(
     ])
     return { reconciled: reconciled.enqueued, renewed: renewed.enqueued }
   }
-  const asaasGateway = new AsaasPaymentGateway()
-  const gateways = {
-    asaas: asaasGateway,
-    stripe: new StripePaymentGateway(),
-  }
-  const resolvePlan = makeResolvePlanFromSubscription({ subscriptions, clock })
-  const consumeCredits = makeConsumeCredits({
+  const featureTrials = new PrismaFeatureTrialRepository(db)
+  const appleGrants = buildAppleGrants(db)
+  const { gateways, ...billing } = buildBilling({
+    users,
+    subscriptions,
+    checkoutIntents,
+    billingCustomers,
+    usageEvents,
     usageMeter,
-    ledger: usageEvents,
-    resolvePlan,
+    featureTrials,
     ids,
     clock,
   })
-  const refundCredits = makeRefundCredits({ usageMeter })
-  const featureTrials = new PrismaFeatureTrialRepository(db)
-  const appleGrants = buildAppleGrants(db)
-  const entitlementService = new PlanEntitlementService(resolvePlan, {
-    repository: featureTrials,
-    clock,
-  })
+  const { consumeCredits, refundCredits } = billing
+  const entitlementService = billing.entitlements
   const createTask = makeCreateTask({ tasks, lists, memberships, ids, clock })
   const updateTask = makeUpdateTask({
     tasks,
@@ -1080,38 +1057,7 @@ function build(
     }),
     dispatchDueJobs,
     hasDueJobs: (now: Date) => dispatchWatermark.hasWorkBefore(now),
-    startCheckout: makeStartCheckout({
-      gateways,
-      checkoutIntents,
-      subscriptions,
-      ids,
-      clock,
-    }),
-    handleSubscriptionWebhook: makeHandleSubscriptionWebhook({
-      gateways,
-      subscriptions,
-      checkoutIntents,
-      ids,
-      clock,
-    }),
-    startLocalCheckout: makeStartLocalCheckout({
-      gateway: asaasGateway,
-      users,
-      billingCustomers,
-      checkoutIntents,
-      subscriptions,
-      ids,
-      clock,
-    }),
-    getSubscription: makeGetSubscription({ subscriptions }),
-    cancelSubscription: makeCancelSubscription({
-      gateways,
-      subscriptions,
-      clock,
-    }),
-    consumeCredits,
-    refundCredits,
-    getUsage: makeGetUsage({ usageMeter, resolvePlan }),
+    ...billing,
     createCalendarEvent,
     updateCalendarEvent,
     updateCalendarOccurrence,
@@ -1188,7 +1134,6 @@ function build(
       logger: appLogger,
       turnLock,
     }),
-    entitlements: entitlementService,
     booking,
   }
 }
