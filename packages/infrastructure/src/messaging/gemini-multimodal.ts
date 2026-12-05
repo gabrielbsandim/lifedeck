@@ -6,6 +6,11 @@ import {
   type Transcriber,
   type VisionReader,
 } from '@lifedeck/application'
+import {
+  MAX_MODEL_RETRIES,
+  MAX_OUTPUT_TOKENS,
+  MEDIA_DEADLINE_MS,
+} from '@/messaging/turn-limits'
 
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
 
@@ -44,6 +49,12 @@ class StubVisionReader implements VisionReader {
   }
 }
 
+const mediaLimits = () => ({
+  abortSignal: AbortSignal.timeout(MEDIA_DEADLINE_MS),
+  maxOutputTokens: MAX_OUTPUT_TOKENS,
+  maxRetries: MAX_MODEL_RETRIES,
+})
+
 export class GeminiTranscriber implements Transcriber {
   constructor(private readonly model: LanguageModel) {}
 
@@ -59,6 +70,7 @@ export class GeminiTranscriber implements Transcriber {
       // Deterministic decoding: transcription should faithfully follow the audio,
       // not creatively guess an unusual name for an unclear word.
       temperature: 0,
+      ...mediaLimits(),
     })
     return text
   }
@@ -76,6 +88,7 @@ export class GeminiVisionReader implements VisionReader {
       model: this.model,
       system: VISION_PROMPT,
       messages: [filePart(image)],
+      ...mediaLimits(),
     })
     return text
   }

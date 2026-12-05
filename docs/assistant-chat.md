@@ -207,3 +207,24 @@ Redis is down, the destructive tools fail and everything else keeps working.
 What this does not prove is that the user's second message meant yes. The model
 still reads that message. The guarantee is narrower and holds without the
 model's cooperation: nothing is deleted in the turn that first proposed it.
+
+## Turn limits
+
+A turn is bounded on every axis, so a slow provider, a looping model or a huge
+tool result cannot hold a user's lock or run up cost
+(`packages/infrastructure/src/messaging/turn-limits.ts`):
+
+| Limit | Value | Why |
+|---|---|---|
+| Tool rounds | 10 | `MAX_STEPS`, a read plus a handful of actions |
+| Turn deadline | 45 s | one `AbortSignal` for the run, its corrective retry and the closing call; under the 60 s turn lock |
+| Media call deadline | 30 s | transcription and image reading |
+| Output tokens per call | 8192 | a runaway bound; reasoning tokens count |
+| Provider retries | 1 | the SDK default of 2 does not fit the deadline |
+| One string in a tool result | 2000 chars | a synced event description can be any length |
+| One tool result | 60,000 chars | past it the model is told to narrow the request |
+| Inbound text | 4000 chars | same on WhatsApp and in-app |
+
+A turn that hits the deadline throws; both message use cases already refund the
+credit and release the lock on any failure. Webhook bodies are parsed with Zod
+after the signature check: the signature proves the sender, not the shape.

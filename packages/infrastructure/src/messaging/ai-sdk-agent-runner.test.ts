@@ -888,6 +888,69 @@ describe('collectToolNames', () => {
   })
 })
 
+describe('turn limits', () => {
+  it('bounds every model call of the turn with one deadline', async () => {
+    generateTextMock.mockReset()
+    generateTextMock
+      .mockResolvedValueOnce({
+        text: '',
+        steps: [
+          { toolResults: [{ toolName: 'getToday', input: {}, output: {} }] },
+        ],
+      } as never)
+      .mockResolvedValueOnce({ text: 'Nada para hoje.' } as never)
+
+    await new AiSdkAgentRunner('flash', 'pro', spyTools()).run({
+      userId: USER_ID,
+      message: 'o que tem hoje?',
+      history: [],
+    })
+
+    const [first, closing] = generateTextMock.mock.calls.map(([call]) => call)
+    expect(first!.abortSignal).toBeInstanceOf(AbortSignal)
+    expect(closing!.abortSignal).toBe(first!.abortSignal)
+    expect(first).toMatchObject({ maxOutputTokens: 8192, maxRetries: 1 })
+    expect(closing).toMatchObject({ maxOutputTokens: 8192, maxRetries: 1 })
+  })
+
+  it('lets a timed-out call reach the caller, which refunds the credit', async () => {
+    generateTextMock.mockReset()
+    generateTextMock.mockRejectedValue(
+      new DOMException('The operation timed out.', 'TimeoutError'),
+    )
+
+    await expect(
+      new AiSdkAgentRunner('flash', 'pro', spyTools()).run({
+        userId: USER_ID,
+        message: 'oi',
+        history: [],
+      }),
+    ).rejects.toThrow('timed out')
+  })
+
+  it('caps an oversized tool result before the model reads it', async () => {
+    const tools = spyTools({
+      getAgenda: vi.fn().mockResolvedValue({
+        events: [{ id: 'e1', description: 'z'.repeat(5000) }],
+      }),
+    })
+    await new AiSdkAgentRunner('flash', 'pro', tools).run({
+      userId: USER_ID,
+      message: 'agenda',
+      history: [],
+    })
+    const getAgenda = genCall().tools?.getAgenda as unknown as {
+      execute: (input: unknown, options: unknown) => Promise<unknown>
+    }
+
+    const result = (await getAgenda.execute({}, {})) as {
+      events: Array<{ description: string }>
+    }
+
+    expect(result.events[0]!.description).toHaveLength(2003)
+  })
+})
+
 describe('confirmation of destructive tools', () => {
   const TASK = { taskId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301' }
   const ASKED = { done: false, needsConfirmation: true }

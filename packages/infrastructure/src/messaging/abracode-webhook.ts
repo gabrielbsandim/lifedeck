@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { clipInboundText } from '@/messaging/turn-limits'
 import type { ParsedWhatsappMessage } from '@/messaging/whatsapp-webhook'
 
 // Abracode delivers a normalized envelope `{ type, data }` and signs the raw body
@@ -5,33 +7,33 @@ import type { ParsedWhatsappMessage } from '@/messaging/whatsapp-webhook'
 // identical to Meta's, so the route reuses `verifyWhatsAppSignature` with the
 // Abracode webhook secret; only this inbound-message parser is provider-specific.
 
-type AbracodeInboundData = {
-  from?: string
-  messageId?: string
-  messageType?: string
-  text?: string | null
-  media?: { id?: string } | null
-  buttonReply?: { id?: string; title?: string } | null
-}
+const reference = z
+  .object({ id: z.string().optional(), title: z.string().optional() })
+  .nullish()
 
-type AbracodeWebhookBody = {
-  type?: string
-  data?: AbracodeInboundData
-}
+const bodySchema = z.object({
+  type: z.literal('message.received'),
+  data: z.object({
+    from: z.string().min(1),
+    messageId: z.string().min(1),
+    messageType: z.string().optional(),
+    text: z.string().nullish(),
+    media: reference,
+    buttonReply: reference,
+  }),
+})
 
 export function parseAbracodeInbound(
   payload: unknown,
 ): ParsedWhatsappMessage[] {
-  const body = payload as AbracodeWebhookBody
-  if (body.type !== 'message.received' || !body.data) {
+  const body = bodySchema.safeParse(payload)
+  if (!body.success) {
     return []
   }
-  const { from, messageId, messageType, text, media, buttonReply } = body.data
-  if (!from || !messageId) {
-    return []
-  }
+  const { from, messageId, messageType, text, media, buttonReply } =
+    body.data.data
   if (messageType === 'text' && text) {
-    return [{ from, messageId, kind: 'text', text }]
+    return [{ from, messageId, kind: 'text', text: clipInboundText(text) }]
   }
   if (messageType === 'audio' && media?.id) {
     return [{ from, messageId, kind: 'audio', mediaId: media.id }]

@@ -112,4 +112,42 @@ describe('parseAbracodeInbound', () => {
     ).toEqual([])
     expect(parseAbracodeInbound({ type: 'message.received' })).toEqual([])
   })
+
+  it('refuses a body whose fields are not the types it reads', () => {
+    expect(parseAbracodeInbound(null)).toEqual([])
+    expect(parseAbracodeInbound('message.received')).toEqual([])
+    expect(
+      parseAbracodeInbound(
+        received({
+          from: { $ne: '' },
+          messageId: 'wamid.6',
+          messageType: 'text',
+          text: 'oi',
+        }),
+      ),
+    ).toEqual([])
+    expect(
+      parseAbracodeInbound(
+        received({
+          from: '551199',
+          messageId: 'wamid.7',
+          messageType: 'text',
+          text: ['oi'],
+        }),
+      ),
+    ).toEqual([])
+  })
+
+  it('cuts a text at the in-app limit', () => {
+    const [message] = parseAbracodeInbound(
+      received({
+        from: '551199',
+        messageId: 'wamid.8',
+        messageType: 'text',
+        text: 'a'.repeat(5000),
+      }),
+    )
+    expect(message).toMatchObject({ kind: 'text' })
+    expect((message as { text: string }).text).toHaveLength(4000)
+  })
 })

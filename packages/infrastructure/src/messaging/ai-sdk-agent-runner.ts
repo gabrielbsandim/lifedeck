@@ -13,6 +13,12 @@ import {
   unfence,
   wrapTools,
 } from '@/messaging/untrusted-text'
+import {
+  MAX_MODEL_RETRIES,
+  MAX_OUTPUT_TOKENS,
+  TURN_DEADLINE_MS,
+  capToolResult,
+} from '@/messaging/turn-limits'
 import type { Entitlement } from '@lifedeck/domain'
 import {
   InMemoryPendingActionStore,
@@ -1047,12 +1053,15 @@ export class AiSdkAgentRunner implements AgentRunner {
     // One id per run, so the claim-correction retry below is the same turn
     // and cannot confirm what the first attempt proposed.
     const turn = { userId: input.userId, turnId: randomUUID() }
+    const gated = gateTools(
+      this.toolsFor(input.userId),
+      input.entitlements ?? [],
+      TOOL_ENTITLEMENTS,
+      this.disabled,
+    )
     const fenced = fenceToolOutputs(
-      gateTools(
-        this.toolsFor(input.userId),
-        input.entitlements ?? [],
-        TOOL_ENTITLEMENTS,
-        this.disabled,
+      wrapTools(gated, async (_name, args, run, options) =>
+        capToolResult(await run(args, options)),
       ),
     )
     const tools = wrapTools(fenced, (name, args, run, options) => {
@@ -1060,6 +1069,13 @@ export class AiSdkAgentRunner implements AgentRunner {
       return this.confirmed(turn, name, clean, async () => run(clean, options))
     })
     const system = await this.systemPromptFor(input.userId, tools)
+    // One deadline for the whole turn, the corrective retry and the closing
+    // call included: past it the caller refunds the credit and frees the lock.
+    const limits = {
+      abortSignal: AbortSignal.timeout(TURN_DEADLINE_MS),
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      maxRetries: MAX_MODEL_RETRIES,
+    }
     const run = (systemPrompt: string) =>
       generateText({
         model,
@@ -1067,6 +1083,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         messages,
         tools,
         providerOptions,
+        ...limits,
         // A turn that handles two reported activities can legitimately take a
         // read, two actions and the closing sentence; five steps cut those off
         // halfway, leaving the work half done.
@@ -1089,6 +1106,7 @@ export class AiSdkAgentRunner implements AgentRunner {
         tools,
         providerOptions,
         toolChoice: 'none',
+        ...limits,
       })
       return stripMarks(closing.text)
     }
