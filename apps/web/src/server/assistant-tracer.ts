@@ -1,6 +1,12 @@
+import { after } from 'next/server'
 import * as Sentry from '@sentry/nextjs'
 import type { AgentSpan, AgentTracer } from '@lifedeck/application'
+import {
+  createOtlpAgentTracer,
+  parseOtlpHeaders,
+} from '@lifedeck/infrastructure'
 import { log } from '@/server/api/logger'
+import { appConfig } from '@/server/config'
 
 const OPERATION = { step: 'gen_ai.chat', tool: 'gen_ai.execute_tool' } as const
 
@@ -27,4 +33,42 @@ export const assistantTracer: AgentTracer = {
       },
     }).end(span.startedAt.getTime() + span.latencyMs)
   },
+}
+
+// A turn outside a request (a script, an eval) has no response to outlive, and
+// after() refuses to run there.
+function keepAlive(task: Promise<void>): void {
+  try {
+    after(task)
+  } catch {
+    void task
+  }
+}
+
+// Every span, not the sampled tenth, also goes to the OpenTelemetry collector
+// when one is configured.
+export function buildAssistantTracer(): AgentTracer {
+  const { otel, release } = appConfig()
+  if (!otel.endpoint) {
+    return assistantTracer
+  }
+  const exported = createOtlpAgentTracer(
+    {
+      endpoint: otel.endpoint,
+      headers: parseOtlpHeaders(otel.headers),
+      serviceName: otel.serviceName,
+      serviceVersion: release,
+    },
+    {
+      defer: keepAlive,
+      onError: error =>
+        log('warn', 'assistant span export failed', { error: String(error) }),
+    },
+  )
+  return {
+    span(span: AgentSpan): void {
+      assistantTracer.span(span)
+      exported.span(span)
+    },
+  }
 }

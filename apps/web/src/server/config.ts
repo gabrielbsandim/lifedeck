@@ -23,6 +23,9 @@ const schema = z.object({
   BOOKING_LINK_SECRET: text,
   APP_URL: text,
   SENTRY_DSN: text,
+  OTEL_EXPORTER_OTLP_ENDPOINT: text,
+  OTEL_EXPORTER_OTLP_HEADERS: text,
+  OTEL_SERVICE_NAME: text,
   UPSTASH_REDIS_REST_URL: text,
   UPSTASH_REDIS_REST_TOKEN: text,
   FEATURES_V2: flag,
@@ -99,6 +102,12 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
     release: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
     appUrl: env.APP_URL,
     sentryDsn: env.SENTRY_DSN,
+    // Assistant spans go to this collector as well when the endpoint is set.
+    otel: {
+      endpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT,
+      headers: env.OTEL_EXPORTER_OTLP_HEADERS,
+      serviceName: env.OTEL_SERVICE_NAME ?? 'lifedeck-web',
+    },
     auth: { secret: env.AUTH_SECRET },
     redis: {
       url: env.UPSTASH_REDIS_REST_URL,
