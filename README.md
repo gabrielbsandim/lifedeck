@@ -5,12 +5,14 @@
 [![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg?logo=expo&logoColor=white)](https://expo.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-2D3748.svg?logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Coverage Gate](https://img.shields.io/badge/Coverage%20Gate-95%25-brightgreen.svg)]()
+[![Coverage Gate](https://img.shields.io/badge/Coverage%20Gate-95%25-brightgreen.svg)](./docs/testing.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 **A shareable, multilingual task and checklist platform engineered with strict Clean Architecture.**
 
-Lifedeck combines daily productivity planning with standalone shareable checklists, time-zone aware streak analytics, AI-assisted checklist generation, and a fully versioned, white-label OpenAPI REST API.
+Lifedeck combines daily planning, shareable checklists, habits, a calendar, a booking page and an AI assistant that acts on all of it, in the app and on WhatsApp. Web, mobile and a versioned REST API share the same use cases.
+
+**Live:** [www.lifedeck.com.br](https://www.lifedeck.com.br)
 
 ---
 
@@ -18,10 +20,10 @@ Lifedeck combines daily productivity planning with standalone shareable checklis
 
 - **Frictionless Guest Onboarding:** Start organizing immediately by entering a name. Upgrade to a permanent account anytime (Email/Password with code verification or Google OAuth) without losing state.
 - **Time-Zone & Civil Day Aware:** Daily boards, morning digests, and streak counters strictly honor the user's local civil day, auto-detected from the browser and manually overridable.
-- **AI Assistant:** Chat in the app or on WhatsApp to create and complete tasks, lists and habits in natural language; `POST /api/v1/lists/generate` turns a description into a structured checklist.
+- **AI Assistant:** Chat in the app or on WhatsApp to create and complete tasks, lists and habits in natural language. Third-party text is fenced before the model reads it, destructive tools need a confirmation the server enforces, every turn is bounded in time and tokens, and three eval suites run against real models ([results](./docs/assistant-evals.md)).
 - **Sharing & Collaboration:** Invite team members with granular permissions or publish read-only public links; shared boards refresh every 10 seconds while open.
-- **White-Label REST API (`/api/v1`):** Complete OpenAPI 3.1 specification rendered with Scalar, designed for headless embedding and third-party integrations.
-- **Trilingual Localization:** First-class support for English, Portuguese, and Spanish, negotiated automatically via `Accept-Language` headers with zero client bundle overhead.
+- **White-Label REST API (`/api/v1`):** an OpenAPI 3.1 document rendered with Scalar for the public surface (tasks, lists, habits, sharing, API keys). It covers 50 of the 112 route paths; the app-only routes (assistant, booking, billing, calendar) are not in it yet.
+- **Six Locales:** English, Portuguese, Spanish, French, German and Italian, negotiated via `Accept-Language`, with a parity test that fails when a key is missing in any of them.
 - **Cross-Platform Parity:** Web client (Next.js 16) and mobile client (Expo SDK 57 / React Native) consuming the same domain use cases and API contracts.
 
 ---
@@ -37,16 +39,33 @@ lifedeck/
 │   └── mobile/                # Expo SDK 57 / React Native 0.86: Thin client consuming /api/v1
 ├── packages/
 │   ├── domain/                # Pure entities, value objects, domain errors (0 external dependencies)
-│   ├── application/           # Use cases, ports (interfaces), Zod DTOs, in-memory test fakes
-│   ├── infrastructure/        # Prisma 6 repositories, Neon Postgres, Resend email adapters
+│   ├── application/           # Use cases, ports (interfaces), Zod DTOs; test fakes under /testing
+│   ├── infrastructure/        # Prisma 6 repositories, Redis, AI SDK runner and evals, email, WhatsApp
 │   ├── client/                # Shared typed API transport & request/response contracts
 │   ├── ui/                    # Shared design system (React 19 + Tailwind CSS 4 + Framer Motion)
-│   ├── i18n/                  # Typed SSR message catalogs (en, pt, es) and detection logic
+│   ├── i18n/                  # Typed SSR message catalogs (en, pt, es, fr, de, it) and detection logic
 │   └── config/                # Shared tsconfig, ESLint, Prettier, and Vitest presets
 └── docs/                      # In-depth architectural, API, and deployment documentation
 ```
 
-> **Dependency Inversion:** `domain ← application ← infrastructure ← apps/web`. The `domain` layer has zero framework or database dependencies. The mobile client reuses `domain`, `application` types, and `i18n` directly.
+```mermaid
+flowchart TD
+  web["apps/web<br/>UI, REST API, composition root"]
+  mobile["apps/mobile<br/>Expo client of /api/v1"]
+  infra["packages/infrastructure<br/>Prisma, Redis, AI SDK, email, WhatsApp"]
+  app["packages/application<br/>use cases, ports, DTOs"]
+  domain["packages/domain<br/>entities, value objects"]
+  client["packages/client<br/>typed API transport"]
+  web --> infra
+  web --> app
+  web --> client
+  mobile --> client
+  mobile --> app
+  infra --> app
+  app --> domain
+```
+
+> **Dependency Inversion:** `domain ← application ← infrastructure ← apps/web`. The `domain` layer has zero framework or database dependencies. Lint enforces it: the domain may import only itself, the application only the domain and `zod`, and the web app reaches adapters only through `src/server` ([rules](./packages/config/eslint/boundaries.mjs)).
 
 ---
 
@@ -60,7 +79,8 @@ lifedeck/
 | **Persistence** | Prisma 6 + Neon Serverless PostgreSQL |
 | **Email** | Resend with typed transactional templates |
 | **Mobile Client** | Expo SDK 57, React Native 0.86, Expo Router, NativeWind |
-| **Testing & Quality** | Vitest + Testing Library (**95% coverage CI gate**), pnpm workspaces, Turborepo |
+| **AI** | Vercel AI SDK, OpenAI and Google Gemini, model evals with real calls |
+| **Testing & Quality** | Vitest + Testing Library (**95% coverage CI gate** over domain, application and the listed adapters), Postgres integration tests, Playwright e2e |
 | **Hosting** | Vercel (Web & API), Neon (Database) |
 
 ---
@@ -115,15 +135,16 @@ pnpm check             # Full CI parity check (lint + typecheck + format + cover
 
 ## Documentation Index
 
-- [Architecture & Layers](./docs/architecture.md)
-- [Configuration & Environment](./docs/configuration.md)
+- [Getting Started](./docs/getting-started.md) and [Configuration & Environment](./docs/configuration.md)
+- [Architecture & Layers](./docs/architecture.md) and the [decision records](./docs/decisions/)
+- [Known Limitations](./docs/known-limitations.md)
 - [API Reference & OpenAPI](./docs/api.md)
-- [Security Model](./docs/security.md)
+- [Authentication](./docs/auth.md) and [Security Model](./docs/security.md)
 - [Testing Philosophy & Fakes](./docs/testing.md)
-- [Design System Tokens](./docs/design-system.md)
-- [AI List Generation](./docs/ai-generation.md)
-- [Mobile Architecture](./docs/mobile.md)
-- [Internationalization (i18n)](./docs/i18n.md)
+- Assistant: [in-app chat and guards](./docs/assistant-chat.md), [WhatsApp](./docs/whatsapp.md), [eval results](./docs/assistant-evals.md), [AI list generation](./docs/ai-generation.md)
+- Product areas: [billing](./docs/billing.md), [calendar](./docs/calendar.md), [recurrence](./docs/recurrence.md), [booking](./docs/booking.md)
+- [Design System Tokens](./docs/design-system.md) and [Internationalization](./docs/i18n.md)
+- [Mobile Architecture](./docs/mobile.md) and [Mobile Release](./docs/mobile-release.md)
 - [Contributing Guide](./CONTRIBUTING.md)
 
 ---

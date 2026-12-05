@@ -31,8 +31,26 @@ Coverage measures logic, not wiring. The following are intentionally excluded:
 - Barrel files (`index.ts`) and pure type files.
 - Static data (translation catalogs).
 - I/O adapters that require a live database or network (`PrismaTaskRepository`,
-  `ResendEmailSender`, `prisma-client`) - these are covered by integration tests.
+  `ResendEmailSender`, `prisma-client`).
 - The composition root (`container.ts`) and the OpenAPI document.
+
+### What the 95% does and does not cover
+
+The gate is per package and applies to the files each `vitest.config.ts`
+includes. Read it as "95% of the logic", not "95% of the repository":
+
+- `domain` and `application`: everything.
+- `infrastructure`: everything except 40 adapter files listed by name in its
+  config (Prisma repositories and thin provider clients).
+- `apps/web`: `src/lib`, `src/server` and 38 of the 112 route files. The other
+  74 routes and every React component are outside the gate; 6 of 72 components
+  have a test.
+
+Outside the gate, three other nets exist: 6 integration suites against a real
+Postgres (`pnpm --filter @lifedeck/infrastructure test:integration`), the
+Playwright e2e suite (`pnpm --filter @lifedeck/web test:e2e`), both in CI, and
+the assistant evals against real models, which run on demand and nightly
+([assistant-evals.md](./assistant-evals.md)).
 
 ## Layer-by-layer
 
@@ -40,7 +58,7 @@ Coverage measures logic, not wiring. The following are intentionally excluded:
 | -------------- | ----------------------------- | -------------------------------------- |
 | domain         | Pure unit                     | No mocks needed.                       |
 | application    | Unit with in-memory ports     | Fakes injected through the factory.    |
-| infrastructure | Unit (mappers) + integration  | Mappers unit-tested; DB adapters later.|
+| infrastructure | Unit (mappers) + integration  | Mappers unit-tested; 6 Postgres suites.|
 | ui             | Component (Testing Library)   | Behavior and accessibility roles.      |
 | web            | Unit (server helpers)         | Route logic lives in `src/server`.     |
 

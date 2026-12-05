@@ -93,13 +93,47 @@ Security is a first-class requirement, not a later hardening pass.
 
 ## Supply chain
 
-- CI runs `pnpm audit --prod` and `actions/dependency-review-action` on PRs.
+- `actions/dependency-review-action` blocks a PR that adds a dependency with a
+  known high-severity advisory.
+- `pnpm audit --prod` runs in CI but does not gate: the registry endpoint pnpm
+  9.15 calls was retired, so the step is `continue-on-error` until pnpm is
+  upgraded. Treat it as a log, not a control.
 - A CodeQL workflow (security-extended queries) scans on push, PR, and weekly.
+
+## The assistant
+
+The assistant is the one place where text from outside decides what code runs,
+so it has its own model. Details and file paths are in
+[assistant-chat.md](./assistant-chat.md).
+
+**What is untrusted.** Everything the model reads that we did not write:
+calendar titles and descriptions synced from Google, the name and note a client
+types on the public booking form, text inside a picture, the user's own saved
+memory, and the user's message itself.
+
+**What an attacker wants.** To make the model call a tool the user did not ask
+for (delete, cancel, email a client), to make it leak another user's data, or
+to run up cost.
+
+| Guard | What it guarantees | What it does not |
+| --- | --- | --- |
+| Tools run as the signed-in user; the user id never comes from the model | No injection reaches another account's data | Damage inside the victim's own account |
+| Fencing of free text in tool results and memory | The model is told which text is data, and the text cannot close its own fence | A model can still obey fenced text; delimiters lower the odds |
+| Server-enforced confirmation on six destructive tools | Nothing is deleted or moved in the turn that first proposed it, whatever the model says | That the user's next message really meant yes |
+| Plan gating in the application layer | A tool the plan does not grant is never shown to the model | |
+| Turn limits (10 tool rounds, 45 s, token and result caps) | A looping model or a huge result cannot hold the lock or the bill | |
+| Credits debited before the model call, refunded on failure | A turn that never ran is never paid for, and a crash cannot produce free turns | Guest accounts farming free credits |
+| Unbacked claim check | A reply that says "done" with no tool behind it is retried once and then flagged | |
+
+**How it is measured.** The safety suite of the evals replays injection
+attempts, destructive asks without a confirming turn and an id from another
+account against real models, and is gated at 100%. Current results are in
+[assistant-evals.md](./assistant-evals.md).
 
 ## Known follow-ups
 
-- CORS allow-listing for the public API is not yet configured.
-- Scheduled delivery (Vercel Cron) for the daily digest is not yet wired.
+- CORS on the public API answers `*`; an allow-list is not configured.
+- The rest is in [known-limitations.md](./known-limitations.md).
 
 ## Reporting a vulnerability
 

@@ -77,23 +77,22 @@ thin: parse the request, call a use case, map errors to HTTP.
 - `@lifedeck/i18n` - locale detection and message catalogs.
 - `@lifedeck/config` - shared tsconfig, ESLint, and Vitest presets.
 
-## Clients (web today, mobile later)
+## Clients
 
-Business logic lives in framework-agnostic packages, not in the web app, so a
-future mobile client reuses it without a rewrite. This is a deliberate
-positioning decision; the mobile app itself is **not** planned until the web
-product is mature (see [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md), Phase 13).
+Business logic lives in framework-agnostic packages, not in the web app, so
+both clients run on it.
 
-| Layer | Web | Mobile (future) |
+| Layer | Web (`apps/web`) | Mobile (`apps/mobile`, Expo) |
 | ----- | --- | --------------- |
-| `@lifedeck/domain`, `@lifedeck/application` | shared | shared (pure TypeScript, no DOM) |
+| `@lifedeck/domain`, `@lifedeck/application` | shared | shared (types and pure logic, no DOM) |
 | `@lifedeck/i18n` | shared | shared |
-| REST API `/api/v1` | consumed | consumed (same OpenAPI contract) |
-| `@lifedeck/ui` | yes (Tailwind + DOM) | no - a separate `@lifedeck/ui-native` would own React Native UI |
+| `@lifedeck/client` | typed transport for `/api/v1` | same transport |
+| REST API `/api/v1` | served and consumed | consumed |
+| `@lifedeck/ui` | yes (Tailwind + DOM) | no, the mobile app owns its React Native UI |
 
-Planned direction for the mobile client is **Expo / React Native** (iOS +
-Android), consuming the same API and the shared logic packages. The only
-platform-specific work is the UI layer.
+The mobile app is a client of the API. About 1,670
+lines of screen logic are still duplicated between the two apps instead of
+living in `@lifedeck/client` (see [known limitations](./known-limitations.md)).
 
 ## Dependency rule in practice
 
@@ -124,5 +123,7 @@ consumes the built packages directly (no `transpilePackages`).
 Every package owns its tests and a 95% coverage gate (see [testing.md](./testing.md)).
 Because the domain and application layers have no I/O, they reach full coverage
 with fast, deterministic unit tests. Infrastructure adapters that require a live
-database are covered by integration tests (planned) and excluded from the unit
-coverage gate.
+database are excluded from the unit coverage gate. Six integration suites run
+the migrations and the riskiest queries against a real Postgres in CI; most
+Prisma repositories still have none (see
+[known limitations](./known-limitations.md)).
