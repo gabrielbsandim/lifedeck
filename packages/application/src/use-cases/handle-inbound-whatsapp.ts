@@ -9,6 +9,7 @@ import {
 } from '@lifedeck/domain'
 import {
   MediaUnderstandingUnavailableError,
+  ModelRateLimitedError,
   QuotaExceededError,
 } from '@/errors/use-case-error'
 import type { Clock } from '@/ports/clock'
@@ -239,20 +240,6 @@ function wantsProModel(granted: readonly string[], text: string): boolean {
   return text.trim().split(/\s+/).filter(Boolean).length >= PRO_WORD_THRESHOLD
 }
 
-/** True when the model call failed on a provider rate limit / quota, not a bug. */
-function isRateLimitError(error: unknown): boolean {
-  const message = (
-    error instanceof Error ? error.message : String(error)
-  ).toLowerCase()
-  return (
-    message.includes('quota') ||
-    message.includes('rate limit') ||
-    message.includes('rate-limit') ||
-    message.includes('too many requests') ||
-    message.includes('429')
-  )
-}
-
 type Dependencies = {
   channelIdentities: ChannelIdentityRepository
   users: UserRepository
@@ -464,7 +451,7 @@ export function makeHandleInboundWhatsApp({
         } catch (directError) {
           // A rate limit would only recur on a second call, so let it surface
           // rather than doubling the load with a fallback.
-          if (isRateLimitError(directError)) {
+          if (directError instanceof ModelRateLimitedError) {
             throw directError
           }
           // Otherwise fall back to transcribing the same audio and running it as
@@ -515,7 +502,7 @@ export function makeHandleInboundWhatsApp({
       }
       // A model rate limit is transient and self-inflicted by rapid messaging;
       // tell the user to slow down instead of implying a real failure.
-      if (isRateLimitError(error)) {
+      if (error instanceof ModelRateLimitedError) {
         logger.warn('whatsapp_assistant_rate_limited', { userId })
         await messaging.sendText(message.from, copy.assistantBusy)
         return { action: 'error' }

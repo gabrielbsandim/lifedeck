@@ -159,6 +159,7 @@ Use cases raise an `ApplicationError` (or a domain `DomainError`) carrying a
 | 422  | `VALIDATION_ERROR`     | Request payload failed validation.              |
 | 422  | `UNSUPPORTED_ACCOUNT`  | The provider account cannot host calls.         |
 | 429  | `QUOTA_EXCEEDED`       | AI usage limit reached; `details` has the window. |
+| 429  | `MODEL_RATE_LIMITED`   | The model provider is rate limiting; retry.     |
 | 429  | `RATE_LIMITED`         | Too many requests.                              |
 | 502  | `MODEL_OUTPUT_INVALID` | The model answered with something unusable.     |
 | 503  | `MEDIA_UNAVAILABLE`    | No model is configured for audio or images.     |
