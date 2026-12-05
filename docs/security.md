@@ -99,6 +99,13 @@ Security is a first-class requirement, not a later hardening pass.
   9.15 calls was retired, so the step is `continue-on-error` until pnpm is
   upgraded. Treat it as a log, not a control.
 - A CodeQL workflow (security-extended queries) scans on push, PR, and weekly.
+- gitleaks scans the commits of every push and pull request for secrets.
+- Third-party actions are pinned to a commit, not a tag, and Dependabot
+  proposes the updates. Workflows run with a read-only token unless a job asks
+  for more.
+- Production migrations run from CI on `main`, after every check is green and
+  before the deploy. A pull request fails when `schema.prisma` describes
+  something no migration creates.
 
 ## The assistant
 

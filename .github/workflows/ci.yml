@@ -9,9 +9,14 @@ on:
   # pull request opened with GITHUB_TOKEN starts no workflow.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run. On main the run is left to
+# finish: cancelling it could stop a migration or a deploy halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -21,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 9.15.0
 
@@ -71,6 +76,23 @@ jobs:
       - name: Dependency review
         uses: actions/dependency-review-action@v4
 
+  secrets:
+    # A manual run has no commit range and would scan the whole history.
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan the pushed commits for secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+
   integration:
     runs-on: ubuntu-latest
     services:
@@ -93,7 +115,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 9.15.0
 
@@ -109,6 +131,14 @@ jobs:
       # that db push never creates.
       - name: Apply migrations to the test database
         run: pnpm --filter @lifedeck/infrastructure run db:deploy
+
+      # Exit code 2 means schema.prisma describes something no migration creates.
+      - name: Check the schema against the migrations
+        run: >-
+          pnpm --filter @lifedeck/infrastructure exec prisma migrate diff
+          --from-url "$DATABASE_URL"
+          --to-schema-datamodel prisma/schema.prisma
+          --exit-code
 
       - name: Build workspace packages
         run: pnpm --filter @lifedeck/domain --filter @lifedeck/application run build
@@ -142,7 +172,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 9.15.0
 
@@ -168,8 +198,16 @@ jobs:
       - name: E2E tests
         run: pnpm --filter @lifedeck/web run test:e2e
 
-  deploy:
+  # The schema changes only after the code that needs it passed every check,
+  # and before that code is deployed.
+  migrate:
     needs: [verify, integration, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/migrate.yml
+    secrets: inherit
+
+  deploy:
+    needs: [migrate]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:

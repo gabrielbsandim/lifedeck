@@ -191,6 +191,7 @@ model Task {
   @@unique([listId, recurringTaskId])
   @@index([listId])
   @@index([recurringTaskId])
+  @@index([assigneeId])
   @@map("tasks")
 }
 
@@ -277,6 +278,7 @@ model ListMember {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([listId, userId])
+  @@index([userId])
   @@map("list_members")
 }
 
@@ -541,6 +543,7 @@ model BookingService {
   bookings Booking[]
 
   @@index([pageId, position])
+  @@index([ownerId])
   @@map("booking_services")
 }
 
@@ -622,5 +625,6 @@ model Booking {
   @@index([clientId])
   @@index([calendarEventId])
   @@index([seriesId])
+  @@index([serviceId])
   @@map("bookings")
 }

@@ -7,8 +7,8 @@ rule: do step 7 (the flags) only after steps 1 to 5 are set, so no pillar goes
 live without its credentials.
 
 ## 0. Migrations
-All migrations apply automatically on push to `main` (the `migrate.yml`
-workflow). The current tree runs through `19_subscription_cancel`. Confirm in the
+All migrations apply automatically on push to `main`: CI calls `migrate.yml`
+once every check is green, then deploys. The current tree runs through `19_subscription_cancel`. Confirm in the
 Neon console that these tables exist: `subscriptions`, `usage_events`,
 `calendar_events`, `calendar_connections`, `channel_identities`,
 `scheduled_jobs`, plus the later columns from `16`-`19`.
