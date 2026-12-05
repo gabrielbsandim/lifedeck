@@ -72,10 +72,11 @@ left for a reason; none is a surprise.
   provider. Each differs where the platform does (cookie or stored token, push
   registration, reading a stream). The 15 data hooks and the calendar, booking
   and price helpers both apps used to copy now live in `@lifedeck/client`.
-- **Not every route is on the shared wrapper.** 80 of 113 route files go
+- **Not every route is on the shared wrapper.** 80 of 114 route files go
   through `route()`, each group moved behind its own route tests. The rest are
   sign-in and the other routes that run before a session exists, OAuth
-  redirects, webhooks, cron and the public booking pages. The four OAuth
+  redirects, webhooks, cron, the operator's read of the webhook counts and the
+  public booking pages. The four OAuth
   redirects of a signed-in person share one guard, `browserCaller`, which
   sends a browser to a page instead of answering JSON; the two sign-in
   callbacks read the session themselves, to turn a guest into the account
@@ -111,11 +112,13 @@ left for a reason; none is a surprise.
 
 ## Billing
 
-- **Rejected billing webhooks are counted, with no screen for the count.** A
-  bad signature answers 401, adds one to a per provider, per day counter in
-  Redis (kept eight days) and raises a Sentry issue carrying that count, at
-  most one per provider every ten minutes per instance. Nothing asks the
-  provider whether it has paused its queue.
+- **Rejected billing webhooks are counted, and read with a secret, not on a
+  screen.** A bad signature answers 401, adds one to a per provider, per day
+  counter in Redis (kept eight days) and raises a Sentry issue carrying that
+  count, at most one per provider every ten minutes per instance.
+  `GET /api/v1/internal/webhook-rejections` returns the eight days of both
+  providers to a caller with `CRON_SECRET`; there is no admin role to put a
+  screen behind. Nothing asks the provider whether it has paused its queue.
 
 ## Testing
 
@@ -124,9 +127,9 @@ left for a reason; none is a surprise.
   components and the 30 pages are outside it; the components sit
   at about 11% line coverage and are exercised by the e2e suite. One route
   file, `auth/native`, is outside too. See [testing.md](./testing.md).
-- **The OpenAPI document covers only what an API key can call.** 60 of 113
-  route files are in it. The other 53 (session only, sign-in, OAuth redirects,
-  webhooks, cron) are named with their reason in `openapi-inventory.test.ts`,
+- **The OpenAPI document covers only what an API key can call.** 60 of 114
+  route files are in it. The other 54 (session only, sign-in, OAuth redirects,
+  webhooks, cron, the operator's read) are named with their reason in `openapi-inventory.test.ts`,
   which fails when a route is in neither place.
 - **`pnpm audit` gates on high and critical only**, with two advisories
   ignored for a written reason. See [security.md](./security.md).
