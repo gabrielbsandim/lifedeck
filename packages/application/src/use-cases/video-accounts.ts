@@ -8,6 +8,7 @@ import type { VideoConnectionView } from '@/dtos/video-connection-dto'
 import { NotFoundError } from '@/errors/use-case-error'
 import type { Clock } from '@/ports/clock'
 import type { IdGenerator } from '@/ports/id-generator'
+import type { Logger } from '@/ports/logger'
 import type { VideoConnectionRepository } from '@/ports/video-connection-repository'
 import type { VideoMeetingProviderRegistry } from '@/ports/video-meeting-provider'
 
@@ -16,6 +17,7 @@ type Dependencies = {
   videoProviders: VideoMeetingProviderRegistry
   ids: IdGenerator
   clock: Clock
+  logger: Logger
 }
 
 export function makeVideoAccounts({
@@ -23,6 +25,7 @@ export function makeVideoAccounts({
   videoProviders,
   ids,
   clock,
+  logger,
 }: Dependencies) {
   function providerOf(name: VideoProviderName, ownerId?: string) {
     const provider = videoProviders.get(name, ownerId)
@@ -87,6 +90,32 @@ export function makeVideoAccounts({
       throw new NotFoundError('Video connection')
     }
     await videoConnections.delete(existing.id)
+    await revokeGrant(existing, ownerId)
+  }
+
+  // The grant belongs to the provider account, so it stays while another
+  // connection is on the same one.
+  async function revokeGrant(
+    connection: VideoConnection,
+    ownerId: string,
+  ): Promise<void> {
+    try {
+      const shared = await videoConnections.findByExternalAccount(
+        connection.provider,
+        connection.externalAccountId,
+      )
+      if (shared) {
+        return
+      }
+      await videoProviders
+        .get(connection.provider, ownerId)
+        ?.revokeGrant?.(connection.refreshToken)
+    } catch (error) {
+      logger.warn('provider grant not revoked', {
+        provider: connection.provider,
+        error: String(error),
+      })
+    }
   }
 
   async function revoke(
