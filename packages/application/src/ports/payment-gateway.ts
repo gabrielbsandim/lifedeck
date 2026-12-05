@@ -37,6 +37,8 @@ export type SubscriptionEvent = {
 export interface PaymentGateway {
   readonly provider: PaymentProvider
   startCheckout(input: CheckoutInput): Promise<CheckoutSession>
+  // Null for an authentic event the app does not act on. A signature or token
+  // that does not check out throws WebhookSignatureError.
   parseWebhook(
     rawBody: string,
     signature: string | null,

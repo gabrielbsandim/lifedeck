@@ -1,18 +1,19 @@
 import { timingSafeEqual } from 'node:crypto'
 import { httpFetch } from '@/http/http-fetch'
 import { isPlan, type Plan, type SubscriptionStatus } from '@lifedeck/domain'
-import type {
-  CardHolderInfo,
-  CardInput,
-  SubscriptionHandle,
-  CheckoutInput,
-  CheckoutSession,
-  LocalCustomerInput,
-  LocalPaymentGateway,
-  LocalSubscriptionInput,
-  PaymentInterval,
-  PixCharge,
-  SubscriptionEvent,
+import {
+  WebhookSignatureError,
+  type CardHolderInfo,
+  type CardInput,
+  type SubscriptionHandle,
+  type CheckoutInput,
+  type CheckoutSession,
+  type LocalCustomerInput,
+  type LocalPaymentGateway,
+  type LocalSubscriptionInput,
+  type PaymentInterval,
+  type PixCharge,
+  type SubscriptionEvent,
 } from '@lifedeck/application'
 
 type AsaasConfig = {
@@ -229,7 +230,7 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
   ): Promise<SubscriptionEvent | null> {
     const config = readConfig()
     if (!signature || !tokensMatch(signature, config.webhookToken)) {
-      return null
+      throw new WebhookSignatureError()
     }
 
     const payload = JSON.parse(rawBody) as {

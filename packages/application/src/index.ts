@@ -60,6 +60,7 @@ export {
   SlotTakenError,
   UnsupportedVideoAccountError,
   InvalidIdentityTokenError,
+  WebhookSignatureError,
 } from '@/errors/use-case-error'
 export {
   createTaskSchema,

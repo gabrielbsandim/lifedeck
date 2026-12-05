@@ -109,7 +109,10 @@ providers do not guarantee event ordering.
 - `StripePaymentGateway` (`packages/infrastructure/src/billing/stripe-payment-gateway.ts`):
   a Checkout Session (`mode: subscription`), with `userId` and `plan` carried in the
   subscription metadata. The webhook is verified with an HMAC-SHA256 signature over
-  the raw body. Both webhooks are idempotent.
+  the raw body. Both webhooks are idempotent. A delivery that fails verification
+  is answered `401 UNAUTHORIZED`, so the provider retries and alerts (Asaas pauses
+  the queue after 15 consecutive failures and keeps the events for 14 days). An
+  authentic event the app does not act on is acknowledged with 200.
 
 ## Entitlement resolution
 

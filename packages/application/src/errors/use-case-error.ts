@@ -98,6 +98,16 @@ export class ModelOutputError extends ApplicationError {
   }
 }
 
+// A webhook whose signature or token does not check out. Answered with a 401
+// so the provider retries and alerts, instead of a 200 that drops the event.
+export class WebhookSignatureError extends ApplicationError {
+  readonly code = 'UNAUTHORIZED'
+
+  constructor() {
+    super('The webhook signature is invalid.')
+  }
+}
+
 // The provider refused the call for volume, not for content. Adapters raise it
 // so use cases never have to read a provider's status code or wording.
 export class ModelRateLimitedError extends ApplicationError {

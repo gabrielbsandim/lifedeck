@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AsaasPaymentGateway } from '@/billing/asaas-payment-gateway'
-import type { CheckoutInput } from '@lifedeck/application'
+import {
+  WebhookSignatureError,
+  type CheckoutInput,
+} from '@lifedeck/application'
 
 const BASE = 'https://asaas.test'
 const TOKEN = 'whtok'
@@ -143,11 +146,15 @@ describe('AsaasPaymentGateway', () => {
     const gw = () => new AsaasPaymentGateway()
 
     it('rejects a bad token', async () => {
-      expect(await gw().parseWebhook('{}', 'wrong')).toBeNull()
+      await expect(gw().parseWebhook('{}', 'wrong')).rejects.toBeInstanceOf(
+        WebhookSignatureError,
+      )
     })
 
     it('rejects a missing signature', async () => {
-      expect(await gw().parseWebhook('{}', null)).toBeNull()
+      await expect(gw().parseWebhook('{}', null)).rejects.toBeInstanceOf(
+        WebhookSignatureError,
+      )
     })
 
     it('ignores a payload without a subscription ref', async () => {
