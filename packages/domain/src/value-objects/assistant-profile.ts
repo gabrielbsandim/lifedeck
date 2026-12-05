@@ -129,7 +129,9 @@ function cleanPeople(people: AssistantPerson[]): AssistantPerson[] {
 }
 
 function cleanNote(note: string): string {
-  const trimmed = note.trim()
+  // One line per note: a line break would let a saved note pose as a new
+  // section of the prompt it is later rendered into.
+  const trimmed = note.replace(/\s+/g, ' ').trim()
   if (trimmed === '') {
     throw new ValidationError('A note must not be empty.')
   }
