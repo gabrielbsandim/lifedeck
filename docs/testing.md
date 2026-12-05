@@ -42,9 +42,9 @@ includes. Read it as "95% of the logic", not "95% of the repository":
 - `domain` and `application`: everything.
 - `infrastructure`: everything except 40 adapter files listed by name in its
   config (Prisma repositories and thin provider clients).
-- `apps/web`: `src/lib`, `src/server` and 38 of the 112 route files. The other
-  74 routes and every React component are outside the gate; 6 of 72 components
-  have a test.
+- `apps/web`: `src/lib`, `src/server` and the route files, all but
+  `auth/native`. Every React component and page is outside the gate; 6 of 72
+  components have a test.
 
 Outside the gate, three other nets exist: 6 integration suites against a real
 Postgres (`pnpm --filter @lifedeck/infrastructure test:integration`), the
