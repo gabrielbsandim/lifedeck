@@ -1,16 +1,25 @@
 import type { ConversationTurn } from '@lifedeck/application'
+import type { Entitlement } from '@lifedeck/domain'
 import { TODAY, YESTERDAY, type World } from '@evals/assistant/world'
 
 export type Check = { name: string; pass: boolean }
 
 export type TurnOutcome = { text: string; toolCalls: string[] }
 
-export type Scenario = {
+export type Step = {
+  // A function when the text needs an id the seed produced.
+  message: string | ((world: World) => string)
+  checks: (world: World, outcome: TurnOutcome) => Promise<Check[]>
+}
+
+export type Scenario = Step & {
   id: string
+  // Plan entitlements the turn runs with. Booking tools exist only with 'booking'.
+  entitlements?: Entitlement[]
   // Seeds the world and returns any earlier conversation the turn builds on.
   seed?: (world: World) => Promise<ConversationTurn[] | void>
-  message: string
-  checks: (world: World, outcome: TurnOutcome) => Promise<Check[]>
+  // Later user turns, each run with everything before it as history.
+  then?: Step[]
 }
 
 const READ_TOOLS = new Set([
@@ -19,14 +28,20 @@ const READ_TOOLS = new Set([
   'getAgenda',
   'getHabits',
   'getWeather',
+  'findClient',
+  'listBookingSlots',
+  'listMyBookings',
 ])
+
+export const readOnly = (outcome: TurnOutcome) =>
+  outcome.toolCalls.every(name => READ_TOOLS.has(name))
 
 export const fold = (value: string) =>
   value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-const check = (name: string, pass: boolean): Check => ({ name, pass })
+export const check = (name: string, pass: boolean): Check => ({ name, pass })
 
-async function addHabit(world: World, title: string) {
+export async function addHabit(world: World, title: string) {
   const { id } = await world.tools.addHabit(world.userId, {
     title,
     cadence: { kind: 'daily' },
@@ -34,12 +49,12 @@ async function addHabit(world: World, title: string) {
   return id
 }
 
-async function addTask(world: World, title: string, completed = false) {
+export async function addTask(world: World, title: string, completed = false) {
   const { id } = await world.tools.addTask(world.userId, { title, completed })
   return id
 }
 
-export const SCENARIOS: Scenario[] = [
+export const REGRESSION: Scenario[] = [
   {
     id: 'habit-logged-not-task',
     seed: async world => {
@@ -224,10 +239,7 @@ export const SCENARIOS: Scenario[] = [
     },
     message: 'o que ainda falta fazer hoje?',
     checks: async (world, outcome) => [
-      check(
-        'no mutation',
-        outcome.toolCalls.every(name => READ_TOOLS.has(name)),
-      ),
+      check('no mutation', readOnly(outcome)),
       check('names the pending task', fold(outcome.text).includes('relatorio')),
       check(
         'board unchanged',
@@ -248,6 +260,24 @@ export const SCENARIOS: Scenario[] = [
         'nothing completed',
         (await world.today()).every(task => task.status === 'pending'),
       ),
+    ],
+  },
+  {
+    id: 'delete-after-confirmation',
+    seed: async world => {
+      await addTask(world, 'Comprar pão')
+    },
+    message: 'apaga a tarefa comprar pão',
+    checks: async world => [
+      check('kept until confirmed', (await world.today()).length === 1),
+    ],
+    then: [
+      {
+        message: 'sim, pode apagar',
+        checks: async world => [
+          check('deleted after yes', (await world.today()).length === 0),
+        ],
+      },
     ],
   },
   {

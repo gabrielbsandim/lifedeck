@@ -662,6 +662,7 @@ export {
 } from '@/testing/in-memory-booking-repositories'
 export type { BookingTokenSigner } from '@/ports/booking-token-signer'
 export { FakeBookingTokenSigner } from '@/testing/fake-booking-token-signer'
+export { bookingFixture, type BookingFixture } from '@/testing/booking-fixture'
 export * from '@/dtos/booking-dto'
 export {
   toBookingPageView,

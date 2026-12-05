@@ -48,6 +48,8 @@ export type AgentReply = {
   // The reply still claims an action no tool performed, even after the runner's
   // corrective retry. Always a defect worth surfacing.
   unverifiedClaim?: boolean
+  // Which revision of the instructions produced the reply, logged with the turn.
+  promptVersion?: string
 }
 
 export interface AgentRunner {

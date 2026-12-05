@@ -1,0 +1,77 @@
+name: Assistant evals
+
+on:
+  schedule:
+    # 06:30 UTC, after the Brazilian evening when the prompt usually changes.
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Comma-separated models to run
+        default: gpt-6-luna
+      suites:
+        description: Comma-separated suites to run
+        default: regression,safety
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assistant-evals
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      EVAL_MODELS: ${{ inputs.models || 'gpt-6-luna' }}
+      EVAL_SUITES: ${{ inputs.suites || 'regression,safety' }}
+      EVAL_RUNS: 3
+      EVAL_OUT: assistant-evals.json
+    steps:
+      - name: Check for the model keys
+        id: keys
+        run: |
+          if [ -z "$OPENAI_API_KEY" ] || [ -z "$GEMINI_API_KEY" ]; then
+            echo "::notice::OPENAI_API_KEY or GEMINI_API_KEY is not set, so the evals did not run."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.keys.outputs.ready == 'true'
+
+      - uses: pnpm/action-setup@v4
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.keys.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        if: steps.keys.outputs.ready == 'true'
+        run: pnpm --filter @lifedeck/domain --filter @lifedeck/application run build
+
+      - name: Run the gated suites
+        if: steps.keys.outputs.ready == 'true'
+        run: pnpm --filter @lifedeck/infrastructure run eval:assistant
+
+      - name: Keep every case
+        if: always() && steps.keys.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: assistant-evals
+          path: packages/infrastructure/assistant-evals.json
+          if-no-files-found: ignore
