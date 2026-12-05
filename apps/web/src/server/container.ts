@@ -2,7 +2,6 @@ import { type VideoProviderName } from '@lifedeck/domain'
 import {
   makeAssistantTools,
   makeBookingAssistantTools,
-  makeBringTaskToToday,
   makeConnectGoogleCalendar,
   makeConnectCalendarWithCredentials,
   makeListCalendarConnections,
@@ -45,51 +44,24 @@ import {
   HABIT_CHECKIN_JOB,
   NUDGE_JOB,
   REMINDER_JOB,
-  makeCreateList,
   makeDeleteCalendarEvent,
   makeUpdateCalendarOccurrence,
   makeDeleteCalendarOccurrence,
-  makeDeleteList,
-  makeDeleteTask,
   makeGetCalendarEvent,
-  makeLeaveList,
   makeListCalendarEvents,
   makeFindFreeSlots,
-  makeRenameList,
-  makeReorderTasks,
-  makeCreateRecurringTask,
-  makeCreateShareLink,
-  makeCreateTask,
-  makeDeleteRecurringTask,
   makeDeleteUser,
   makeCheckHealth,
   makeDispatchDueJobs,
   makeExportUserData,
   makeGenerateList,
   makeGetAnalytics,
-  makeGetDailyBoard,
-  makeGetList,
-  makeGetSharedBoard,
-  makeInviteToList,
-  makeJoinListByToken,
-  makeListListTasks,
-  makeCreateSubtask,
-  makeListSubtasks,
-  makeUpdateSubtask,
-  makeDeleteSubtask,
-  makeReorderSubtasks,
-  makeListMembers,
   makeListNotifications,
   makePublishNotification,
   makeRegisterPushDevice,
   makeUnregisterPushDevice,
   makeMarkAllNotificationsRead,
   makeMarkNotificationRead,
-  makeListRecurringTasks,
-  makeListShareLinks,
-  makeListUserLists,
-  makeRemoveMember,
-  makeRevokeShareLink,
   makeSendDailyDigest,
   makeSetCarryOverMode,
   makeSetReminderPreferences,
@@ -100,8 +72,6 @@ import {
   makeSetAvatar,
   makeRemoveAvatar,
   makeUpdateCalendarEvent,
-  makeUpdateRecurringTask,
-  makeUpdateTask,
   type AnalyticsRepository,
   type ApiKeyRepository,
   type EmailSender,
@@ -232,29 +202,14 @@ import {
   buildIdentity,
   type IdentityContainer,
 } from '@/server/identity-container'
+import { buildTasks, type TasksContainer } from '@/server/tasks-container'
 import { buildBilling, type BillingContainer } from '@/server/billing-container'
 
 type Container = IdentityContainer &
-  BillingContainer & {
-    createTask: ReturnType<typeof makeCreateTask>
-    updateTask: ReturnType<typeof makeUpdateTask>
-    deleteTask: ReturnType<typeof makeDeleteTask>
-    listListTasks: ReturnType<typeof makeListListTasks>
-    createSubtask: ReturnType<typeof makeCreateSubtask>
-    listSubtasks: ReturnType<typeof makeListSubtasks>
-    updateSubtask: ReturnType<typeof makeUpdateSubtask>
-    deleteSubtask: ReturnType<typeof makeDeleteSubtask>
-    reorderSubtasks: ReturnType<typeof makeReorderSubtasks>
+  BillingContainer &
+  TasksContainer & {
     deleteUser: ReturnType<typeof makeDeleteUser>
     exportUserData: ReturnType<typeof makeExportUserData>
-    createList: ReturnType<typeof makeCreateList>
-    renameList: ReturnType<typeof makeRenameList>
-    deleteList: ReturnType<typeof makeDeleteList>
-    reorderTasks: ReturnType<typeof makeReorderTasks>
-    getList: ReturnType<typeof makeGetList>
-    listUserLists: ReturnType<typeof makeListUserLists>
-    getDailyBoard: ReturnType<typeof makeGetDailyBoard>
-    bringTaskToToday: ReturnType<typeof makeBringTaskToToday>
     setCarryOverMode: ReturnType<typeof makeSetCarryOverMode>
     setReminderPreferences: ReturnType<typeof makeSetReminderPreferences>
     setTimezone: ReturnType<typeof makeSetTimezone>
@@ -263,10 +218,6 @@ type Container = IdentityContainer &
     clearAssistantHistory: ReturnType<typeof makeClearAssistantHistory>
     setAvatar: ReturnType<typeof makeSetAvatar>
     removeAvatar: ReturnType<typeof makeRemoveAvatar>
-    createRecurringTask: ReturnType<typeof makeCreateRecurringTask>
-    listRecurringTasks: ReturnType<typeof makeListRecurringTasks>
-    updateRecurringTask: ReturnType<typeof makeUpdateRecurringTask>
-    deleteRecurringTask: ReturnType<typeof makeDeleteRecurringTask>
     createHabit: ReturnType<typeof makeCreateHabit>
     listHabits: ReturnType<typeof makeListHabits>
     updateHabit: ReturnType<typeof makeUpdateHabit>
@@ -274,15 +225,6 @@ type Container = IdentityContainer &
     logHabit: ReturnType<typeof makeLogHabit>
     sendHabitCheckin: ReturnType<typeof makeSendHabitCheckin>
     sendNudge: ReturnType<typeof makeSendNudge>
-    createShareLink: ReturnType<typeof makeCreateShareLink>
-    inviteToList: ReturnType<typeof makeInviteToList>
-    listShareLinks: ReturnType<typeof makeListShareLinks>
-    revokeShareLink: ReturnType<typeof makeRevokeShareLink>
-    getSharedBoard: ReturnType<typeof makeGetSharedBoard>
-    joinListByToken: ReturnType<typeof makeJoinListByToken>
-    listMembers: ReturnType<typeof makeListMembers>
-    removeMember: ReturnType<typeof makeRemoveMember>
-    leaveList: ReturnType<typeof makeLeaveList>
     getAnalytics: ReturnType<typeof makeGetAnalytics>
     generateList: ReturnType<typeof makeGenerateList>
     sendDailyDigest: ReturnType<typeof makeSendDailyDigest>
@@ -439,22 +381,6 @@ function build(
   const ids = new UuidGenerator()
   const tokens = new RandomTokenGenerator()
   const codes = new NumericCodeGenerator()
-  const getDailyBoard = makeGetDailyBoard({
-    lists,
-    tasks,
-    subtasks,
-    recurringTasks,
-    users,
-    ids,
-    clock,
-    unitOfWork,
-  })
-  const sendDailyDigest = makeSendDailyDigest({
-    getDailyBoard,
-    users,
-    emailSender,
-    clock,
-  })
   // Event-driven dispatch: when QStash is configured, each enqueued job gets a
   // wake published at its run time so the dispatch route fires within seconds,
   // letting the database autosuspend between real work instead of being pinned
@@ -559,6 +485,39 @@ function build(
     push,
     logger: appLogger,
   })
+  const taskBoard = buildTasks({
+    tasks,
+    subtasks,
+    lists,
+    memberships,
+    recurringTasks,
+    shareLinks,
+    users,
+    emailSender,
+    publishNotification,
+    tokens,
+    ids,
+    clock,
+    unitOfWork,
+  })
+  const {
+    getDailyBoard,
+    listUserLists,
+    listListTasks,
+    createTask,
+    updateTask,
+    deleteTask,
+    bringTaskToToday,
+    createList,
+    createSubtask,
+    updateSubtask,
+  } = taskBoard
+  const sendDailyDigest = makeSendDailyDigest({
+    getDailyBoard,
+    users,
+    emailSender,
+    clock,
+  })
   const deliverReminder = makeDeliverReminder({
     calendarEvents,
     notifications,
@@ -655,44 +614,6 @@ function build(
   })
   const { consumeCredits, refundCredits } = billing
   const entitlementService = billing.entitlements
-  const createTask = makeCreateTask({ tasks, lists, memberships, ids, clock })
-  const updateTask = makeUpdateTask({
-    tasks,
-    lists,
-    memberships,
-    users,
-    publishNotification,
-    emailSender,
-    ids,
-    clock,
-  })
-  const deleteTask = makeDeleteTask({ tasks, lists, memberships })
-  const bringTaskToToday = makeBringTaskToToday({
-    subtasks,
-    lists,
-    tasks,
-    users,
-    ids,
-    clock,
-    unitOfWork,
-  })
-  const createList = makeCreateList({ lists, ids, clock })
-  const listUserLists = makeListUserLists({ lists, memberships })
-  const createSubtask = makeCreateSubtask({
-    subtasks,
-    tasks,
-    lists,
-    memberships,
-    ids,
-    clock,
-  })
-  const updateSubtask = makeUpdateSubtask({
-    subtasks,
-    tasks,
-    lists,
-    memberships,
-    clock,
-  })
   const listCalendarEvents = makeListCalendarEvents({
     calendarEvents,
     users,
@@ -859,12 +780,6 @@ function build(
       ...booking.jobHandlers,
     },
   })
-  const listListTasks = makeListListTasks({
-    tasks,
-    subtasks,
-    lists,
-    memberships,
-  })
   const bookingAssistantTools = makeBookingAssistantTools({
     users,
     clock,
@@ -928,21 +843,7 @@ function build(
     unitOfWork,
   })
   return {
-    createTask,
-    updateTask,
-    deleteTask,
-    listListTasks,
-    createSubtask,
-    listSubtasks: makeListSubtasks({ subtasks, tasks, lists, memberships }),
-    updateSubtask,
-    deleteSubtask: makeDeleteSubtask({ subtasks, tasks, lists, memberships }),
-    reorderSubtasks: makeReorderSubtasks({
-      subtasks,
-      tasks,
-      lists,
-      memberships,
-      unitOfWork,
-    }),
+    ...taskBoard,
     ...identity,
     deleteUser: makeDeleteUser({
       users,
@@ -964,14 +865,6 @@ function build(
       channelIdentities,
       booking: booking.repos,
     }),
-    createList,
-    renameList: makeRenameList({ lists, clock }),
-    deleteList: makeDeleteList({ lists }),
-    reorderTasks: makeReorderTasks({ tasks, lists, memberships, unitOfWork }),
-    getList: makeGetList({ lists, memberships }),
-    listUserLists,
-    getDailyBoard,
-    bringTaskToToday,
     setCarryOverMode: makeSetCarryOverMode({ users }),
     setReminderPreferences: makeSetReminderPreferences({ users }),
     setTimezone: makeSetTimezone({ users }),
@@ -980,14 +873,6 @@ function build(
     clearAssistantHistory: makeClearAssistantHistory({ conversations }),
     setAvatar: makeSetAvatar({ users, fileStorage }),
     removeAvatar: makeRemoveAvatar({ users, fileStorage }),
-    createRecurringTask: makeCreateRecurringTask({
-      recurringTasks,
-      ids,
-      clock,
-    }),
-    listRecurringTasks: makeListRecurringTasks({ recurringTasks }),
-    updateRecurringTask: makeUpdateRecurringTask({ recurringTasks }),
-    deleteRecurringTask: makeDeleteRecurringTask({ recurringTasks }),
     createHabit,
     listHabits,
     updateHabit,
@@ -995,43 +880,6 @@ function build(
     logHabit,
     sendHabitCheckin,
     sendNudge,
-    createShareLink: makeCreateShareLink({
-      shareLinks,
-      lists,
-      tokens,
-      ids,
-      clock,
-    }),
-    inviteToList: makeInviteToList({
-      shareLinks,
-      lists,
-      tokens,
-      ids,
-      clock,
-      emailSender,
-      unitOfWork,
-    }),
-    listShareLinks: makeListShareLinks({ shareLinks, lists }),
-    revokeShareLink: makeRevokeShareLink({ shareLinks, lists }),
-    getSharedBoard: makeGetSharedBoard({
-      shareLinks,
-      lists,
-      tasks,
-      subtasks,
-      clock,
-    }),
-    joinListByToken: makeJoinListByToken({
-      shareLinks,
-      lists,
-      memberships,
-      users,
-      ids,
-      clock,
-      unitOfWork,
-    }),
-    listMembers: makeListMembers({ lists, memberships, users }),
-    removeMember: makeRemoveMember({ lists, memberships }),
-    leaveList: makeLeaveList({ lists, memberships }),
     getAnalytics: makeGetAnalytics({
       analytics,
       habits,
