@@ -2,14 +2,7 @@ import { type VideoProviderName } from '@lifedeck/domain'
 import {
   makeAssistantTools,
   makeBookingAssistantTools,
-  makeConnectGoogleCalendar,
-  makeConnectCalendarWithCredentials,
-  makeListCalendarConnections,
   makeAudited,
-  makeDisconnectCalendar,
-  makeSetDefaultCalendar,
-  makeCreateCalendarEvent,
-  makeDeleteRemoteCalendarEvent,
   makeDeliverReminder,
   makeSendProactiveMessage,
   makeEnqueueDailyDigests,
@@ -24,33 +17,16 @@ import {
   makeUpdateHabit,
   makeDeleteHabit,
   makeLogHabit,
-  makeEnqueueReminderBackfill,
-  makeReconcileCalendars,
-  makeRenewCalendarChannels,
   makeStartWhatsappPairing,
   makeGetWhatsappChannel,
   makeHandleInboundWhatsApp,
   makeHandleInAppMessage,
-  makeHandleCalendarNotification,
-  makePullCalendarChanges,
   makeBookingCalendarSync,
-  makePushCalendarEvent,
-  makeWatchGoogleCalendar,
-  CALENDAR_PULL_JOB,
-  CALENDAR_PUSH_JOB,
-  CALENDAR_DELETE_JOB,
-  CALENDAR_WATCH_JOB,
   DAILY_DIGEST_JOB,
   DAILY_BRIEF_JOB,
   HABIT_CHECKIN_JOB,
   NUDGE_JOB,
   REMINDER_JOB,
-  makeDeleteCalendarEvent,
-  makeUpdateCalendarOccurrence,
-  makeDeleteCalendarOccurrence,
-  makeGetCalendarEvent,
-  makeListCalendarEvents,
-  makeFindFreeSlots,
   makeDeleteUser,
   makeCheckHealth,
   makeDispatchDueJobs,
@@ -66,7 +42,6 @@ import {
   makeClearAssistantHistory,
   makeSetAvatar,
   makeRemoveAvatar,
-  makeUpdateCalendarEvent,
   type AnalyticsRepository,
   type ApiKeyRepository,
   type EmailSender,
@@ -98,7 +73,6 @@ import {
   type CalendarEventRepository,
   type CalendarConnectionRepository,
   type CalendarProvider,
-  type CalendarProviderRegistry,
   type ChannelIdentityRepository,
   type MessagingChannel,
   type ConversationStore,
@@ -206,10 +180,15 @@ import {
   type NotificationsContainer,
 } from '@/server/notifications-container'
 import { buildBilling, type BillingContainer } from '@/server/billing-container'
+import {
+  buildCalendar,
+  type CalendarContainer,
+} from '@/server/calendar-container'
 
 export type Container = IdentityContainer &
   NotificationsContainer &
   BillingContainer &
+  CalendarContainer &
   TasksContainer & {
     deleteUser: ReturnType<typeof makeDeleteUser>
     exportUserData: ReturnType<typeof makeExportUserData>
@@ -235,38 +214,11 @@ export type Container = IdentityContainer &
     checkHealth: ReturnType<typeof makeCheckHealth>
     dispatchDueJobs: ReturnType<typeof makeDispatchDueJobs>
     hasDueJobs: (now: Date) => Promise<boolean>
-    createCalendarEvent: ReturnType<typeof makeCreateCalendarEvent>
-    updateCalendarEvent: ReturnType<typeof makeUpdateCalendarEvent>
-    updateCalendarOccurrence: ReturnType<typeof makeUpdateCalendarOccurrence>
-    deleteCalendarEvent: ReturnType<typeof makeDeleteCalendarEvent>
-    deleteCalendarOccurrence: ReturnType<typeof makeDeleteCalendarOccurrence>
-    listCalendarEvents: ReturnType<typeof makeListCalendarEvents>
-    findFreeSlots: ReturnType<typeof makeFindFreeSlots>
-    getCalendarEvent: ReturnType<typeof makeGetCalendarEvent>
-    connectGoogleCalendar: ReturnType<typeof makeConnectGoogleCalendar>
-    connectCalendarWithCredentials: ReturnType<
-      typeof makeConnectCalendarWithCredentials
-    >
-    listCalendarConnections: ReturnType<typeof makeListCalendarConnections>
-    disconnectCalendar: ReturnType<typeof makeDisconnectCalendar>
-    setDefaultCalendar: ReturnType<typeof makeSetDefaultCalendar>
-    pullCalendarChanges: ReturnType<typeof makePullCalendarChanges>
-    enqueueReminderBackfill: ReturnType<typeof makeEnqueueReminderBackfill>
-    pushCalendarEvent: ReturnType<typeof makePushCalendarEvent>
-    watchGoogleCalendar: ReturnType<typeof makeWatchGoogleCalendar>
-    handleCalendarNotification: ReturnType<
-      typeof makeHandleCalendarNotification
-    >
-    googleCalendarAuthUrl: (state: string) => string
     runScheduledFanOut: () => Promise<{
       digests: number
       briefs: number
       checkins: number
       nudges: number
-    }>
-    runCalendarMaintenance: () => Promise<{
-      reconciled: number
-      renewed: number
     }>
     startWhatsappPairing: ReturnType<typeof makeStartWhatsappPairing>
     getWhatsappChannel: ReturnType<typeof makeGetWhatsappChannel>
@@ -429,31 +381,13 @@ function build(
     clock,
     logger: appLogger,
   })
-  // One adapter per provider; sync use cases resolve by connection.provider so a
-  // user's Google, Apple, and cal.com calendars all flow through one path.
-  const calendarProviders: CalendarProviderRegistry = {
-    get(provider) {
-      if (provider === 'google') return googleCalendar
-      if (provider === 'apple') return appleCalendar
-      if (provider === 'calcom') return calcomCalendar
-      throw new Error(`No calendar provider registered for "${provider}".`)
-    },
-  }
-  const connectCalendarWithCredentials = makeConnectCalendarWithCredentials({
-    calendarConnections,
-    providers: calendarProviders,
-    ids,
-    clock,
-  })
-  const pullCalendarChanges = makePullCalendarChanges({
-    calendarConnections,
+  const { jobHandlers: calendarJobHandlers, ...calendar } = buildCalendar({
     calendarEvents,
-    providers: calendarProviders,
-    jobQueue,
+    calendarConnections,
     users,
-    ids,
-    clock,
-    logger: appLogger,
+    googleCalendar,
+    appleCalendar,
+    calcomCalendar,
     bookingSync: makeBookingCalendarSync({
       bookings: new PrismaBookingRepository(db),
       jobQueue,
@@ -461,18 +395,24 @@ function build(
       clock,
       logger: appLogger,
     }),
-  })
-  const pushCalendarEvent = makePushCalendarEvent({
-    calendarConnections,
-    calendarEvents,
-    providers: calendarProviders,
+    jobQueue,
+    unitOfWork,
+    ids,
     clock,
+    logger: appLogger,
+    webhookUrl: `${siteUrl()}/api/v1/webhooks/google`,
   })
-  const deleteRemoteCalendarEvent = makeDeleteRemoteCalendarEvent({
-    calendarConnections,
-    providers: calendarProviders,
-    clock,
-  })
+  const {
+    listCalendarEvents,
+    findFreeSlots,
+    createCalendarEvent,
+    updateCalendarEvent,
+    updateCalendarOccurrence,
+    deleteCalendarEvent,
+    deleteCalendarOccurrence,
+    pullCalendarChanges,
+    pushCalendarEvent,
+  } = calendar
   // Single path for assistant-initiated WhatsApp; V3's brief/nudge/check-in
   // reuse it. Reminders delegate their WhatsApp delivery here.
   const sendProactiveMessage = makeSendProactiveMessage({
@@ -536,12 +476,6 @@ function build(
     clock,
     reminderTemplate: whatsappTemplate(WHATSAPP_TEMPLATES.reminder),
   })
-  const watchGoogleCalendar = makeWatchGoogleCalendar({
-    calendarConnections,
-    providers: calendarProviders,
-    clock,
-  })
-  const calendarWebhookUrl = `${siteUrl()}/api/v1/webhooks/google`
   const enqueueDailyDigests = makeEnqueueDailyDigests({
     users,
     jobQueue,
@@ -565,21 +499,6 @@ function build(
     clock,
     nudgeHour,
   })
-  const reconcileCalendars = makeReconcileCalendars({
-    calendarConnections,
-    jobQueue,
-    clock,
-  })
-  const enqueueReminderBackfill = makeEnqueueReminderBackfill({
-    calendarConnections,
-    jobQueue,
-    clock,
-  })
-  const renewCalendarChannels = makeRenewCalendarChannels({
-    calendarConnections,
-    jobQueue,
-    clock,
-  })
   const runScheduledFanOut = async () => {
     const [digests, briefs, checkins, nudges] = await Promise.all([
       enqueueDailyDigests(),
@@ -593,17 +512,6 @@ function build(
       checkins: checkins.enqueued,
       nudges: nudges.enqueued,
     }
-  }
-  // Google push notifications are the primary calendar sync path, so this
-  // reconcile is only the safety net for a dropped notification. It runs on its
-  // own slow schedule instead of riding the hourly fan-out, which was costing 24
-  // full pulls a day to catch the rare miss.
-  const runCalendarMaintenance = async () => {
-    const [reconciled, renewed] = await Promise.all([
-      reconcileCalendars(),
-      renewCalendarChannels(),
-    ])
-    return { reconciled: reconciled.enqueued, renewed: renewed.enqueued }
   }
   const featureTrials = new PrismaFeatureTrialRepository(db)
   const appleGrants = buildAppleGrants(db)
@@ -620,41 +528,6 @@ function build(
   })
   const { consumeCredits, refundCredits } = billing
   const entitlementService = billing.entitlements
-  const listCalendarEvents = makeListCalendarEvents({
-    calendarEvents,
-    users,
-  })
-  const findFreeSlots = makeFindFreeSlots({ users, listCalendarEvents, clock })
-  const createCalendarEvent = makeCreateCalendarEvent({
-    calendarEvents,
-    users,
-    jobQueue,
-    ids,
-    clock,
-  })
-  const updateCalendarEvent = makeUpdateCalendarEvent({
-    calendarEvents,
-    users,
-    jobQueue,
-    clock,
-  })
-  const deleteCalendarEvent = makeDeleteCalendarEvent({
-    calendarEvents,
-    jobQueue,
-    clock,
-  })
-  const updateCalendarOccurrence = makeUpdateCalendarOccurrence({
-    calendarEvents,
-    jobQueue,
-    ids,
-    clock,
-  })
-  const deleteCalendarOccurrence = makeDeleteCalendarOccurrence({
-    calendarEvents,
-    jobQueue,
-    ids,
-    clock,
-  })
   const weatherProvider = new OpenMeteoWeatherProvider()
   const setAssistantProfile = makeSetAssistantProfile({ users })
   const proactiveDailyCap = Number(process.env.PROACTIVE_DAILY_CAP?.trim()) || 3
@@ -752,29 +625,7 @@ function build(
       [NUDGE_JOB]: async payload => {
         await sendNudge(String(payload.userId))
       },
-      [CALENDAR_PULL_JOB]: async payload => {
-        const result = await pullCalendarChanges(String(payload.userId), {
-          force: payload.force === true,
-        })
-        // Throwing hands the job back to the dispatcher's backoff, so a
-        // transient Google failure is retried instead of being marked done.
-        if (result.failed > 0) {
-          throw new Error(`${result.failed} calendar connection(s) failed`)
-        }
-      },
-      [CALENDAR_PUSH_JOB]: async payload => {
-        await pushCalendarEvent(String(payload.userId), String(payload.eventId))
-      },
-      [CALENDAR_DELETE_JOB]: async payload => {
-        await deleteRemoteCalendarEvent(
-          String(payload.userId),
-          String(payload.externalId),
-          payload.connectionId ? String(payload.connectionId) : undefined,
-        )
-      },
-      [CALENDAR_WATCH_JOB]: async payload => {
-        await watchGoogleCalendar(String(payload.userId), calendarWebhookUrl)
-      },
+      ...calendarJobHandlers,
       [REMINDER_JOB]: async payload => {
         await deliverReminder(
           String(payload.eventId),
@@ -906,47 +757,8 @@ function build(
     dispatchDueJobs,
     hasDueJobs: (now: Date) => dispatchWatermark.hasWorkBefore(now),
     ...billing,
-    createCalendarEvent,
-    updateCalendarEvent,
-    updateCalendarOccurrence,
-    deleteCalendarEvent,
-    deleteCalendarOccurrence,
-    listCalendarEvents,
-    findFreeSlots,
-    getCalendarEvent: makeGetCalendarEvent({ calendarEvents }),
-    connectGoogleCalendar: makeConnectGoogleCalendar({
-      calendarConnections,
-      provider: googleCalendar,
-      ids,
-      clock,
-    }),
-    connectCalendarWithCredentials,
-    listCalendarConnections: makeListCalendarConnections({
-      calendarConnections,
-    }),
-    disconnectCalendar: makeDisconnectCalendar({
-      calendarConnections,
-      calendarEvents,
-      clock,
-      unitOfWork,
-    }),
-    setDefaultCalendar: makeSetDefaultCalendar({
-      calendarConnections,
-      clock,
-      unitOfWork,
-    }),
-    pullCalendarChanges,
-    pushCalendarEvent,
-    watchGoogleCalendar,
-    handleCalendarNotification: makeHandleCalendarNotification({
-      calendarConnections,
-      jobQueue,
-      clock,
-    }),
-    googleCalendarAuthUrl: (state: string) => googleCalendar.authUrl(state),
+    ...calendar,
     runScheduledFanOut,
-    runCalendarMaintenance,
-    enqueueReminderBackfill,
     startWhatsappPairing: makeStartWhatsappPairing({
       channelIdentities,
       codes,
