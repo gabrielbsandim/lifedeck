@@ -30,8 +30,9 @@ export function isPkceChallenge(value: string | null): value is string {
 
 // The challenge rides in the state too. It is a hash, safe for Google to echo,
 // and the state cookie already proves the callback got back what was sent.
-export function nativeAuthState(challenge?: string): string {
-  const bound = challenge ? `.${challenge}` : ''
+// Anything that is not a well-formed challenge is left out of the state.
+export function nativeAuthState(challenge: string | null = null): string {
+  const bound = isPkceChallenge(challenge) ? `.${challenge}` : ''
   return `${randomUUID()}${bound}${NATIVE_STATE_SUFFIX}`
 }
 
