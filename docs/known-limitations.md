@@ -19,10 +19,11 @@ left for a reason; none is a surprise.
   call that ends one app's grant, and an Apple app password or a cal.com key
   is revoked by its owner. Revocation is best effort, and disconnecting one
   calendar or video account does not revoke anything.
-- **The data export leaves out operational rows**: usage events, nudge and
-  job logs, and the provider ids of the billing customer. Audit events and
-  notifications are capped at the newest 1,000, and a list shared with the
-  user is named by id, without its tasks.
+- **The data export leaves out three things.** The queue's job log and the
+  provider ids of the billing customer are operational and hold nothing the
+  person typed. A list shared with the user is named by id, without its tasks,
+  because they belong to its owner. Audit events, notifications, AI usage and
+  sent reminders are each capped at the newest 1,000.
 
 ## Assistant
 
@@ -66,19 +67,21 @@ left for a reason; none is a surprise.
   the environment on every call, so a test can change a variable.
 - **Web and mobile duplicate about 1,670 lines** of screen logic across 21 file
   pairs that should live in `@lifedeck/client`.
-- **Not every route is on the shared wrapper.** 77 of 112 route files go
+- **Not every route is on the shared wrapper.** 79 of 113 route files go
   through `route()`, each group moved behind its own route tests. The rest are
   sign-in and the other routes that run before a session exists, OAuth
-  redirects, webhooks, cron and the public booking pages. Eight of them still
+  redirects, webhooks, cron and the public booking pages. Six of them still
   check the session by hand because they answer with a redirect or a cookie.
 
 ## Observability
 
-- **Redaction cannot see a name inside an error message.** Emails, phone
-  numbers, tokens and secret-named keys are caught by pattern, and a log field
+- **Redaction cannot see a bare name inside an error message.** Emails, phone
+  numbers, tokens and secret-named keys are caught by pattern, a log field
   that holds typed text (`title`, `notes`, `text` and the like) is replaced by
-  its length. A person's name or an address quoted inside an error string from
-  a provider or the database still goes through.
+  its length, and inside an error string a quoted value or a Postgres
+  `=(value)` is replaced by its length unless it reads as an identifier. A name
+  a provider writes without quotes, or a one-word lowercase value in quotes,
+  still goes through.
 - **Only the assistant is exported as OpenTelemetry.** With
   `OTEL_EXPORTER_OTLP_ENDPOINT` set, every model step and tool call of a turn
   goes to the collector as one trace. HTTP requests and database queries are
@@ -111,8 +114,8 @@ left for a reason; none is a surprise.
   components and the 30 pages are outside it; the components sit
   at about 11% line coverage and are exercised by the e2e suite. One route
   file, `auth/native`, is outside too. See [testing.md](./testing.md).
-- **The OpenAPI document covers only what an API key can call.** 60 of 112
-  route files are in it. The other 52 (session only, sign-in, OAuth redirects,
+- **The OpenAPI document covers only what an API key can call.** 60 of 113
+  route files are in it. The other 53 (session only, sign-in, OAuth redirects,
   webhooks, cron) are named with their reason in `openapi-inventory.test.ts`,
   which fails when a route is in neither place.
 - **`pnpm audit` gates on high and critical only**, with two advisories

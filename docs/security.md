@@ -90,8 +90,8 @@ Security is a first-class requirement, not a later hardening pass.
 - Database access goes through Prisma parameterized queries (no string SQL).
 - **Data rights:** `GET /api/v1/account/export` returns a JSON copy of a user's
   data: profile, lists with tasks and steps, habits with every day done,
-  calendar, booking, memberships, the assistant conversation, and the account's
-  own audit events. A connection or a device is described, never handed over:
+  calendar, booking, memberships, the assistant conversation, the account's
+  own audit events, the AI credits it spent and the reminders it was sent. A connection or a device is described, never handed over:
   no token is in the file. Account deletion cascades to every owned record.
 
 ## Audit trail

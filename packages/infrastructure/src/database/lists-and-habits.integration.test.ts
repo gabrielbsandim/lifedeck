@@ -330,23 +330,37 @@ describe('PrismaNudgeLogRepository', () => {
     expect(await nudges.lastSentDate(OWNER, 'overdue')).toBe('2026-03-02')
     expect(await nudges.lastSentDate(OWNER, 'streak')).toBe('2026-02-27')
     expect(await nudges.lastSentDate(OWNER, 'other')).toBeNull()
+    expect(await nudges.listByUser(OWNER, 10)).toHaveLength(3)
+    expect(await nudges.listByUser(OWNER, 2)).toHaveLength(2)
+    expect(await nudges.listByUser(id('ff'), 10)).toEqual([])
   })
 })
 
 describe('PrismaUsageEventRepository', () => {
+  const ledger = new PrismaUsageEventRepository(prisma)
+  const event = (suffix: string, credits: number, createdAt: Date) =>
+    toDomainUsageEvent({
+      id: id(suffix),
+      userId: OWNER,
+      operation: 'assistantText',
+      credits,
+      createdAt,
+    })
+
   it('writes one ledger row per event', async () => {
-    await new PrismaUsageEventRepository(prisma).record(
-      toDomainUsageEvent({
-        id: id('71'),
-        userId: OWNER,
-        operation: 'assistantText',
-        credits: 2,
-        createdAt: NOW,
-      }),
-    )
+    await ledger.record(event('71', 2, NOW))
 
     const row = await prisma.usageEvent.findUnique({ where: { id: id('71') } })
     expect(row).toMatchObject({ operation: 'assistantText', credits: 2 })
+  })
+
+  it('reads a user back newest first, up to the limit', async () => {
+    await ledger.record(event('72', 3, later(1)))
+
+    const events = await ledger.listByUser(OWNER, 10)
+    expect(events.map(each => each.credits)).toEqual([3, 2])
+    expect(await ledger.listByUser(OWNER, 1)).toHaveLength(1)
+    expect(await ledger.listByUser(id('ff'), 10)).toEqual([])
   })
 })
 

@@ -24,4 +24,11 @@ export class InMemoryNudgeLogRepository implements NudgeLogRepository {
   async record(entry: NudgeLogEntry): Promise<void> {
     this.entries.push({ ...entry })
   }
+
+  async listByUser(userId: EntityId, limit: number): Promise<NudgeLogEntry[]> {
+    return this.entries
+      .filter(entry => entry.userId === userId)
+      .reverse()
+      .slice(0, limit)
+  }
 }
