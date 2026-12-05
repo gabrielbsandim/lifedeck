@@ -114,9 +114,13 @@ email (see [booking.md](booking.md)). Responses carry `X-RateLimit-Limit`,
 
 ### Cross-origin (CORS)
 
-Every `/api/v1` route answers cross-origin requests: preflight `OPTIONS` returns
-`204` and responses carry `Access-Control-Allow-Origin: *` with
-`Authorization`, `Content-Type`, and `X-API-Key` allowed. Credentials are **not**
+The route groups an API key can call (`tasks`, `lists`, `subtasks`,
+`recurring-tasks`, `habits`, `daily`, `calendar`, `booking`, `shared`,
+`analytics`), plus `health` and `openapi`, answer cross-origin requests:
+preflight `OPTIONS` returns `204` and responses carry
+`Access-Control-Allow-Origin: *` with `Authorization`, `Content-Type`, and
+`X-API-Key` allowed. First-party routes (sign-in, sessions, account, billing,
+webhooks, cron) send no cross-origin header at all. Credentials are **not**
 allowed (`Access-Control-Allow-Credentials` is never sent), so a browser app on
 another origin authenticates with an API key in a header. The first-party session
 cookie is `SameSite=Lax` and only works same-origin, by design.

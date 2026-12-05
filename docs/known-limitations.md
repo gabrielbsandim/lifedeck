@@ -11,8 +11,10 @@ left for a reason; none is a surprise.
   versioned ciphertext format first.
 - **Native sign-in code is not bound to a verifier (PKCE).** A code
   intercepted on the device could be redeemed by another app.
-- **Login CSRF on `web-handoff`** and one `safeReturnTo` case with a tab
-  character are unconfirmed: they need a browser reproduction before a fix.
+- **A `web-handoff` link opened in a browser with no session signs it in as the
+  account that made the link.** That is the feature, and also what a link sent
+  to someone else would do; the code lasts 60 seconds, works once, opens only
+  the billing page, and never replaces a session that is already there.
 - **Account deletion revokes Google and Zoom grants only.** Microsoft has no
   call that ends one app's grant, and an Apple app password or a cal.com key
   is revoked by its owner. Revocation is best effort, and disconnecting one
@@ -21,8 +23,6 @@ left for a reason; none is a surprise.
   job logs, and the provider ids of the billing customer. Audit events and
   notifications are capped at the newest 1,000, and a list shared with the
   user is named by id, without its tasks.
-- **CORS on the public API answers `*`.** Requests still need an API key or a
-  session cookie, which `SameSite=Lax` keeps off cross-site calls.
 
 ## Assistant
 

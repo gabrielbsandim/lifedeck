@@ -170,7 +170,8 @@ account against real models, and is gated at 100%. Current results are in
 
 ## Known follow-ups
 
-- CORS on the public API answers `*`; an allow-list is not configured.
+- CORS answers `*`, without credentials, only on the route groups an API key
+  can call; first-party routes send no cross-origin header.
 - The rest is in [known-limitations.md](./known-limitations.md).
 
 ## Reporting a vulnerability

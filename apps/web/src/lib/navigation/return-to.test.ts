@@ -20,6 +20,10 @@ describe('safeReturnTo', () => {
     'https://evil.test',
     '//evil.test',
     '/\\evil.test',
+    '/\t/evil.test',
+    '/\n/evil.test',
+    '/\r/evil.test',
+    '/ok\tpath',
     'habits',
   ])('rejects %s', value => {
     expect(safeReturnTo(value)).toBeNull()

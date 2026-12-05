@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { corsHeaders, isPublicApiPath } from '@/server/api/cors'
+import {
+  allowsCrossOrigin,
+  corsHeaders,
+  isPublicApiPath,
+} from '@/server/api/cors'
 import { REQUEST_ID_HEADER, newRequestId } from '@/server/api/request-id'
 
 const isDev = process.env.NODE_ENV !== 'production'
@@ -36,12 +40,15 @@ export function proxy(request: NextRequest): NextResponse {
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set(REQUEST_ID_HEADER, requestId)
 
-  if (isPublicApiPath(request.nextUrl.pathname)) {
-    if (request.method === 'OPTIONS') {
-      return new NextResponse(null, { status: 204, headers: corsHeaders() })
-    }
+  const { pathname } = request.nextUrl
+  const crossOrigin = allowsCrossOrigin(pathname)
+  if (crossOrigin && request.method === 'OPTIONS') {
+    return new NextResponse(null, { status: 204, headers: corsHeaders() })
+  }
+  if (isPublicApiPath(pathname)) {
     const response = NextResponse.next({ request: { headers: requestHeaders } })
-    for (const [key, value] of Object.entries(corsHeaders())) {
+    const headers = crossOrigin ? corsHeaders() : {}
+    for (const [key, value] of Object.entries(headers)) {
       response.headers.set(key, value)
     }
     response.headers.set(REQUEST_ID_HEADER, requestId)

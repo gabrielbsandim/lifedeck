@@ -176,4 +176,35 @@ describe('GET /api/v1/auth/web-handoff', () => {
     const response = await redeem('code=bad&next=/settings/billing')
     expect(sessionCookie(response)).toBeNull()
   })
+
+  it('keeps the session of a browser already signed in as someone else', async () => {
+    const query = await issuedQuery('attacker')
+    const victim = await createSessionToken('victim', new Date())
+
+    const response = await GET(
+      new Request(`${ORIGIN}/api/v1/auth/web-handoff?${query}`, {
+        headers: { cookie: `${SESSION_COOKIE}=${victim}` },
+      }),
+    )
+
+    expect(response.status).toBe(303)
+    expect(response.headers.get('location')).toBe(`${ORIGIN}/settings/billing`)
+    expect(sessionCookie(response)).toBeNull()
+    expect(store.size).toBe(0)
+  })
+
+  it('renews the session of the same account', async () => {
+    const query = await issuedQuery('user-1')
+    const current = await createSessionToken('user-1', new Date())
+
+    const response = await GET(
+      new Request(`${ORIGIN}/api/v1/auth/web-handoff?${query}`, {
+        headers: { cookie: `${SESSION_COOKIE}=${current}` },
+      }),
+    )
+
+    const token = sessionCookie(response)
+    expect(token).not.toBeNull()
+    await expect(readSessionToken(token!)).resolves.toBe('user-1')
+  })
 })
