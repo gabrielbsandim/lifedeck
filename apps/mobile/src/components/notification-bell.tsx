@@ -101,20 +101,20 @@ function NotificationIcon({ type }: { type: string }) {
   const colors = useThemeColors()
   if (type === 'event-reminder') {
     return (
-      <View className="bg-brand-100 h-8 w-8 items-center justify-center rounded-full">
+      <View className="h-8 w-8 items-center justify-center rounded-full bg-brand-100">
         <CalendarIcon size={16} color={colors.brand.accent} />
       </View>
     )
   }
   if (type === 'task-assigned') {
     return (
-      <View className="bg-violet-soft h-8 w-8 items-center justify-center rounded-full">
+      <View className="h-8 w-8 items-center justify-center rounded-full bg-violet-soft">
         <CheckIcon size={16} color={colors.violet['500']} />
       </View>
     )
   }
   return (
-    <View className="bg-line h-8 w-8 items-center justify-center rounded-full">
+    <View className="h-8 w-8 items-center justify-center rounded-full bg-line">
       <BellIcon size={16} color={colors.ink['500']} />
     </View>
   )
@@ -144,7 +144,7 @@ export function NotificationBell() {
       >
         <BellIcon size={20} color={colors.ink['500']} />
         {unread > 0 ? (
-          <View className="bg-danger absolute right-1 top-1 h-4 min-w-4 items-center justify-center rounded-full px-1">
+          <View className="absolute right-1 top-1 h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1">
             <Text className="text-[10px] font-bold text-white">
               {unread > 9 ? '9+' : unread}
             </Text>
@@ -164,14 +164,14 @@ export function NotificationBell() {
             onPress={() => markAll.mutate()}
             className="mb-2 self-end"
           >
-            <Text className="text-brand-accent text-xs font-medium">
+            <Text className="text-xs font-medium text-brand-accent">
               {t.markAllRead}
             </Text>
           </Pressable>
         ) : null}
 
         {items.length === 0 ? (
-          <Text className="text-ink-500 py-6 text-center text-sm">
+          <Text className="py-6 text-center text-sm text-ink-500">
             {t.empty}
           </Text>
         ) : (
@@ -184,28 +184,28 @@ export function NotificationBell() {
                   accessibilityRole="button"
                   onPress={() => !item.isRead && markOne.mutate(item.id)}
                   className={cn(
-                    'border-line flex-row items-start gap-3 border-b px-2 py-3',
+                    'flex-row items-start gap-3 border-b border-line px-2 py-3',
                     item.isRead ? 'bg-surface' : 'bg-brand-50',
                   )}
                 >
                   <NotificationIcon type={item.type} />
                   <View className="min-w-0 flex-1 gap-0.5">
                     <View className="flex-row items-start justify-between gap-2">
-                      <Text className="text-ink-800 flex-1 text-sm font-medium">
+                      <Text className="flex-1 text-sm font-medium text-ink-800">
                         {rendered.title}
                       </Text>
-                      <Text className="text-ink-400 text-[11px]">
+                      <Text className="text-[11px] text-ink-400">
                         {relativeTime(item.createdAt, BCP47[locale] ?? locale)}
                       </Text>
                     </View>
                     {rendered.subtitle ? (
-                      <Text className="text-ink-500 text-xs">
+                      <Text className="text-xs text-ink-500">
                         {rendered.subtitle}
                       </Text>
                     ) : null}
                   </View>
                   {!item.isRead ? (
-                    <View className="bg-brand-500 mt-1.5 h-2 w-2 rounded-full" />
+                    <View className="mt-1.5 h-2 w-2 rounded-full bg-brand-500" />
                   ) : null}
                 </Pressable>
               )

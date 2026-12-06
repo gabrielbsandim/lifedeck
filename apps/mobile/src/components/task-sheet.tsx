@@ -75,13 +75,13 @@ function SubtaskSection({
   }
 
   return (
-    <View className="border-line overflow-hidden rounded-2xl border">
+    <View className="overflow-hidden rounded-2xl border border-line">
       {subtasks.map(subtask => {
         const completed = subtask.status === 'completed'
         return (
           <View
             key={subtask.id}
-            className="border-line min-h-[46px] flex-row items-center gap-2.5 border-b pl-3.5 pr-1.5"
+            className="min-h-[46px] flex-row items-center gap-2.5 border-b border-line pl-3.5 pr-1.5"
           >
             <TaskCheckbox
               checked={completed}
@@ -124,7 +124,7 @@ function SubtaskSection({
           placeholder={messages.subtask.add}
           placeholderTextColor={colors.ink['400']}
           maxLength={280}
-          className="text-ink-800 h-11 flex-1 text-sm"
+          className="h-11 flex-1 text-sm text-ink-800"
         />
       </View>
     </View>
@@ -200,9 +200,9 @@ export function TaskSheet({
       >
         <Pressable
           onPress={() => {}}
-          className="bg-surface max-h-[86%] rounded-t-[24px] px-[18px] pb-9 pt-2.5"
+          className="max-h-[86%] rounded-t-[24px] bg-surface px-[18px] pb-9 pt-2.5"
         >
-          <View className="bg-line mx-auto mb-3.5 h-1 w-10 rounded-full" />
+          <View className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-line" />
           <ScrollView keyboardShouldPersistTaps="handled">
             <View className="flex-row items-center gap-3">
               <TaskCheckbox
@@ -227,16 +227,16 @@ export function TaskSheet({
 
             {task.recurringTaskId ? (
               <View className="ml-[38px] mt-1.5 flex-row">
-                <View className="bg-brand-50 h-[22px] flex-row items-center gap-1.5 rounded-full px-2.5">
+                <View className="h-[22px] flex-row items-center gap-1.5 rounded-full bg-brand-50 px-2.5">
                   <RecurringIcon size={11} color={colors.brand.accentStrong} />
-                  <Text className="text-brand-accent-strong text-[11.5px] font-bold">
+                  <Text className="text-[11.5px] font-bold text-brand-accent-strong">
                     {t.recurring}
                   </Text>
                 </View>
               </View>
             ) : null}
 
-            <Text className="text-ink-500 pb-1.5 pt-4 text-xs font-semibold uppercase">
+            <Text className="pb-1.5 pt-4 text-xs font-semibold uppercase text-ink-500">
               {t.noteSection}
             </Text>
             <TextInput
@@ -249,15 +249,15 @@ export function TaskSheet({
               placeholderTextColor={colors.ink['400']}
               accessibilityLabel={t.note}
               maxLength={2000}
-              className="border-line text-ink-700 bg-bg h-[46px] rounded-[13px] border-[1.5px] px-3.5 text-sm"
+              className="h-[46px] rounded-[13px] border-[1.5px] border-line bg-bg px-3.5 text-sm text-ink-700"
             />
 
             <View className="flex-row items-baseline justify-between pb-1.5 pt-4">
-              <Text className="text-ink-500 text-xs font-semibold uppercase">
+              <Text className="text-xs font-semibold uppercase text-ink-500">
                 {messages.subtask.title}
               </Text>
               {subtaskTotal > 0 ? (
-                <Text className="text-ink-400 text-xs">
+                <Text className="text-xs text-ink-400">
                   {messages.subtask.progress
                     .replace('{done}', String(subtaskDone))
                     .replace('{total}', String(subtaskTotal))}
@@ -266,10 +266,10 @@ export function TaskSheet({
             </View>
             <SubtaskSection taskId={task.id} boardKey={boardKey} />
 
-            <View className="border-line mt-4 overflow-hidden rounded-2xl border">
-              <View className="border-line min-h-[50px] flex-row items-center gap-2.5 border-b px-3.5">
+            <View className="mt-4 overflow-hidden rounded-2xl border border-line">
+              <View className="min-h-[50px] flex-row items-center gap-2.5 border-b border-line px-3.5">
                 <LockIcon size={16} color={colors.ink['500']} />
-                <Text className="text-ink-800 flex-1 text-sm">{t.private}</Text>
+                <Text className="flex-1 text-sm text-ink-800">{t.private}</Text>
                 <Switch
                   value={task.isPrivate}
                   accessibilityLabel={t.togglePrivacy}
@@ -281,7 +281,7 @@ export function TaskSheet({
               {options.length > 0 ? (
                 <View className="min-h-[54px] flex-row flex-wrap items-center gap-2.5 px-3.5 py-2">
                   <UserIcon size={16} color={colors.ink['500']} />
-                  <Text className="text-ink-800 flex-1 text-sm">
+                  <Text className="flex-1 text-sm text-ink-800">
                     {t.assignee}
                   </Text>
                   <View className="flex-row flex-wrap gap-1.5">
@@ -319,7 +319,7 @@ export function TaskSheet({
                 </View>
               ) : null}
             </View>
-            <Text className="text-ink-400 mt-2 px-0.5 text-xs">
+            <Text className="mt-2 px-0.5 text-xs text-ink-400">
               {t.privacyHint}
             </Text>
 
@@ -330,10 +330,10 @@ export function TaskSheet({
                   onDelete(task)
                   onClose()
                 }}
-                className="bg-danger-soft mt-3.5 h-[46px] flex-row items-center justify-center gap-2 rounded-2xl"
+                className="mt-3.5 h-[46px] flex-row items-center justify-center gap-2 rounded-2xl bg-danger-soft"
               >
                 <TrashIcon size={15} color={colors.danger} />
-                <Text className="text-danger text-sm font-semibold">
+                <Text className="text-sm font-semibold text-danger">
                   {t.delete}
                 </Text>
               </Pressable>

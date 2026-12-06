@@ -170,8 +170,8 @@ export function EventEditorDialog({
           autoFocus
         />
 
-        <View className="border-line min-h-[52px] flex-row items-center gap-3 rounded-xl border px-4">
-          <Text className="text-ink-700 flex-1 text-sm font-medium">
+        <View className="min-h-[52px] flex-row items-center gap-3 rounded-xl border border-line px-4">
+          <Text className="flex-1 text-sm font-medium text-ink-700">
             {t.allDay}
           </Text>
           <Switch
@@ -182,7 +182,7 @@ export function EventEditorDialog({
         </View>
 
         <View className="gap-3">
-          <Text className="text-ink-700 text-sm font-medium">{t.startsAt}</Text>
+          <Text className="text-sm font-medium text-ink-700">{t.startsAt}</Text>
           <View className="flex-row gap-2">
             <DateField
               className="flex-1"
@@ -198,7 +198,7 @@ export function EventEditorDialog({
             ) : null}
           </View>
 
-          <Text className="text-ink-700 text-sm font-medium">{t.endsAt}</Text>
+          <Text className="text-sm font-medium text-ink-700">{t.endsAt}</Text>
           <View className="flex-row gap-2">
             <DateField
               className="flex-1"
@@ -223,7 +223,7 @@ export function EventEditorDialog({
         />
 
         <View className="gap-1.5">
-          <Text className="text-ink-700 text-sm font-medium">
+          <Text className="text-sm font-medium text-ink-700">
             {t.description}
           </Text>
           <TextInput
@@ -233,12 +233,12 @@ export function EventEditorDialog({
             multiline
             numberOfLines={3}
             placeholderTextColor={colors.ink['400']}
-            className="border-line text-ink-800 bg-surface min-h-[76px] rounded-xl border-[1.5px] px-3.5 py-2.5 text-sm"
+            className="min-h-[76px] rounded-xl border-[1.5px] border-line bg-surface px-3.5 py-2.5 text-sm text-ink-800"
           />
         </View>
 
         <View className="gap-1.5">
-          <Text className="text-ink-700 text-sm font-medium">
+          <Text className="text-sm font-medium text-ink-700">
             {t.reminders}
           </Text>
           <View className="flex-row flex-wrap gap-1.5">
@@ -258,7 +258,7 @@ export function EventEditorDialog({
                   }
                   className={cn(
                     'rounded-full px-3 py-1',
-                    active ? 'bg-brand-50' : 'border-line border',
+                    active ? 'bg-brand-50' : 'border border-line',
                   )}
                 >
                   <Text
@@ -277,10 +277,10 @@ export function EventEditorDialog({
 
         {isRecurring ? (
           <View className="gap-1.5">
-            <Text className="text-ink-700 text-sm font-medium">
+            <Text className="text-sm font-medium text-ink-700">
               {t.applyTo}
             </Text>
-            <View className="border-line flex-row gap-1 rounded-xl border p-1">
+            <View className="flex-row gap-1 rounded-xl border border-line p-1">
               {(['this', 'all'] as const).map(option => {
                 const active = scope === option
                 return (
@@ -327,7 +327,7 @@ export function EventEditorDialog({
               isLoading={remove.isPending || removeOccurrence.isPending}
               disabled={pending}
             >
-              <Text className="text-danger text-sm font-semibold">
+              <Text className="text-sm font-semibold text-danger">
                 {t.delete}
               </Text>
             </Button>

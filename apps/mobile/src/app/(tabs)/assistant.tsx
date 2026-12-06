@@ -249,16 +249,16 @@ export default function AssistantScreen() {
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.bottom + 56 : 0}
-      className="bg-bg flex-1"
+      className="flex-1 bg-bg"
       style={{ paddingTop: insets.top }}
     >
-      <View className="border-line flex-row items-center gap-3 border-b px-4 pb-3 pt-2">
-        <View className="bg-brand-600 h-11 w-11 items-center justify-center rounded-full">
+      <View className="flex-row items-center gap-3 border-b border-line px-4 pb-3 pt-2">
+        <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-600">
           <SparkleIcon size={22} color="#ffffff" />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-ink-900 text-base font-bold">{t.name}</Text>
-          <Text className="text-ink-500 text-[12.5px]">
+          <Text className="text-base font-bold text-ink-900">{t.name}</Text>
+          <Text className="text-[12.5px] text-ink-500">
             {statusLabel(t, pending, send.step !== null)}
           </Text>
         </View>
@@ -266,9 +266,9 @@ export default function AssistantScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={reset}
-            className="border-line bg-surface h-9 justify-center rounded-[10px] border px-3.5"
+            className="h-9 justify-center rounded-[10px] border border-line bg-surface px-3.5"
           >
-            <Text className="text-ink-600 text-[13px] font-semibold">
+            <Text className="text-[13px] font-semibold text-ink-600">
               {t.newConversation}
             </Text>
           </Pressable>
@@ -286,10 +286,10 @@ export default function AssistantScreen() {
         {showIntro ? (
           <>
             <AssistantRow>
-              <Text className="text-ink-800 text-[14.5px] font-semibold">
+              <Text className="text-[14.5px] font-semibold text-ink-800">
                 {t.welcomeTitle}
               </Text>
-              <Text className="text-ink-600 mt-1 text-[14.5px]">
+              <Text className="mt-1 text-[14.5px] text-ink-600">
                 {t.welcomeBody}
               </Text>
             </AssistantRow>
@@ -299,9 +299,9 @@ export default function AssistantScreen() {
                   key={chip}
                   accessibilityRole="button"
                   onPress={() => dispatch(chip)}
-                  className="border-brand-200 bg-surface h-9 justify-center rounded-full border px-4"
+                  className="h-9 justify-center rounded-full border border-brand-200 bg-surface px-4"
                 >
-                  <Text className="text-brand-accent-strong text-[13.5px] font-semibold">
+                  <Text className="text-[13.5px] font-semibold text-brand-accent-strong">
                     {chip}
                   </Text>
                 </Pressable>
@@ -314,7 +314,7 @@ export default function AssistantScreen() {
           if (item.kind === 'user') {
             return (
               <View key={item.id} className="items-end">
-                <View className="bg-brand-600 max-w-[78%] rounded-2xl rounded-br-sm px-3.5 py-2.5">
+                <View className="max-w-[78%] rounded-2xl rounded-br-sm bg-brand-600 px-3.5 py-2.5">
                   <Text className="text-[14.5px] text-white">{item.text}</Text>
                 </View>
               </View>
@@ -335,7 +335,7 @@ export default function AssistantScreen() {
           if (item.kind === 'user-voice') {
             return (
               <View key={item.id} className="items-end">
-                <View className="bg-brand-600 max-w-[78%] flex-row items-center gap-2.5 rounded-2xl rounded-br-sm px-3.5 py-2.5">
+                <View className="max-w-[78%] flex-row items-center gap-2.5 rounded-2xl rounded-br-sm bg-brand-600 px-3.5 py-2.5">
                   <MicIcon size={20} color="#ffffff" />
                   <Text className="text-[12.5px] text-white/90">
                     {t.voiceMessage}
@@ -366,13 +366,13 @@ export default function AssistantScreen() {
           if (item.kind === 'error') {
             return (
               <AssistantRow key={item.id} tone="danger">
-                <Text className="text-ink-700 text-[14.5px]">
+                <Text className="text-[14.5px] text-ink-700">
                   {t.errorTitle}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
                   onPress={retry}
-                  className="bg-brand-600 mt-2.5 h-9 items-center justify-center rounded-[11px] px-4"
+                  className="mt-2.5 h-9 items-center justify-center rounded-[11px] bg-brand-600 px-4"
                 >
                   <Text className="text-[13.5px] font-semibold text-white">
                     {t.retry}
@@ -407,7 +407,7 @@ export default function AssistantScreen() {
               {[0, 1, 2].map(dot => (
                 <View
                   key={dot}
-                  className="bg-ink-300 h-[7px] w-[7px] rounded-full"
+                  className="h-[7px] w-[7px] rounded-full bg-ink-300"
                 />
               ))}
             </View>
@@ -416,7 +416,7 @@ export default function AssistantScreen() {
       </ScrollView>
 
       <View
-        className="border-line bg-surface border-t px-4 py-3"
+        className="border-t border-line bg-surface px-4 py-3"
         style={{ paddingBottom: 12 }}
       >
         {voice.recording ? (
@@ -429,15 +429,15 @@ export default function AssistantScreen() {
             >
               <TrashIcon size={20} color={colors.danger} />
             </Pressable>
-            <View className="bg-danger h-2.5 w-2.5 rounded-full" />
-            <Text className="text-ink-700 flex-1 text-[14px] font-semibold">
+            <View className="h-2.5 w-2.5 rounded-full bg-danger" />
+            <Text className="flex-1 text-[14px] font-semibold text-ink-700">
               {t.recording} {formatElapsed(voice.elapsed)}
             </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t.sendAudio}
               onPress={() => void stopRecording(true)}
-              className="bg-brand-600 h-12 w-12 items-center justify-center rounded-full"
+              className="h-12 w-12 items-center justify-center rounded-full bg-brand-600"
             >
               <SendIcon size={20} color="#ffffff" />
             </Pressable>
@@ -466,7 +466,7 @@ export default function AssistantScreen() {
               placeholderTextColor={colors.ink['400']}
               accessibilityLabel={t.inputPlaceholder}
               testID="assistant-input"
-              className="border-line text-ink-800 bg-surface h-12 flex-1 rounded-full border-[1.5px] px-5 text-[14.5px]"
+              className="h-12 flex-1 rounded-full border-[1.5px] border-line bg-surface px-5 text-[14.5px] text-ink-800"
             />
             {hasText ? (
               <Pressable
@@ -476,7 +476,7 @@ export default function AssistantScreen() {
                 disabled={!canSend}
                 onPress={() => dispatch(input)}
                 className={cn(
-                  'bg-brand-600 h-12 w-12 items-center justify-center rounded-full',
+                  'h-12 w-12 items-center justify-center rounded-full bg-brand-600',
                   !canSend && 'opacity-40',
                 )}
               >
@@ -489,7 +489,7 @@ export default function AssistantScreen() {
                 disabled={pending || locked}
                 onPress={() => void startRecording()}
                 className={cn(
-                  'bg-brand-50 h-12 w-12 items-center justify-center rounded-full',
+                  'h-12 w-12 items-center justify-center rounded-full bg-brand-50',
                   (pending || locked) && 'opacity-40',
                 )}
               >
@@ -520,7 +520,7 @@ function AssistantRow({
       >
         <SparkleIcon size={16} color="#ffffff" />
       </View>
-      <View className="border-line bg-surface max-w-[78%] rounded-2xl rounded-bl-sm border px-3.5 py-2.5">
+      <View className="max-w-[78%] rounded-2xl rounded-bl-sm border border-line bg-surface px-3.5 py-2.5">
         {children}
       </View>
     </View>
@@ -581,7 +581,7 @@ function UpsellCard({
   return (
     <View
       testID={`assistant-upsell-${variant}`}
-      className="bg-brand-600 flex-row items-center gap-4 rounded-[18px] p-[22px]"
+      className="flex-row items-center gap-4 rounded-[18px] bg-brand-600 p-[22px]"
     >
       <View className="min-w-0 flex-1">
         <View className="h-6 justify-center self-start rounded-full bg-white/20 px-2.5">
@@ -598,7 +598,7 @@ function UpsellCard({
           onPress={onAction}
           className="h-[42px] justify-center rounded-full bg-white px-5"
         >
-          <Text className="text-brand-700 text-[14px] font-semibold">
+          <Text className="text-[14px] font-semibold text-brand-700">
             {copy.action}
           </Text>
         </Pressable>

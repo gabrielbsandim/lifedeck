@@ -40,12 +40,7 @@ import {
 import { planName } from '@lifedeck/client'
 
 export type SectionKey =
-  | 'profile'
-  | 'connections'
-  | 'preferences'
-  | 'security'
-  | 'plan'
-  | 'account'
+  'profile' | 'connections' | 'preferences' | 'security' | 'plan' | 'account'
 
 type SectionMeta = {
   key: SectionKey
@@ -186,7 +181,7 @@ function DesktopNav({
         <span className="text-[11px] font-bold tracking-[0.08em] opacity-75">
           {messages.settings.planWord.toUpperCase()} {planLabel.toUpperCase()}
         </span>
-        <span className="text-[13px] font-semibold leading-snug">
+        <span className="text-[13px] leading-snug font-semibold">
           {isFree ? messages.settings.teaserFree : messages.settings.teaserPaid}
         </span>
       </Link>
@@ -412,7 +407,7 @@ export function SettingsExperience() {
             isFree={isFree}
             planLabel={planLabel}
           />
-          <div className="min-w-0 max-w-2xl flex-1">
+          <div className="max-w-2xl min-w-0 flex-1">
             <SectionBody
               section={desktopActive}
               user={user}
@@ -445,7 +440,7 @@ export function SettingsExperience() {
               onBack={() => setActive(null)}
               backLabel={messages.auth.close}
             />
-            <div className="pt-3 [animation:ld-slide-in_0.22s_cubic-bezier(0.2,0,0,1)]">
+            <div className="[animation:ld-slide-in_0.22s_cubic-bezier(0.2,0,0,1)] pt-3">
               <SectionBody section={active} user={user} onSignedOut={goHome} />
             </div>
           </div>

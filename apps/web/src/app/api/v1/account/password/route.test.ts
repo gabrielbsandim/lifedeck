@@ -27,12 +27,10 @@ vi.mock('@/server/api/logger', () => ({ log: vi.fn() }))
 
 const { PATCH } = await import('@/app/api/v1/account/password/route')
 const { DELETE } = await import('@/app/api/v1/sessions/route')
-const { createSessionToken, SESSION_COOKIE } = await import(
-  '@/server/session/session'
-)
-const { clearSessionValidityCache } = await import(
-  '@/server/session/session-validity'
-)
+const { createSessionToken, SESSION_COOKIE } =
+  await import('@/server/session/session')
+const { clearSessionValidityCache } =
+  await import('@/server/session/session-validity')
 
 function changePassword(token: string, newPassword: string): Promise<Response> {
   return PATCH(

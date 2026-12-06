@@ -34,13 +34,13 @@ export function TextField({
       <TextInput
         placeholderTextColor={colors.ink['400']}
         className={cn(
-          'text-ink-800 h-11 rounded-xl border-[1.5px] px-3.5 text-base',
+          'h-11 rounded-xl border-[1.5px] px-3.5 text-base text-ink-800',
           invalid ? 'border-danger bg-danger/5' : 'border-line bg-surface',
           className,
         )}
         {...props}
       />
-      {invalid ? <Text className="text-danger text-xs">{error}</Text> : null}
+      {invalid ? <Text className="text-xs text-danger">{error}</Text> : null}
     </View>
   )
 }

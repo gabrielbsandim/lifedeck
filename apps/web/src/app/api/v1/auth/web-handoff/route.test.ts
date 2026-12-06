@@ -21,9 +21,8 @@ vi.mock('@/server/container', () => ({
 }))
 
 const { GET, POST } = await import('@/app/api/v1/auth/web-handoff/route')
-const { createSessionToken, readSessionToken, SESSION_COOKIE } = await import(
-  '@/server/session/session'
-)
+const { createSessionToken, readSessionToken, SESSION_COOKIE } =
+  await import('@/server/session/session')
 const { resetNativeAuthClient } = await import('@/server/session/native-auth')
 
 const ORIGIN = 'https://app.test'

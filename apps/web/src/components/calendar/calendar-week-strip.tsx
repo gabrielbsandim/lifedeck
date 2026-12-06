@@ -27,7 +27,7 @@ export function CalendarWeekStrip({
   })
 
   return (
-    <div className="flex gap-1.5 pb-2.5 pt-1">
+    <div className="flex gap-1.5 pt-1 pb-2.5">
       {days.map(day => {
         const isSelected = day === selectedDay
         const isToday = day === today

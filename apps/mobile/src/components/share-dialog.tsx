@@ -66,7 +66,7 @@ export function ShareDialog({ listId, open, onClose }: ShareDialogProps) {
   return (
     <Dialog open={open} onClose={onClose} title={messages.share.title}>
       <View className="gap-4">
-        <Text className="text-ink-500 text-sm">
+        <Text className="text-sm text-ink-500">
           {messages.share.description}
         </Text>
 
@@ -82,8 +82,8 @@ export function ShareDialog({ listId, open, onClose }: ShareDialogProps) {
         {link ? (
           <View className="gap-2">
             <View className="flex-row items-center gap-2">
-              <View className="border-line bg-surface h-10 min-w-0 flex-1 justify-center rounded-xl border px-3">
-                <Text className="text-ink-600 text-xs" numberOfLines={1}>
+              <View className="h-10 min-w-0 flex-1 justify-center rounded-xl border border-line bg-surface px-3">
+                <Text className="text-xs text-ink-600" numberOfLines={1}>
                   {shareUrl(link.token)}
                 </Text>
               </View>
@@ -96,7 +96,7 @@ export function ShareDialog({ listId, open, onClose }: ShareDialogProps) {
               onPress={() => revokeLink.mutate(link.id)}
               className="self-start"
             >
-              <Text className="text-ink-400 text-xs font-medium">
+              <Text className="text-xs font-medium text-ink-400">
                 {messages.share.revoke}
               </Text>
             </Pressable>
@@ -110,8 +110,8 @@ export function ShareDialog({ listId, open, onClose }: ShareDialogProps) {
           </Button>
         )}
 
-        <View className="border-line gap-2 border-t pt-4">
-          <Text className="text-ink-700 text-sm font-medium">
+        <View className="gap-2 border-t border-line pt-4">
+          <Text className="text-sm font-medium text-ink-700">
             {messages.share.inviteTitle}
           </Text>
           <TextField
@@ -130,7 +130,7 @@ export function ShareDialog({ listId, open, onClose }: ShareDialogProps) {
             {messages.share.sendInvite}
           </Button>
           {invite.isSuccess ? (
-            <Text className="text-success text-xs">
+            <Text className="text-xs text-success">
               {messages.share.invited}
             </Text>
           ) : null}

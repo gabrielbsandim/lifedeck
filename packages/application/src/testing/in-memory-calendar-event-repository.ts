@@ -1,9 +1,7 @@
 import type { CalendarEvent, EntityId } from '@lifedeck/domain'
 import type { CalendarEventRepository } from '@/ports/calendar-event-repository'
 
-export class InMemoryCalendarEventRepository
-  implements CalendarEventRepository
-{
+export class InMemoryCalendarEventRepository implements CalendarEventRepository {
   private readonly items = new Map<string, CalendarEvent>()
 
   async save(event: CalendarEvent): Promise<void> {

@@ -26,7 +26,7 @@ export function OnboardingCard() {
     <Card className="p-6 sm:p-8">
       <div className="border-line mb-6 flex flex-col gap-3 border-b pb-6">
         <Logo withWordmark size={30} />
-        <p className="text-ink-600 text-balance text-base font-medium">
+        <p className="text-ink-600 text-base font-medium text-balance">
           {messages.app.tagline}
         </p>
       </div>

@@ -56,14 +56,14 @@ export function Dialog({
           <Pressable
             onPress={() => {}}
             className={cn(
-              'bg-surface w-full p-5',
+              'w-full bg-surface p-5',
               sheet ? 'max-h-[85%] rounded-t-2xl' : 'max-w-sm rounded-2xl',
             )}
           >
             {sheet ? (
-              <View className="bg-line mx-auto mb-4 h-1 w-9 rounded-full" />
+              <View className="mx-auto mb-4 h-1 w-9 rounded-full bg-line" />
             ) : null}
-            <Text className="text-ink-800 mb-4 text-base font-semibold">
+            <Text className="mb-4 text-base font-semibold text-ink-800">
               {title}
             </Text>
             <ScrollView

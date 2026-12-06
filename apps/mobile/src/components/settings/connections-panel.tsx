@@ -49,8 +49,8 @@ function Row({
         <View
           className={
             done
-              ? 'bg-success-soft h-9 w-9 items-center justify-center rounded-full'
-              : 'bg-brand-100 h-9 w-9 items-center justify-center rounded-full'
+              ? 'h-9 w-9 items-center justify-center rounded-full bg-success-soft'
+              : 'h-9 w-9 items-center justify-center rounded-full bg-brand-100'
           }
         >
           {done ? (
@@ -60,8 +60,8 @@ function Row({
           )}
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-ink-800 text-sm font-semibold">{title}</Text>
-          <Text className="text-ink-500 mt-0.5 text-sm">{body}</Text>
+          <Text className="text-sm font-semibold text-ink-800">{title}</Text>
+          <Text className="mt-0.5 text-sm text-ink-500">{body}</Text>
         </View>
       </View>
       {children}
@@ -95,7 +95,7 @@ function CalendarConnect() {
               className="flex-row items-center justify-between gap-2"
             >
               <Text
-                className="text-ink-600 min-w-0 flex-1 text-xs"
+                className="min-w-0 flex-1 text-xs text-ink-600"
                 numberOfLines={1}
               >
                 {connection.accountEmail}
@@ -105,7 +105,7 @@ function CalendarConnect() {
                 onPress={() => disconnect.mutate(connection.id)}
                 className="px-2 py-1"
               >
-                <Text className="text-danger text-xs font-semibold">
+                <Text className="text-xs font-semibold text-danger">
                   {cal.disconnectCalendar}
                 </Text>
               </Pressable>
@@ -115,7 +115,7 @@ function CalendarConnect() {
       ) : (
         <Button
           variant="ghost"
-          className="border-line border"
+          className="border border-line"
           disabled={!entitled}
           onPress={() =>
             void WebBrowser.openBrowserAsync(
@@ -154,16 +154,16 @@ function WhatsappConnect() {
     >
       {linked ? null : pairing?.code ? (
         <View className="gap-2">
-          <Text className="text-ink-500 text-xs">{t.waWaitingHint}</Text>
+          <Text className="text-xs text-ink-500">{t.waWaitingHint}</Text>
           <Button onPress={openWhatsapp} disabled={!pairing.deepLink}>
             {t.waOpen}
           </Button>
-          <Text className="text-ink-500 text-xs">{t.waManual}</Text>
-          <Text className="text-ink-900 text-lg font-bold">{pairing.code}</Text>
+          <Text className="text-xs text-ink-500">{t.waManual}</Text>
+          <Text className="text-lg font-bold text-ink-900">{pairing.code}</Text>
         </View>
       ) : (
         <View className="gap-2">
-          <Text className="text-ink-500 text-xs">{t.waStepA}</Text>
+          <Text className="text-xs text-ink-500">{t.waStepA}</Text>
           <Button
             isLoading={start.isPending}
             onPress={() => start.mutate(undefined)}
@@ -171,7 +171,7 @@ function WhatsappConnect() {
             {t.waConnect}
           </Button>
           {start.isError ? (
-            <Text className="text-danger text-xs">{t.whatsappErr}</Text>
+            <Text className="text-xs text-danger">{t.whatsappErr}</Text>
           ) : null}
         </View>
       )}

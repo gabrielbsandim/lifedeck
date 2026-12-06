@@ -124,8 +124,8 @@ export function CalendarAgenda({
 
   if (populated.length === 0) {
     return (
-      <View className="border-line rounded-[14px] border border-dashed px-5 py-7">
-        <Text className="text-ink-500 text-center text-sm">
+      <View className="rounded-[14px] border border-dashed border-line px-5 py-7">
+        <Text className="text-center text-sm text-ink-500">
           {t.noEventsDay}
         </Text>
       </View>
@@ -140,7 +140,7 @@ export function CalendarAgenda({
         return (
           <View key={day} className="flex-row gap-3.5">
             <View className="w-[42px] items-center pt-0.5">
-              <Text className="text-ink-400 text-[11px] font-bold uppercase">
+              <Text className="text-[11px] font-bold uppercase text-ink-400">
                 {weekdayShort
                   .format(new Date(`${day}T00:00:00.000Z`))
                   .slice(0, 3)}
@@ -160,7 +160,7 @@ export function CalendarAgenda({
                   key={event.id}
                   accessibilityRole="button"
                   onPress={() => onSelectEvent(event)}
-                  className="border-line bg-surface flex-row gap-3 rounded-[14px] border px-3.5 py-3"
+                  className="flex-row gap-3 rounded-[14px] border border-line bg-surface px-3.5 py-3"
                 >
                   <View
                     className="w-1 rounded-full"
@@ -168,22 +168,22 @@ export function CalendarAgenda({
                   />
                   <View className="min-w-0 flex-1 gap-1">
                     <Text
-                      className="text-ink-900 text-[15px] font-semibold"
+                      className="text-[15px] font-semibold text-ink-900"
                       numberOfLines={1}
                     >
                       {event.title || t.untitled}
                     </Text>
                     <View className="flex-row items-center gap-2">
-                      <Text className="text-ink-500 text-[12.5px]">
+                      <Text className="text-[12.5px] text-ink-500">
                         {formatEventTime(event, timeZone, locale, t.allDay)}
                       </Text>
-                      <View className="bg-ink-300 h-[3px] w-[3px] rounded-full" />
+                      <View className="h-[3px] w-[3px] rounded-full bg-ink-300" />
                       <View
                         className="h-[7px] w-[7px] rounded-full"
                         style={{ backgroundColor: eventColor(event, colors) }}
                       />
                       <Text
-                        className="text-ink-500 min-w-0 flex-1 text-[12.5px]"
+                        className="min-w-0 flex-1 text-[12.5px] text-ink-500"
                         numberOfLines={1}
                       >
                         {eventCalendarLabel(event, t.syncedTag, t.title)}
@@ -224,11 +224,11 @@ export function CalendarMonthView({
   })
 
   return (
-    <View className="border-line bg-surface overflow-hidden rounded-2xl border">
-      <View className="border-line flex-row border-b">
+    <View className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <View className="flex-row border-b border-line">
         {(weeks[0] ?? []).map(day => (
           <View key={`head-${day}`} className="flex-1 items-center py-2">
-            <Text className="text-ink-400 text-[11px] font-bold">
+            <Text className="text-[11px] font-bold text-ink-400">
               {weekdayFormat.format(new Date(`${day}T00:00:00.000Z`))}
             </Text>
           </View>
@@ -257,7 +257,7 @@ export function CalendarMonthView({
                     'text-[13px]',
                     !inMonth && 'text-ink-300',
                     inMonth && isToday
-                      ? 'text-brand-accent font-bold'
+                      ? 'font-bold text-brand-accent'
                       : inMonth
                         ? 'text-ink-800'
                         : '',

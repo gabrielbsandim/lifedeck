@@ -9,17 +9,17 @@ export default function NotFoundScreen() {
   const t = messages.errorPage
 
   return (
-    <View className="bg-bg flex-1 justify-center gap-4 px-6">
+    <View className="flex-1 justify-center gap-4 bg-bg px-6">
       <Logo withWordmark size={28} />
       <View className="mt-8 gap-2">
-        <Text className="text-brand-accent text-sm font-semibold">404</Text>
+        <Text className="text-sm font-semibold text-brand-accent">404</Text>
         <Text
           accessibilityRole="header"
-          className="text-ink-900 text-2xl font-bold"
+          className="text-2xl font-bold text-ink-900"
         >
           {t.notFoundTitle}
         </Text>
-        <Text className="text-ink-500 text-sm">{t.notFoundBody}</Text>
+        <Text className="text-sm text-ink-500">{t.notFoundBody}</Text>
       </View>
       <Button className="self-start" onPress={() => router.replace('/')}>
         {t.backHome}

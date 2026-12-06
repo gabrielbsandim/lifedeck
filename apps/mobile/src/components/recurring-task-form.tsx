@@ -172,7 +172,7 @@ export function RecurringTaskForm({
         {onCancel ? (
           <Button
             variant="ghost"
-            className="border-line border"
+            className="border border-line"
             onPress={onCancel}
           >
             {t.cancel}

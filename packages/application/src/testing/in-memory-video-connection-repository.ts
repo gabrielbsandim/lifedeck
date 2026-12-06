@@ -5,9 +5,7 @@ import type {
 } from '@lifedeck/domain'
 import type { VideoConnectionRepository } from '@/ports/video-connection-repository'
 
-export class InMemoryVideoConnectionRepository
-  implements VideoConnectionRepository
-{
+export class InMemoryVideoConnectionRepository implements VideoConnectionRepository {
   private readonly items = new Map<string, VideoConnection>()
 
   async save(connection: VideoConnection): Promise<void> {

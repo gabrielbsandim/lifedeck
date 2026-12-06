@@ -29,7 +29,7 @@ export function SessionGate() {
 
   if (session.isPending) {
     return (
-      <View className="bg-bg absolute inset-0 items-center justify-center">
+      <View className="absolute inset-0 items-center justify-center bg-bg">
         <ActivityIndicator color={colors.brand['600']} />
       </View>
     )
@@ -51,16 +51,16 @@ export function SessionGate() {
   }
 
   return (
-    <View className="bg-bg absolute inset-0 justify-center gap-5 px-6">
-      <View className="border-line gap-3 border-b pb-6">
+    <View className="absolute inset-0 justify-center gap-5 bg-bg px-6">
+      <View className="gap-3 border-b border-line pb-6">
         <Logo withWordmark size={30} />
-        <Text className="text-ink-600 text-base font-medium">
+        <Text className="text-base font-medium text-ink-600">
           {messages.app.tagline}
         </Text>
       </View>
       <View className="gap-1.5">
-        <Text className="text-ink-900 text-2xl font-bold">{t.title}</Text>
-        <Text className="text-ink-500 text-sm">{t.subtitle}</Text>
+        <Text className="text-2xl font-bold text-ink-900">{t.title}</Text>
+        <Text className="text-sm text-ink-500">{t.subtitle}</Text>
       </View>
       <TextField
         testID="onboarding-name"
@@ -81,11 +81,11 @@ export function SessionGate() {
         {t.start}
       </Button>
       {createGuest.isError ? (
-        <Text className="text-danger text-sm">{messages.common.error}</Text>
+        <Text className="text-sm text-danger">{messages.common.error}</Text>
       ) : null}
 
       <Pressable accessibilityRole="button" onPress={() => setSignInOpen(true)}>
-        <Text className="text-brand-accent text-center text-sm font-medium">
+        <Text className="text-center text-sm font-medium text-brand-accent">
           {messages.auth.haveAccount}
         </Text>
       </Pressable>

@@ -137,10 +137,10 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
   return (
     <Card className="gap-4 p-4">
       <View className="gap-1">
-        <Text className="text-ink-900 text-sm font-semibold">
+        <Text className="text-sm font-semibold text-ink-900">
           {m.settingLabel}
         </Text>
-        <Text className="text-ink-500 text-xs">{m.settingHint}</Text>
+        <Text className="text-xs text-ink-500">{m.settingHint}</Text>
       </View>
 
       <TextField
@@ -149,7 +149,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
         onChangeText={setHome}
         placeholder={m.homePlaceholder}
       />
-      <Text className="text-ink-500 -mt-2 text-xs">{m.homeHint}</Text>
+      <Text className="-mt-2 text-xs text-ink-500">{m.homeHint}</Text>
 
       <TextField
         label={m.work}
@@ -159,7 +159,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
       />
 
       <View className="gap-1.5">
-        <Text className="text-ink-700 text-xs font-medium">{m.wakeHour}</Text>
+        <Text className="text-xs font-medium text-ink-700">{m.wakeHour}</Text>
         <View className="flex-row gap-2">
           <HourSelect
             value={wakeHour}
@@ -171,7 +171,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
       </View>
 
       <View className="gap-1.5">
-        <Text className="text-ink-700 text-xs font-medium">{m.quietHours}</Text>
+        <Text className="text-xs font-medium text-ink-700">{m.quietHours}</Text>
         <View className="flex-row items-center gap-2">
           <HourSelect
             value={quietStart}
@@ -179,7 +179,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
             label={m.rangeStart}
             unsetLabel={m.hourUnset}
           />
-          <Text className="text-ink-500 text-xs">{m.quietTo}</Text>
+          <Text className="text-xs text-ink-500">{m.quietTo}</Text>
           <HourSelect
             value={quietEnd}
             onChange={setQuietEnd}
@@ -190,7 +190,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
       </View>
 
       <View className="gap-1.5">
-        <Text className="text-ink-700 text-xs font-medium">{m.workHours}</Text>
+        <Text className="text-xs font-medium text-ink-700">{m.workHours}</Text>
         <View className="flex-row items-center gap-2">
           <HourSelect
             value={workStart}
@@ -198,7 +198,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
             label={m.rangeStart}
             unsetLabel={m.hourUnset}
           />
-          <Text className="text-ink-500 text-xs">{m.quietTo}</Text>
+          <Text className="text-xs text-ink-500">{m.quietTo}</Text>
           <HourSelect
             value={workEnd}
             onChange={setWorkEnd}
@@ -207,23 +207,23 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
           />
         </View>
         {workHoursInvalid ? (
-          <Text className="text-danger text-xs">{m.workHoursInvalid}</Text>
+          <Text className="text-xs text-danger">{m.workHoursInvalid}</Text>
         ) : null}
       </View>
 
       <View className="gap-1.5">
         <View className="flex-row items-center justify-between gap-3">
-          <Text className="text-ink-700 flex-1 text-sm">{m.dailyBrief}</Text>
+          <Text className="flex-1 text-sm text-ink-700">{m.dailyBrief}</Text>
           <Switch
             value={briefEnabled}
             onValueChange={setBriefEnabled}
             accessibilityLabel={m.dailyBrief}
           />
         </View>
-        <Text className="text-ink-500 text-xs">{m.dailyBriefHint}</Text>
+        <Text className="text-xs text-ink-500">{m.dailyBriefHint}</Text>
         {briefEnabled ? (
           <View className="flex-row items-center gap-2">
-            <Text className="text-ink-700 text-xs">{m.briefHour}</Text>
+            <Text className="text-xs text-ink-700">{m.briefHour}</Text>
             <HourSelect
               value={briefHour}
               onChange={setBriefHour}
@@ -236,19 +236,19 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
 
       <View className="gap-1.5">
         <View className="flex-row items-center justify-between gap-3">
-          <Text className="text-ink-700 flex-1 text-sm">{m.nudges}</Text>
+          <Text className="flex-1 text-sm text-ink-700">{m.nudges}</Text>
           <Switch
             value={nudgesEnabled}
             onValueChange={setNudgesEnabled}
             accessibilityLabel={m.nudges}
           />
         </View>
-        <Text className="text-ink-500 text-xs">{m.nudgesHint}</Text>
+        <Text className="text-xs text-ink-500">{m.nudgesHint}</Text>
       </View>
 
       <View className="gap-2">
-        <Text className="text-ink-700 text-xs font-medium">{m.people}</Text>
-        <Text className="text-ink-500 text-xs">{m.peopleHint}</Text>
+        <Text className="text-xs font-medium text-ink-700">{m.people}</Text>
+        <Text className="text-xs text-ink-500">{m.peopleHint}</Text>
         {people.map((person, index) => (
           <View key={index} className="flex-row items-end gap-2">
             <View className="flex-1">
@@ -289,7 +289,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
               }
               className="h-11 justify-center px-2"
             >
-              <Text className="text-ink-400 text-xs font-semibold">
+              <Text className="text-xs font-semibold text-ink-400">
                 {m.remove}
               </Text>
             </Pressable>
@@ -297,7 +297,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
         ))}
         <Button
           variant="ghost"
-          className="border-line self-start border"
+          className="self-start border border-line"
           onPress={() =>
             setPeople(current => [...current, { name: '', relationship: '' }])
           }
@@ -307,11 +307,11 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
       </View>
 
       <View className="gap-2">
-        <Text className="text-ink-700 text-xs font-medium">{m.notes}</Text>
-        <Text className="text-ink-500 text-xs">{m.notesHint}</Text>
+        <Text className="text-xs font-medium text-ink-700">{m.notes}</Text>
+        <Text className="text-xs text-ink-500">{m.notesHint}</Text>
         {notes.map((note, index) => (
           <View key={index} className="flex-row items-center gap-2">
-            <Text className="text-ink-800 flex-1 text-sm">{note}</Text>
+            <Text className="flex-1 text-sm text-ink-800">{note}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={m.remove}
@@ -322,7 +322,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
               }
               className="px-2 py-1"
             >
-              <Text className="text-ink-400 text-xs font-semibold">
+              <Text className="text-xs font-semibold text-ink-400">
                 {m.remove}
               </Text>
             </Pressable>
@@ -338,7 +338,7 @@ export function AssistantMemoryCard({ user }: { user: SessionUser }) {
           </View>
           <Button
             variant="ghost"
-            className="border-line border"
+            className="border border-line"
             disabled={!noteDraft.trim()}
             onPress={() => {
               setNotes(current => [...current, noteDraft.trim()])

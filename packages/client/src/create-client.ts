@@ -14,10 +14,7 @@ export type ApiClientConfig = {
   getLocale?: () => string | undefined
   // Returns a session token sent as `Authorization: Bearer`, or null to omit it.
   getToken?: () =>
-    | string
-    | null
-    | undefined
-    | Promise<string | null | undefined>
+    string | null | undefined | Promise<string | null | undefined>
   // The fetch implementation. Defaults to the global fetch.
   fetch?: typeof fetch
 }

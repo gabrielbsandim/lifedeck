@@ -52,7 +52,7 @@ export function MobileTabBar() {
       aria-label={messages.nav.menu}
       className="border-line bg-surface/90 fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-lg lg:hidden"
     >
-      <div className="mx-auto flex max-w-2xl items-stretch justify-around px-2 pb-[env(safe-area-inset-bottom)] pt-1">
+      <div className="mx-auto flex max-w-2xl items-stretch justify-around px-2 pt-1 pb-[env(safe-area-inset-bottom)]">
         <PlainTab
           href="/"
           active={active === 'today'}

@@ -18,15 +18,15 @@ export function ChatText({ text }: { text: string }) {
       {parseChatText(text).map((line, index) => {
         if (!line.bullet) {
           return (
-            <Text key={index} className="text-ink-800 text-[14.5px]">
+            <Text key={index} className="text-[14.5px] text-ink-800">
               <Spans spans={line.spans} />
             </Text>
           )
         }
         return (
           <View key={index} className="flex-row">
-            <Text className="text-ink-800 w-4 text-[14.5px]">•</Text>
-            <Text className="text-ink-800 shrink text-[14.5px]">
+            <Text className="w-4 text-[14.5px] text-ink-800">•</Text>
+            <Text className="shrink text-[14.5px] text-ink-800">
               <Spans spans={line.spans} />
             </Text>
           </View>

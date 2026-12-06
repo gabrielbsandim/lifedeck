@@ -26,7 +26,7 @@ export function SiteFooter() {
               {SITE_NAME}
             </span>
           </div>
-          <p className="max-w-md text-balance text-sm text-white/70">
+          <p className="max-w-md text-sm text-balance text-white/70">
             {messages.footer.description}
           </p>
         </div>

@@ -57,12 +57,10 @@ const services = await import('@/app/api/v1/booking/services/route')
 const reorder = await import('@/app/api/v1/booking/services/reorder/route')
 const service = await import('@/app/api/v1/booking/services/[id]/route')
 const availability = await import('@/app/api/v1/booking/availability/route')
-const overrides = await import(
-  '@/app/api/v1/booking/availability/overrides/route'
-)
-const override = await import(
-  '@/app/api/v1/booking/availability/overrides/[date]/route'
-)
+const overrides =
+  await import('@/app/api/v1/booking/availability/overrides/route')
+const override =
+  await import('@/app/api/v1/booking/availability/overrides/[date]/route')
 const clients = await import('@/app/api/v1/booking/clients/route')
 const client = await import('@/app/api/v1/booking/clients/[id]/route')
 const bookings = await import('@/app/api/v1/booking/bookings/route')

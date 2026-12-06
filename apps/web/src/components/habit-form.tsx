@@ -103,7 +103,7 @@ export function HabitForm({
       />
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-ink-500 px-0.5 text-xs font-semibold uppercase tracking-wide">
+        <span className="text-ink-500 px-0.5 text-xs font-semibold tracking-wide uppercase">
           {t.cadence}
         </span>
         <div className="bg-muted flex max-w-md gap-1 rounded-xl p-1">
@@ -179,7 +179,7 @@ export function HabitForm({
       )}
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-ink-500 px-0.5 text-xs font-semibold uppercase tracking-wide">
+        <span className="text-ink-500 px-0.5 text-xs font-semibold tracking-wide uppercase">
           {t.checkin}
         </span>
         <select

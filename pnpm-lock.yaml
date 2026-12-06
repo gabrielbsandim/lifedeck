@@ -8,6 +8,7 @@ overrides:
   '@types/node': 22.10.2
   '@types/react': 19.2.0
   cross-spawn@>=7.0.0 <7.1.1: 7.1.2
+  glob@13.0.7: 13.0.6
   ws@>=8.0.0 <8.23.0: 8.23.1
   zod@>=4.0.0 <4.6.6: 4.6.7
 
@@ -6187,8 +6188,8 @@ packages:
     deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     hasBin: true
 
-  glob@13.0.7:
-    resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
+  glob@13.0.6:
+    resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
 
   glob@14.0.6:
@@ -12601,7 +12602,9 @@ snapshots:
       metro-runtime: 0.84.6
     transitivePeerDependencies:
       - '@babel/core'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 
@@ -13157,7 +13160,7 @@ snapshots:
       '@sentry/core': 10.78.0
       dotenv: 17.4.2
       find-up: 5.0.0
-      glob: 13.0.7
+      glob: 13.0.6
       magic-string: 0.30.21
     optionalDependencies:
       rollup: 4.62.2
@@ -16373,7 +16376,7 @@ snapshots:
       package-json-from-dist: 1.0.1
       path-scurry: 1.11.1
 
-  glob@13.0.7:
+  glob@13.0.6:
     dependencies:
       minimatch: 10.2.6
       minipass: 7.1.3

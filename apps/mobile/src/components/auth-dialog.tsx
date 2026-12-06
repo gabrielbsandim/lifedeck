@@ -129,7 +129,7 @@ export function AuthDialog({
     <Dialog open={open} onClose={close} title={titleFor(step)}>
       {step === 'forgot' ? (
         <View className="gap-3">
-          <Text className="text-ink-500 text-sm">
+          <Text className="text-sm text-ink-500">
             {messages.auth.forgotSubtitle}
           </Text>
           <TextField
@@ -143,7 +143,7 @@ export function AuthDialog({
             autoFocus
           />
           {requestReset.isError ? (
-            <Text className="text-danger text-sm">
+            <Text className="text-sm text-danger">
               {errorText(requestReset.error, messages.common.error)}
             </Text>
           ) : null}
@@ -161,7 +161,7 @@ export function AuthDialog({
       ) : null}
       {step === 'reset' ? (
         <View className="gap-3">
-          <Text className="text-ink-500 text-sm">
+          <Text className="text-sm text-ink-500">
             {messages.auth.resetSubtitle}
           </Text>
           <TextField
@@ -183,7 +183,7 @@ export function AuthDialog({
             autoComplete="new-password"
           />
           {reset.isError ? (
-            <Text className="text-danger text-sm">
+            <Text className="text-sm text-danger">
               {errorText(reset.error, messages.common.error)}
             </Text>
           ) : null}
@@ -207,7 +207,7 @@ export function AuthDialog({
       ) : null}
       {step === 'verify' ? (
         <View className="gap-3">
-          <Text className="text-ink-500 text-sm">
+          <Text className="text-sm text-ink-500">
             {messages.auth.verifySubtitle}
           </Text>
           <TextField
@@ -220,7 +220,7 @@ export function AuthDialog({
             autoFocus
           />
           {verify.isError ? (
-            <Text className="text-danger text-sm">
+            <Text className="text-sm text-danger">
               {errorText(verify.error, messages.common.error)}
             </Text>
           ) : null}
@@ -242,7 +242,7 @@ export function AuthDialog({
       ) : null}
       {step === 'credentials' ? (
         <View className="gap-3">
-          <Text className="text-ink-500 text-sm">
+          <Text className="text-sm text-ink-500">
             {mode === 'register'
               ? messages.auth.createAccountSubtitle
               : messages.auth.signInSubtitle}
@@ -269,7 +269,7 @@ export function AuthDialog({
             }
           />
           {register.isError || signIn.isError ? (
-            <Text className="text-danger text-sm">
+            <Text className="text-sm text-danger">
               {errorText(register.error ?? signIn.error, messages.common.error)}
             </Text>
           ) : null}
@@ -278,7 +278,7 @@ export function AuthDialog({
               accessibilityRole="button"
               onPress={() => setStep('forgot')}
             >
-              <Text className="text-brand-accent text-sm font-medium">
+              <Text className="text-sm font-medium text-brand-accent">
                 {messages.auth.forgotPassword}
               </Text>
             </Pressable>
@@ -310,7 +310,7 @@ export function AuthDialog({
             />
           ) : null}
           {apple.isError ? (
-            <Text className="text-danger text-sm">{messages.common.error}</Text>
+            <Text className="text-sm text-danger">{messages.common.error}</Text>
           ) : null}
           <Button
             variant="ghost"
@@ -318,21 +318,21 @@ export function AuthDialog({
               void google.start().then(signedIn => signedIn && close())
             }
             isLoading={google.isPending}
-            className="border-line bg-surface active:bg-bg gap-3 border"
+            className="gap-3 border border-line bg-surface active:bg-bg"
           >
             <GoogleIcon />
-            <Text className="text-ink-700 text-sm font-medium">
+            <Text className="text-sm font-medium text-ink-700">
               {messages.auth.continueWithGoogle}
             </Text>
           </Button>
           {google.isError ? (
-            <Text className="text-danger text-sm">{messages.common.error}</Text>
+            <Text className="text-sm text-danger">{messages.common.error}</Text>
           ) : null}
           <Pressable
             accessibilityRole="button"
             onPress={() => setMode(mode === 'register' ? 'signin' : 'register')}
           >
-            <Text className="text-brand-accent text-sm font-medium">
+            <Text className="text-sm font-medium text-brand-accent">
               {mode === 'register'
                 ? messages.auth.haveAccount
                 : messages.auth.noAccount}

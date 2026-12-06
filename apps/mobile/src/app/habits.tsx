@@ -87,9 +87,9 @@ function WeekBar({
                 day.done
                   ? 'bg-brand-500'
                   : day.scheduled
-                    ? 'border-brand-300 bg-brand-50 border border-dashed'
+                    ? 'border border-dashed border-brand-300 bg-brand-50'
                     : 'bg-line',
-                isToday && 'border-brand-300 border-2',
+                isToday && 'border-2 border-brand-300',
               )}
             >
               {day.done ? <CheckIcon size={16} color="#ffffff" /> : null}
@@ -97,7 +97,7 @@ function WeekBar({
             <Text
               className={cn(
                 'text-[11px]',
-                isToday ? 'text-brand-accent-strong font-bold' : 'text-ink-400',
+                isToday ? 'font-bold text-brand-accent-strong' : 'text-ink-400',
               )}
             >
               {weekdayInitial(locale, day.date)}
@@ -144,14 +144,14 @@ function HabitCard({
               {habit.title}
             </Text>
             {!habit.active ? (
-              <View className="bg-line h-5 justify-center rounded-full px-2">
-                <Text className="text-ink-500 text-[10.5px] font-bold">
+              <View className="h-5 justify-center rounded-full bg-line px-2">
+                <Text className="text-[10.5px] font-bold text-ink-500">
                   {t.paused.toUpperCase()}
                 </Text>
               </View>
             ) : null}
           </View>
-          <Text className="text-ink-500 mt-0.5 text-[13px]">
+          <Text className="mt-0.5 text-[13px] text-ink-500">
             {describeCadence(habit.cadence, locale, t)}
           </Text>
         </View>
@@ -159,10 +159,10 @@ function HabitCard({
         {habit.currentStreak > 0 ? (
           <View
             accessibilityLabel={t.streakAria}
-            className="bg-warning/20 h-7 flex-row items-center gap-1 rounded-full px-2.5"
+            className="h-7 flex-row items-center gap-1 rounded-full bg-warning/20 px-2.5"
           >
             <FlameIcon size={15} color={colors.warning} />
-            <Text className="text-warning text-sm font-extrabold">
+            <Text className="text-sm font-extrabold text-warning">
               {habit.currentStreak}
             </Text>
           </View>
@@ -201,7 +201,7 @@ function HabitCard({
         onPress={onToggleDone}
         className={cn(
           'h-12 flex-row items-center justify-center gap-2 rounded-xl',
-          habit.doneToday ? 'bg-brand-600' : 'border-line bg-surface border',
+          habit.doneToday ? 'bg-brand-600' : 'border border-line bg-surface',
         )}
       >
         {habit.doneToday ? <CheckIcon size={17} color="#ffffff" /> : null}
@@ -220,7 +220,7 @@ function HabitCard({
         onPress={onToggleActive}
         className="self-start"
       >
-        <Text className="text-ink-400 text-xs font-medium">
+        <Text className="text-xs font-medium text-ink-400">
           {habit.active ? t.pause : t.resume}
         </Text>
       </Pressable>
@@ -255,8 +255,8 @@ export default function HabitsScreen() {
       onRefresh={() => void list.refetch()}
     >
       <View className="gap-1">
-        <Text className="text-ink-900 text-2xl font-bold">{t.title}</Text>
-        <Text className="text-ink-500 text-sm">{t.subtitle}</Text>
+        <Text className="text-2xl font-bold text-ink-900">{t.title}</Text>
+        <Text className="text-sm text-ink-500">{t.subtitle}</Text>
       </View>
 
       {adding ? (
@@ -268,7 +268,7 @@ export default function HabitsScreen() {
           onCancel={() => setAdding(false)}
         />
       ) : atFreeCap ? (
-        <View className="bg-brand-600 flex-row items-center gap-4 rounded-2xl p-5">
+        <View className="flex-row items-center gap-4 rounded-2xl bg-brand-600 p-5">
           <View className="min-w-0 flex-1">
             <View className="h-6 justify-center self-start rounded-full bg-white/20 px-2.5">
               <Text className="text-[11px] font-bold text-white">
@@ -291,7 +291,7 @@ export default function HabitsScreen() {
               onPress={() => router.push('/billing')}
               className="h-10 justify-center rounded-full bg-white px-5"
             >
-              <Text className="text-brand-700 text-sm font-semibold">
+              <Text className="text-sm font-semibold text-brand-700">
                 {t.upsellCta}
               </Text>
             </Pressable>
@@ -301,10 +301,10 @@ export default function HabitsScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => setAdding(true)}
-          className="border-brand-300 h-[50px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed"
+          className="h-[50px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-brand-300"
         >
           <PlusIcon size={17} color={colors.brand.accent} />
-          <Text className="text-brand-accent text-sm font-semibold">
+          <Text className="text-sm font-semibold text-brand-accent">
             {t.add}
           </Text>
         </Pressable>
@@ -319,7 +319,7 @@ export default function HabitsScreen() {
 
       {list.isError ? (
         <Card className="items-center gap-3 py-8">
-          <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+          <Text className="text-sm text-ink-500">{messages.common.error}</Text>
           <Button onPress={() => list.refetch()}>
             {messages.common.retry}
           </Button>
@@ -328,13 +328,13 @@ export default function HabitsScreen() {
 
       {list.isSuccess && habits.length === 0 && !adding ? (
         <Card className="items-center gap-3 px-6 py-11">
-          <View className="bg-brand-50 h-16 w-16 items-center justify-center rounded-full">
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-50">
             <FlameIcon size={30} color={colors.brand.accent} />
           </View>
-          <Text className="text-ink-900 text-[17px] font-bold">
+          <Text className="text-[17px] font-bold text-ink-900">
             {t.emptyTitle}
           </Text>
-          <Text className="text-ink-500 text-center text-sm">
+          <Text className="text-center text-sm text-ink-500">
             {t.emptyBody}
           </Text>
           <Button onPress={() => setAdding(true)}>{t.emptyCta}</Button>

@@ -6,9 +6,7 @@ import {
   toEmailVerificationRecord,
 } from '@/database/email-verification-record'
 
-export class PrismaEmailVerificationRepository
-  implements EmailVerificationRepository
-{
+export class PrismaEmailVerificationRepository implements EmailVerificationRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async save(verification: EmailVerification): Promise<void> {

@@ -53,7 +53,7 @@ function openWeb() {
 function WebHint({ t }: { t: HostCopy }) {
   return (
     <View className="flex-row flex-wrap items-center justify-between gap-2">
-      <Text className="text-ink-500 flex-1 text-xs">{t.mobile.editHint}</Text>
+      <Text className="flex-1 text-xs text-ink-500">{t.mobile.editHint}</Text>
       <Button variant="ghost" onPress={openWeb}>
         {t.mobile.openWeb}
       </Button>
@@ -72,10 +72,10 @@ function LinkCard({
   const [copied, setCopied] = useState(false)
   return (
     <Card className="gap-3 p-4">
-      <Text className="text-ink-500 text-xs font-semibold uppercase">
+      <Text className="text-xs font-semibold uppercase text-ink-500">
         {t.link.label}
       </Text>
-      <Text className="text-ink-900 text-[15px] font-semibold" selectable>
+      <Text className="text-[15px] font-semibold text-ink-900" selectable>
         {url.replace(/^https?:\/\//, '')}
       </Text>
       {!page.active ? <Badge>{t.link.paused}</Badge> : null}
@@ -116,12 +116,12 @@ function ServicesView({
   return (
     <View className="gap-3">
       {active.length === 0 ? (
-        <Text className="text-ink-500 text-sm">{t.services.empty}</Text>
+        <Text className="text-sm text-ink-500">{t.services.empty}</Text>
       ) : null}
       {active.map(service => (
         <Card key={service.id} className="gap-1 p-4">
-          <Text className="text-ink-900 font-semibold">{service.name}</Text>
-          <Text className="text-ink-500 text-sm">
+          <Text className="font-semibold text-ink-900">{service.name}</Text>
+          <Text className="text-sm text-ink-500">
             {[
               messages.booking.minutes.replace(
                 '{n}',
@@ -134,14 +134,14 @@ function ServicesView({
               .join(' · ')}
           </Text>
           {service.requiresApproval ? (
-            <Text className="text-ink-400 text-xs">{t.services.approval}</Text>
+            <Text className="text-xs text-ink-400">{t.services.approval}</Text>
           ) : null}
           <View className="mt-2 flex-row items-center justify-between gap-3">
             <View className="flex-1">
-              <Text className="text-ink-800 text-sm font-medium">
+              <Text className="text-sm font-medium text-ink-800">
                 {t.services.recurring}
               </Text>
-              <Text className="text-ink-500 text-xs">
+              <Text className="text-xs text-ink-500">
                 {t.services.recurringHint}
               </Text>
             </View>
@@ -178,15 +178,15 @@ function HoursView({
   return (
     <View className="gap-3">
       <Card className="gap-2 p-4">
-        <Text className="text-ink-500 text-xs">
+        <Text className="text-xs text-ink-500">
           {t.hours.timezoneNote.replace('{zone}', zone)}
         </Text>
         {weeklyByDay(setup.weekly).map(day => (
           <View key={day.weekday} className="flex-row justify-between gap-3">
-            <Text className="text-ink-800 text-sm font-semibold capitalize">
+            <Text className="text-sm font-semibold capitalize text-ink-800">
               {labels[day.weekday]}
             </Text>
-            <Text className="text-ink-600 text-sm">
+            <Text className="text-sm text-ink-600">
               {day.windows.length > 0 ? day.windows.join(', ') : t.hours.closed}
             </Text>
           </View>
@@ -194,7 +194,7 @@ function HoursView({
       </Card>
       {setup.overrides.length > 0 ? (
         <Card className="gap-2 p-4">
-          <Text className="text-ink-500 text-xs font-semibold uppercase">
+          <Text className="text-xs font-semibold uppercase text-ink-500">
             {t.hours.overrides}
           </Text>
           {setup.overrides.map(override => (
@@ -202,8 +202,8 @@ function HoursView({
               key={override.date}
               className="flex-row justify-between gap-3"
             >
-              <Text className="text-ink-800 text-sm">{override.date}</Text>
-              <Text className="text-ink-600 text-sm">
+              <Text className="text-sm text-ink-800">{override.date}</Text>
+              <Text className="text-sm text-ink-600">
                 {override.windows.length > 0
                   ? weeklyByDay(
                       override.windows.map(window => ({
@@ -252,7 +252,7 @@ function Upsell({ t }: { t: HostCopy }) {
   const router = useRouter()
   const checkout = useWebCheckout()
   return (
-    <View className="bg-brand-600 gap-3 rounded-2xl p-6">
+    <View className="gap-3 rounded-2xl bg-brand-600 p-6">
       <Text className="text-[11px] font-semibold uppercase text-white">
         {t.upsellBadge}
       </Text>
@@ -264,7 +264,7 @@ function Upsell({ t }: { t: HostCopy }) {
           onPress={() => router.push('/billing')}
           className="h-10 justify-center self-start rounded-full bg-white px-5"
         >
-          <Text className="text-brand-700 text-sm font-semibold">
+          <Text className="text-sm font-semibold text-brand-700">
             {t.upsellCta}
           </Text>
         </Pressable>
@@ -300,7 +300,7 @@ export default function BookingScreen() {
     return (
       <Screen>
         <Card className="items-center gap-3 py-8">
-          <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+          <Text className="text-sm text-ink-500">{messages.common.error}</Text>
           <Button onPress={() => setup.refetch()}>
             {messages.common.retry}
           </Button>
@@ -313,10 +313,10 @@ export default function BookingScreen() {
     return (
       <Screen>
         <Card className="gap-3 p-6">
-          <Text className="text-ink-900 text-[17px] font-bold">
+          <Text className="text-[17px] font-bold text-ink-900">
             {t.wizard.title}
           </Text>
-          <Text className="text-ink-500 text-sm">{t.mobile.setupHint}</Text>
+          <Text className="text-sm text-ink-500">{t.mobile.setupHint}</Text>
           <Button className="self-start" onPress={openWeb}>
             {t.mobile.openWeb}
           </Button>

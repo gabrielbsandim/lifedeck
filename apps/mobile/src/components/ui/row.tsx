@@ -59,11 +59,11 @@ export function Row({
           {label}
         </Text>
         {description ? (
-          <Text className="text-ink-500 text-xs">{description}</Text>
+          <Text className="text-xs text-ink-500">{description}</Text>
         ) : null}
       </View>
       {value ? (
-        <Text className="text-ink-500 text-sm" numberOfLines={1}>
+        <Text className="text-sm text-ink-500" numberOfLines={1}>
           {value}
         </Text>
       ) : null}

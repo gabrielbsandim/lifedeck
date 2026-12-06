@@ -34,9 +34,7 @@ export class InMemoryBookingPageRepository implements BookingPageRepository {
   }
 }
 
-export class InMemoryBookingServiceRepository
-  implements BookingServiceRepository
-{
+export class InMemoryBookingServiceRepository implements BookingServiceRepository {
   readonly items = new Map<string, BookingService>()
 
   async save(service: BookingService): Promise<void> {
@@ -87,9 +85,7 @@ export class InMemoryAvailabilityRepository implements AvailabilityRepository {
   }
 }
 
-export class InMemoryBookingClientRepository
-  implements BookingClientRepository
-{
+export class InMemoryBookingClientRepository implements BookingClientRepository {
   readonly items = new Map<string, BookingClient>()
 
   async save(client: BookingClient): Promise<void> {

@@ -11,15 +11,7 @@ import palette from '@/theme/palette.json'
 type TokenName = keyof (typeof palette)['light']
 
 type BrandStep =
-  | '50'
-  | '100'
-  | '200'
-  | '300'
-  | '400'
-  | '500'
-  | '600'
-  | '700'
-  | '900'
+  '50' | '100' | '200' | '300' | '400' | '500' | '600' | '700' | '900'
 
 type InkStep = '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900'
 

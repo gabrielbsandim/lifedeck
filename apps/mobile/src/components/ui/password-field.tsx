@@ -19,7 +19,7 @@ export type PasswordFieldProps = Omit<
 function EyeGlyph({ visible }: { visible: boolean }) {
   // A one-character glyph reads better here than shipping two more SVG paths
   // for a control this small.
-  return <Text className="text-ink-400 text-base">{visible ? '⦸' : '◉'}</Text>
+  return <Text className="text-base text-ink-400">{visible ? '⦸' : '◉'}</Text>
 }
 
 export function PasswordField({
@@ -51,7 +51,7 @@ export function PasswordField({
           secureTextEntry={!visible}
           placeholderTextColor={colors.ink['400']}
           className={cn(
-            'text-ink-800 h-11 rounded-xl border-[1.5px] pl-3.5 pr-11 text-base',
+            'h-11 rounded-xl border-[1.5px] pl-3.5 pr-11 text-base text-ink-800',
             invalid ? 'border-danger bg-danger/5' : 'border-line bg-surface',
             className,
           )}
@@ -66,7 +66,7 @@ export function PasswordField({
           <EyeGlyph visible={visible} />
         </Pressable>
       </View>
-      {invalid ? <Text className="text-danger text-xs">{error}</Text> : null}
+      {invalid ? <Text className="text-xs text-danger">{error}</Text> : null}
     </View>
   )
 }

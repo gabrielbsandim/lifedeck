@@ -38,7 +38,7 @@ export default function SharedBoardScreen() {
     return (
       <Screen>
         <Card className="items-center gap-3 p-8">
-          <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+          <Text className="text-sm text-ink-500">{messages.common.error}</Text>
           <Button variant="ghost" onPress={() => router.replace('/')}>
             {messages.app.name}
           </Button>
@@ -56,18 +56,18 @@ export default function SharedBoardScreen() {
       <Stack.Screen options={{ title: list.title }} />
 
       <View className="gap-2">
-        <Text className="text-brand-accent text-sm font-medium">
+        <Text className="text-sm font-medium text-brand-accent">
           {messages.app.name}
         </Text>
         <View className="flex-row items-center gap-2">
-          <Text className="text-ink-900 text-2xl font-semibold">
+          <Text className="text-2xl font-semibold text-ink-900">
             {list.title}
           </Text>
           <Badge tone="shared">
             {canEdit ? messages.share.editable : messages.share.readOnly}
           </Badge>
         </View>
-        <Text className="text-ink-500 text-sm">
+        <Text className="text-sm text-ink-500">
           {messages.task.progress
             .replace('{done}', String(doneCount))
             .replace('{total}', String(tasks.length))}
@@ -97,7 +97,7 @@ export default function SharedBoardScreen() {
               return (
                 <View
                   key={task.id}
-                  className="border-line bg-surface flex-row items-center gap-3 rounded-xl border px-3.5 py-3"
+                  className="flex-row items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3"
                 >
                   <TaskCheckbox
                     checked={completed}

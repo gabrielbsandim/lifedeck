@@ -89,7 +89,7 @@ export function DailyBoard({
   if (board.isError) {
     return (
       <Card className="items-center gap-3 p-8">
-        <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+        <Text className="text-sm text-ink-500">{messages.common.error}</Text>
         <Button variant="ghost" onPress={() => board.refetch()}>
           {messages.common.retry}
         </Button>
@@ -151,14 +151,14 @@ export function DailyBoard({
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-row items-center gap-2">
             <LogoMark size={20} />
-            <Text className="text-brand-accent text-sm font-medium">
+            <Text className="text-sm font-medium text-brand-accent">
               {messages.app.name}
             </Text>
           </View>
           <NotificationBell />
         </View>
         <View className="gap-1.5">
-          <Text className="text-ink-900 text-[28px] font-bold">
+          <Text className="text-[28px] font-bold text-ink-900">
             {firstName ? `${greeting}, ${firstName}` : greeting}
           </Text>
           <View className="flex-row items-center gap-1">
@@ -187,9 +187,9 @@ export function DailyBoard({
               <Pressable
                 accessibilityRole="button"
                 onPress={() => onDateChange(today)}
-                className="bg-brand-50 ml-1 rounded-lg px-2 py-0.5"
+                className="ml-1 rounded-lg bg-brand-50 px-2 py-0.5"
               >
-                <Text className="text-brand-accent text-xs font-semibold">
+                <Text className="text-xs font-semibold text-brand-accent">
                   {messages.home.goToToday}
                 </Text>
               </Pressable>
@@ -207,14 +207,14 @@ export function DailyBoard({
       <Card className="flex-row items-center gap-3.5 p-4">
         <ProgressRing percent={pct} />
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="text-ink-900 text-[15px] font-semibold">
+          <Text className="text-[15px] font-semibold text-ink-900">
             {progressLabel}
           </Text>
           <Text
             className={
               allDone
                 ? 'text-sm font-semibold text-violet-500'
-                : 'text-ink-500 text-sm'
+                : 'text-sm text-ink-500'
             }
           >
             {allDone ? messages.task.allDone : messages.home.keepGoing}
@@ -224,15 +224,15 @@ export function DailyBoard({
           accessibilityRole="button"
           accessibilityLabel={messages.list.share}
           onPress={() => setShareOpen(true)}
-          className="bg-brand-50 h-10 w-10 items-center justify-center rounded-full"
+          className="h-10 w-10 items-center justify-center rounded-full bg-brand-50"
         >
           <ShareIcon size={17} color={colors.brand.accentStrong} />
         </Pressable>
       </Card>
 
       {carryOver.length > 0 ? (
-        <View className="bg-brand-50 border-brand-100 rounded-2xl border p-4">
-          <Text className="text-brand-accent-strong mb-2 text-[13px] font-bold">
+        <View className="rounded-2xl border border-brand-100 bg-brand-50 p-4">
+          <Text className="mb-2 text-[13px] font-bold text-brand-accent-strong">
             {messages.carryOver.pendingTitle}
           </Text>
           {carryOver.map(item => (
@@ -241,10 +241,10 @@ export function DailyBoard({
               className="flex-row items-center gap-2.5 py-1"
             >
               <View className="min-w-0 flex-1">
-                <Text className="text-ink-800 text-sm" numberOfLines={1}>
+                <Text className="text-sm text-ink-800" numberOfLines={1}>
                   {item.task.title}
                 </Text>
-                <Text className="text-ink-400 text-xs">
+                <Text className="text-xs text-ink-400">
                   {messages.carryOver.broughtFrom.replace(
                     '{date}',
                     formatShortDate(item.fromDate, locale),
@@ -257,9 +257,9 @@ export function DailyBoard({
                   bringTask.isPending && bringTask.variables === item.task.id
                 }
                 onPress={() => bringTask.mutate(item.task.id)}
-                className="bg-surface h-8 justify-center rounded-full px-3"
+                className="h-8 justify-center rounded-full bg-surface px-3"
               >
-                <Text className="text-brand-accent-strong text-[12.5px] font-semibold">
+                <Text className="text-[12.5px] font-semibold text-brand-accent-strong">
                   {messages.carryOver.bring}
                 </Text>
               </Pressable>
@@ -279,14 +279,14 @@ export function DailyBoard({
           placeholderTextColor={colors.ink['400']}
           accessibilityLabel={messages.task.add}
           maxLength={280}
-          className="border-line text-ink-800 bg-surface h-12 flex-1 rounded-[14px] border-[1.5px] px-4 text-base"
+          className="h-12 flex-1 rounded-[14px] border-[1.5px] border-line bg-surface px-4 text-base text-ink-800"
         />
         <Pressable
           testID="add-task-submit"
           accessibilityRole="button"
           accessibilityLabel={messages.task.addAction}
           onPress={addTask}
-          className="bg-brand-600 h-12 w-12 items-center justify-center rounded-[14px]"
+          className="h-12 w-12 items-center justify-center rounded-[14px] bg-brand-600"
         >
           <PlusIcon size={20} color="#ffffff" />
         </Pressable>
@@ -362,7 +362,7 @@ function DatePill({
       className="flex-row items-center gap-1.5 rounded-lg px-1.5 py-0.5"
     >
       <CalendarIcon size={14} color={colors.ink['500']} />
-      <Text className="text-ink-500 text-sm font-medium">{label}</Text>
+      <Text className="text-sm font-medium text-ink-500">{label}</Text>
     </Pressable>
   )
 }

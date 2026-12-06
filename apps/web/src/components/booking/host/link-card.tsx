@@ -32,12 +32,12 @@ export function LinkCard({
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <p className="text-ink-500 text-xs font-semibold uppercase tracking-wide">
+          <p className="text-ink-500 text-xs font-semibold tracking-wide uppercase">
             {t.link.label}
           </p>
           {!page.active && <Badge>{t.link.paused}</Badge>}
         </div>
-        <p className="break-all text-base font-semibold">{url}</p>
+        <p className="text-base font-semibold break-all">{url}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => void copy()}>

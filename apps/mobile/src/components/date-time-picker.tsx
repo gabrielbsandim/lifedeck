@@ -56,16 +56,16 @@ export function DateField({
   return (
     <View className={cn('gap-1.5', className)}>
       {label ? (
-        <Text className="text-ink-700 text-sm font-medium">{label}</Text>
+        <Text className="text-sm font-medium text-ink-700">{label}</Text>
       ) : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => setOpen(true)}
-        className="border-line bg-surface h-11 flex-row items-center gap-2 rounded-xl border-[1.5px] px-3.5"
+        className="h-11 flex-row items-center gap-2 rounded-xl border-[1.5px] border-line bg-surface px-3.5"
       >
         <CalendarIcon size={16} color={colors.ink['400']} />
-        <Text className="text-ink-800 flex-1 text-base">
+        <Text className="flex-1 text-base text-ink-800">
           {display ?? value}
         </Text>
       </Pressable>
@@ -87,7 +87,7 @@ export function DateField({
       ) : null}
       {open && Platform.OS === 'ios' ? (
         <Pressable accessibilityRole="button" onPress={close}>
-          <Text className="text-brand-accent text-center text-sm font-semibold">
+          <Text className="text-center text-sm font-semibold text-brand-accent">
             OK
           </Text>
         </Pressable>
@@ -120,16 +120,16 @@ export function TimeField({
   return (
     <View className={cn('gap-1.5', className)}>
       {label ? (
-        <Text className="text-ink-700 text-sm font-medium">{label}</Text>
+        <Text className="text-sm font-medium text-ink-700">{label}</Text>
       ) : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => setOpen(true)}
-        className="border-line bg-surface h-11 flex-row items-center gap-2 rounded-xl border-[1.5px] px-3.5"
+        className="h-11 flex-row items-center gap-2 rounded-xl border-[1.5px] border-line bg-surface px-3.5"
       >
         <ClockIcon size={16} color={colors.ink['400']} />
-        <Text className="text-ink-800 flex-1 text-base">{value}</Text>
+        <Text className="flex-1 text-base text-ink-800">{value}</Text>
       </Pressable>
       {open ? (
         <DateTimePicker
@@ -150,7 +150,7 @@ export function TimeField({
       ) : null}
       {open && Platform.OS === 'ios' ? (
         <Pressable accessibilityRole="button" onPress={() => setOpen(false)}>
-          <Text className="text-brand-accent text-center text-sm font-semibold">
+          <Text className="text-center text-sm font-semibold text-brand-accent">
             OK
           </Text>
         </Pressable>

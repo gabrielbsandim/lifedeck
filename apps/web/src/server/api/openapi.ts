@@ -1145,17 +1145,15 @@ const BOOKING_PATHS: BookingPath[] = [
       ['reschedule', 'Move a booking', rescheduleBookingSchema],
       ['outcome', 'Record how a past booking went', markBookingOutcomeSchema],
     ] as const
-  ).map(
-    ([action, summary, body]): BookingPath => ({
-      method: 'post',
-      path: `/booking/bookings/{id}/${action}`,
-      summary,
-      operationId: `${action}Booking`,
-      scope: 'booking:write',
-      request: { params: z.object({ id: idParam }), body: jsonBody(body) },
-      ok: done,
-    }),
-  ),
+  ).map(([action, summary, body]): BookingPath => ({
+    method: 'post',
+    path: `/booking/bookings/{id}/${action}`,
+    summary,
+    operationId: `${action}Booking`,
+    scope: 'booking:write',
+    request: { params: z.object({ id: idParam }), body: jsonBody(body) },
+    ok: done,
+  })),
   {
     method: 'get',
     path: '/public/booking/{slug}',

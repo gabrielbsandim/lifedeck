@@ -37,9 +37,7 @@ function fromPrisma(record: {
   }
 }
 
-export class PrismaChannelIdentityRepository
-  implements ChannelIdentityRepository
-{
+export class PrismaChannelIdentityRepository implements ChannelIdentityRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async save(identity: ChannelIdentity): Promise<void> {

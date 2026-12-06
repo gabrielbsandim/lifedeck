@@ -24,15 +24,15 @@ export function AccountMenu() {
       {registered ? (
         <Link
           href="/settings"
-          className="border-line text-ink-700 hover:bg-bg bg-surface flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm font-medium transition"
+          className="border-line text-ink-700 hover:bg-bg bg-surface flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-medium transition"
         >
           <span className="relative">
             <Avatar name={user.displayName} src={user.avatarUrl} size="sm" />
             <span
               className={
                 user.isEmailVerified
-                  ? 'ring-bg bg-success absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2'
-                  : 'ring-bg bg-warning absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2'
+                  ? 'ring-bg bg-success absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2'
+                  : 'ring-bg bg-warning absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2'
               }
               aria-hidden
             />

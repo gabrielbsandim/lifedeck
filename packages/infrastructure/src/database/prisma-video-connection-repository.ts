@@ -45,9 +45,7 @@ export function toDomainVideoConnection(
   }
 }
 
-export class PrismaVideoConnectionRepository
-  implements VideoConnectionRepository
-{
+export class PrismaVideoConnectionRepository implements VideoConnectionRepository {
   constructor(
     private readonly prisma: PrismaClient,
     private readonly cipher: TokenCipher,

@@ -40,7 +40,7 @@ function Group({
 }) {
   return (
     <View className="gap-2">
-      <Text className="text-ink-500 px-1 text-xs font-semibold uppercase">
+      <Text className="px-1 text-xs font-semibold uppercase text-ink-500">
         {title}
       </Text>
       <Card className="overflow-hidden p-0">{children}</Card>
@@ -64,10 +64,10 @@ export default function ProfileScreen() {
   if (user.isGuest || user.email === null) {
     return (
       <Screen safeTop>
-        <Text className="text-ink-900 text-2xl font-bold">
+        <Text className="text-2xl font-bold text-ink-900">
           {messages.settings.title}
         </Text>
-        <Text className="text-ink-500 text-sm">
+        <Text className="text-sm text-ink-500">
           {messages.auth.createAccountSubtitle}
         </Text>
         <Button className="self-start" onPress={() => setAuthOpen(true)}>
@@ -106,7 +106,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen safeTop>
-      <Text className="text-ink-900 text-[28px] font-bold">
+      <Text className="text-[28px] font-bold text-ink-900">
         {messages.settings.profile}
       </Text>
 
@@ -114,16 +114,16 @@ export default function ProfileScreen() {
         <Card className="flex-row items-center gap-3 p-3.5">
           <Avatar name={user.displayName} src={user.avatarUrl} size="md" />
           <View className="min-w-0 flex-1 gap-0.5">
-            <Text className="text-ink-900 text-base font-semibold">
+            <Text className="text-base font-semibold text-ink-900">
               {user.displayName}
             </Text>
-            <Text className="text-ink-500 text-[13px]" numberOfLines={1}>
+            <Text className="text-[13px] text-ink-500" numberOfLines={1}>
               {user.email}
             </Text>
             {user.isEmailVerified ? (
               <View className="flex-row items-center gap-1.5">
-                <View className="bg-success h-1.5 w-1.5 rounded-full" />
-                <Text className="text-success text-xs font-medium">
+                <View className="h-1.5 w-1.5 rounded-full bg-success" />
+                <Text className="text-xs font-medium text-success">
                   {messages.auth.verified}
                 </Text>
               </View>
@@ -137,7 +137,7 @@ export default function ProfileScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/billing')}
-          className="bg-brand-600 gap-2 rounded-2xl p-4"
+          className="gap-2 rounded-2xl bg-brand-600 p-4"
         >
           <Text className="text-[11px] font-bold text-white/70">
             {messages.settings.planWord.toUpperCase()} {planLabel.toUpperCase()}
@@ -146,7 +146,7 @@ export default function ProfileScreen() {
             {messages.settings.teaserFree}
           </Text>
           <View className="mt-1 self-start rounded-full bg-white px-4 py-1.5">
-            <Text className="text-brand-700 text-[13px] font-semibold">
+            <Text className="text-[13px] font-semibold text-brand-700">
               {messages.billing.seePlans}
             </Text>
           </View>
@@ -155,14 +155,14 @@ export default function ProfileScreen() {
       {hasBilling && !isFree ? (
         <Pressable accessibilityRole="button" onPress={() => open('plano')}>
           <Card className="flex-row items-center gap-3 p-3.5">
-            <View className="bg-brand-600 h-10 w-10 items-center justify-center rounded-xl">
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-brand-600">
               <DeckGlyph size={22} color="#ffffff" />
             </View>
             <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="text-ink-900 text-[15px] font-semibold">
+              <Text className="text-[15px] font-semibold text-ink-900">
                 {messages.settings.planWord} {planLabel}
               </Text>
-              <Text className="text-ink-500 text-[13px]">
+              <Text className="text-[13px] text-ink-500">
                 {messages.settings.teaserPaid}
               </Text>
             </View>

@@ -41,7 +41,7 @@ export function Select({
   return (
     <View className={cn('gap-1.5', className)}>
       {label ? (
-        <Text className="text-ink-700 text-sm font-medium">{label}</Text>
+        <Text className="text-sm font-medium text-ink-700">{label}</Text>
       ) : null}
       <Pressable
         accessibilityRole="button"
@@ -49,7 +49,7 @@ export function Select({
         disabled={disabled}
         onPress={() => setOpen(true)}
         className={cn(
-          'border-line bg-surface h-11 flex-row items-center justify-between rounded-xl border-[1.5px] px-3.5',
+          'h-11 flex-row items-center justify-between rounded-xl border-[1.5px] border-line bg-surface px-3.5',
           disabled && 'opacity-50',
         )}
       >
@@ -83,12 +83,12 @@ export function Select({
                   onChange(option.value)
                   setOpen(false)
                 }}
-                className="active:bg-bg flex-row items-center gap-3 rounded-xl px-2 py-3"
+                className="flex-row items-center gap-3 rounded-xl px-2 py-3 active:bg-bg"
               >
                 <Text
                   className={cn(
                     'flex-1 text-[15px]',
-                    active ? 'text-brand-accent font-semibold' : 'text-ink-800',
+                    active ? 'font-semibold text-brand-accent' : 'text-ink-800',
                   )}
                 >
                   {option.label}

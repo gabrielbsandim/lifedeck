@@ -79,7 +79,7 @@ export default function ListDetailScreen() {
     return (
       <Screen>
         <Card className="items-center gap-3 p-8">
-          <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+          <Text className="text-sm text-ink-500">{messages.common.error}</Text>
           <Button variant="ghost" onPress={() => router.back()}>
             {messages.lists.back}
           </Button>
@@ -171,7 +171,7 @@ export default function ListDetailScreen() {
             className="min-w-0 flex-1"
           >
             <Text
-              className="text-ink-800 text-2xl font-semibold"
+              className="text-2xl font-semibold text-ink-800"
               numberOfLines={2}
             >
               {list.data.title}
@@ -185,7 +185,7 @@ export default function ListDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel={messages.list.share}
               onPress={() => setShareOpen(true)}
-              className="bg-brand-600 h-9 flex-row items-center gap-1.5 rounded-xl px-3.5"
+              className="h-9 flex-row items-center gap-1.5 rounded-xl bg-brand-600 px-3.5"
             >
               <ShareIcon size={15} color="#ffffff" />
               <Text className="text-sm font-semibold text-white">
@@ -232,12 +232,12 @@ export default function ListDetailScreen() {
         title={messages.lists.deleteTitle}
       >
         <View className="gap-4">
-          <Text className="text-ink-500 text-sm">
+          <Text className="text-sm text-ink-500">
             {messages.lists.deleteBody}
           </Text>
           <View className="flex-row gap-2">
             <Button
-              className="bg-danger h-9 flex-1"
+              className="h-9 flex-1 bg-danger"
               isLoading={deleteList.isPending}
               onPress={() =>
                 deleteList.mutate(listId, {
@@ -264,12 +264,12 @@ export default function ListDetailScreen() {
         title={messages.lists.leaveTitle}
       >
         <View className="gap-4">
-          <Text className="text-ink-500 text-sm">
+          <Text className="text-sm text-ink-500">
             {messages.lists.leaveBody}
           </Text>
           <View className="flex-row gap-2">
             <Button
-              className="bg-danger h-9 flex-1"
+              className="h-9 flex-1 bg-danger"
               isLoading={leaveList.isPending}
               onPress={() =>
                 leaveList.mutate(listId, {
@@ -292,16 +292,16 @@ export default function ListDetailScreen() {
 
       <Card className="gap-2 p-4">
         <View className="flex-row items-baseline justify-between">
-          <Text className="text-ink-700 text-sm font-semibold">
+          <Text className="text-sm font-semibold text-ink-700">
             {progressLabel}
           </Text>
-          <Text className="text-brand-accent-strong text-[19px] font-extrabold">
+          <Text className="text-[19px] font-extrabold text-brand-accent-strong">
             {pct}%
           </Text>
         </View>
-        <View className="bg-line h-[7px] overflow-hidden rounded-full">
+        <View className="h-[7px] overflow-hidden rounded-full bg-line">
           <View
-            className="bg-brand-600 h-full rounded-full"
+            className="h-full rounded-full bg-brand-600"
             style={{ width: `${pct}%` }}
           />
         </View>
@@ -317,13 +317,13 @@ export default function ListDetailScreen() {
           placeholderTextColor={colors.ink['400']}
           accessibilityLabel={messages.task.add}
           maxLength={280}
-          className="border-line text-ink-800 bg-surface h-12 flex-1 rounded-[14px] border-[1.5px] px-4 text-base"
+          className="h-12 flex-1 rounded-[14px] border-[1.5px] border-line bg-surface px-4 text-base text-ink-800"
         />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={messages.task.addAction}
           onPress={addTask}
-          className="bg-brand-600 h-12 w-12 items-center justify-center rounded-[14px]"
+          className="h-12 w-12 items-center justify-center rounded-[14px] bg-brand-600"
         >
           <PlusIcon size={20} color="#ffffff" />
         </Pressable>

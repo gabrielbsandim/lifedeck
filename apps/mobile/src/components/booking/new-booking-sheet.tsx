@@ -49,7 +49,7 @@ function Toggle({
 }) {
   return (
     <View className="flex-row items-center justify-between gap-3">
-      <Text className="text-ink-800 flex-1 text-sm font-medium">{label}</Text>
+      <Text className="flex-1 text-sm font-medium text-ink-800">{label}</Text>
       <Switch
         value={value}
         onValueChange={onChange}
@@ -163,7 +163,7 @@ export function NewBookingSheet({
             keyboardShouldPersistTaps="handled"
           >
             {clients.data?.length === 0 ? (
-              <Text className="text-ink-600 text-sm">{c.noClients}</Text>
+              <Text className="text-sm text-ink-600">{c.noClients}</Text>
             ) : null}
             <Select
               label={c.client}
@@ -204,7 +204,7 @@ export function NewBookingSheet({
             />
             {draft.repeat ? (
               <>
-                <Text className="text-ink-700 text-sm font-medium">
+                <Text className="text-sm font-medium text-ink-700">
                   {c.weekdays}
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
@@ -223,11 +223,11 @@ export function NewBookingSheet({
                           })
                         }
                         className={cn(
-                          'border-line h-9 justify-center rounded-xl border px-3',
+                          'h-9 justify-center rounded-xl border border-line px-3',
                           on && 'border-brand-600 bg-brand-50',
                         )}
                       >
-                        <Text className="text-ink-800 text-sm">
+                        <Text className="text-sm text-ink-800">
                           {day.label}
                         </Text>
                       </Pressable>
@@ -265,7 +265,7 @@ export function NewBookingSheet({
                 ))
               : null}
             {failed ? (
-              <Text className="text-danger text-sm">{t.failed}</Text>
+              <Text className="text-sm text-danger">{t.failed}</Text>
             ) : null}
             <View className="flex-row gap-2">
               {draft.repeat && !preview ? (

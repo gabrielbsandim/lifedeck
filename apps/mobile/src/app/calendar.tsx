@@ -88,7 +88,7 @@ export default function CalendarScreen() {
     return (
       <Screen>
         <Card className="items-center gap-3 p-8">
-          <Text className="text-ink-500 text-center text-sm">
+          <Text className="text-center text-sm text-ink-500">
             {messages.getStarted.calendarBody}
           </Text>
         </Card>
@@ -122,16 +122,16 @@ export default function CalendarScreen() {
 
       <View className="gap-2.5">
         <View className="flex-row items-center justify-between">
-          <Text className="text-ink-900 text-lg font-bold">{monthTitle}</Text>
+          <Text className="text-lg font-bold text-ink-900">{monthTitle}</Text>
           <View className="flex-row items-center gap-2">
             {canFindTime ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setFindingTime(true)}
-                className="border-line bg-surface h-[30px] flex-row items-center gap-1.5 rounded-full border px-3"
+                className="h-[30px] flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-3"
               >
                 <ClockIcon size={13} color={colors.ink['500']} />
-                <Text className="text-ink-500 text-xs font-bold">
+                <Text className="text-xs font-bold text-ink-500">
                   {t.findTime.title}
                 </Text>
               </Pressable>
@@ -142,15 +142,15 @@ export default function CalendarScreen() {
                 setAnchor(today)
                 setSelectedDay(today)
               }}
-              className="border-line bg-surface h-[30px] justify-center rounded-full border px-3"
+              className="h-[30px] justify-center rounded-full border border-line bg-surface px-3"
             >
-              <Text className="text-ink-500 text-xs font-bold">{t.today}</Text>
+              <Text className="text-xs font-bold text-ink-500">{t.today}</Text>
             </Pressable>
           </View>
         </View>
 
         <View className="flex-row gap-2">
-          <View className="border-line bg-surface flex-1 flex-row gap-[3px] rounded-xl border p-[3px]">
+          <View className="flex-1 flex-row gap-[3px] rounded-xl border border-line bg-surface p-[3px]">
             {(['agenda', 'month'] as const).map(option => {
               const active = mode === option
               return (
@@ -180,7 +180,7 @@ export default function CalendarScreen() {
             accessibilityRole="button"
             accessibilityLabel={t.previous}
             onPress={() => stepBy(mode === 'agenda' ? 'week' : 'month', -1)}
-            className="border-line bg-surface h-10 w-[38px] items-center justify-center rounded-xl border"
+            className="h-10 w-[38px] items-center justify-center rounded-xl border border-line bg-surface"
           >
             <ChevronLeftIcon size={16} color={colors.ink['500']} />
           </Pressable>
@@ -188,7 +188,7 @@ export default function CalendarScreen() {
             accessibilityRole="button"
             accessibilityLabel={t.next}
             onPress={() => stepBy(mode === 'agenda' ? 'week' : 'month', 1)}
-            className="border-line bg-surface h-10 w-[38px] items-center justify-center rounded-xl border"
+            className="h-10 w-[38px] items-center justify-center rounded-xl border border-line bg-surface"
           >
             <ChevronRightIcon size={16} color={colors.ink['500']} />
           </Pressable>
@@ -225,7 +225,7 @@ export default function CalendarScreen() {
             onSelectDay={setSelectedDay}
           />
           <View>
-            <Text className="text-ink-900 px-1 pb-2.5 text-[13px] font-bold">
+            <Text className="px-1 pb-2.5 text-[13px] font-bold text-ink-900">
               {selLong}
             </Text>
             <CalendarAgenda
@@ -339,19 +339,19 @@ function EventDetailSheet({
             style={{ backgroundColor: eventColor(event, colors) }}
           />
           <View className="min-w-0 flex-1 gap-1">
-            <Text className="text-ink-500 text-sm">{dateLong}</Text>
-            <Text className="text-ink-800 text-sm font-medium">{range}</Text>
-            <Text className="text-ink-400 text-xs">
+            <Text className="text-sm text-ink-500">{dateLong}</Text>
+            <Text className="text-sm font-medium text-ink-800">{range}</Text>
+            <Text className="text-xs text-ink-400">
               {eventCalendarLabel(event, t.syncedTag, t.title)}
             </Text>
           </View>
         </View>
 
         {event.location ? (
-          <Text className="text-ink-700 text-sm">{event.location}</Text>
+          <Text className="text-sm text-ink-700">{event.location}</Text>
         ) : null}
         {event.description ? (
-          <Text className="text-ink-600 text-sm">{event.description}</Text>
+          <Text className="text-sm text-ink-600">{event.description}</Text>
         ) : null}
 
         <View className="flex-row gap-2">
@@ -359,7 +359,7 @@ function EventDetailSheet({
             {t.edit}
           </Button>
           <Button variant="ghost" onPress={onDelete}>
-            <Text className="text-danger text-sm font-semibold">
+            <Text className="text-sm font-semibold text-danger">
               {t.delete}
             </Text>
           </Button>

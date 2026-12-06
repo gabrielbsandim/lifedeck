@@ -21,20 +21,20 @@ export function EmptyState({
   return (
     <View
       className={cn(
-        'border-line bg-surface items-center rounded-2xl border px-6 py-8',
+        'items-center rounded-2xl border border-line bg-surface px-6 py-8',
         className,
       )}
     >
       {icon ? (
-        <View className="bg-brand-50 mb-3 h-12 w-12 items-center justify-center rounded-2xl">
+        <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-brand-50">
           {icon}
         </View>
       ) : null}
-      <Text className="text-ink-800 text-center text-[15px] font-semibold">
+      <Text className="text-center text-[15px] font-semibold text-ink-800">
         {title}
       </Text>
       {description ? (
-        <Text className="text-ink-500 mt-1 max-w-xs text-center text-sm">
+        <Text className="mt-1 max-w-xs text-center text-sm text-ink-500">
           {description}
         </Text>
       ) : null}

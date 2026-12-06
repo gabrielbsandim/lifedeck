@@ -102,7 +102,7 @@ function CompletionChart({
   if (!hasTasks) {
     return (
       <View className="h-40 items-center justify-center">
-        <Text className="text-ink-400 text-sm">{empty}</Text>
+        <Text className="text-sm text-ink-400">{empty}</Text>
       </View>
     )
   }
@@ -128,7 +128,7 @@ function CompletionChart({
                 height: `${Math.max(pct, bucket.total > 0 ? 4 : 0)}%`,
               }}
             />
-            <Text className="text-ink-400 text-[10px]" numberOfLines={1}>
+            <Text className="text-[10px] text-ink-400" numberOfLines={1}>
               {bucket.label}
             </Text>
           </View>
@@ -157,7 +157,7 @@ function StatCard({
       >
         {value}
       </Text>
-      <Text className="text-ink-500 text-[12.5px]">{label}</Text>
+      <Text className="text-[12.5px] text-ink-500">{label}</Text>
     </Card>
   )
 }
@@ -173,10 +173,10 @@ function HabitsSection({
 
   return (
     <View className="gap-3">
-      <Text className="text-ink-900 text-lg font-bold">{t.habitsTitle}</Text>
+      <Text className="text-lg font-bold text-ink-900">{t.habitsTitle}</Text>
       {habits.active === 0 ? (
         <Card className="p-6">
-          <Text className="text-ink-500 text-center text-sm">
+          <Text className="text-center text-sm text-ink-500">
             {t.habitsEmpty}
           </Text>
         </Card>
@@ -184,8 +184,8 @@ function HabitsSection({
         <>
           <Card className="gap-5 p-5">
             <View className="gap-1">
-              <Text className="text-ink-500 text-sm">{t.consistency}</Text>
-              <Text className="text-brand-accent-strong text-[40px] font-extrabold">
+              <Text className="text-sm text-ink-500">{t.consistency}</Text>
+              <Text className="text-[40px] font-extrabold text-brand-accent-strong">
                 {Math.round(habits.consistency * 100)}%
               </Text>
             </View>
@@ -202,31 +202,31 @@ function HabitsSection({
                   <View key={item.id} className="gap-2">
                     <View className="flex-row items-center justify-between gap-2">
                       <Text
-                        className="text-ink-800 min-w-0 flex-1 text-sm font-semibold"
+                        className="min-w-0 flex-1 text-sm font-semibold text-ink-800"
                         numberOfLines={1}
                       >
                         {item.title}
                       </Text>
                       <View className="flex-row items-center gap-2">
-                        <Text className="text-ink-500 text-[12.5px]">
+                        <Text className="text-[12.5px] text-ink-500">
                           {item.completions} {t.expectedOf} {item.expected}
                         </Text>
                         {item.currentStreak > 0 ? (
                           <View
                             accessibilityLabel={t.bestStreak}
-                            className="bg-warning/20 h-6 flex-row items-center gap-1 rounded-full px-2"
+                            className="h-6 flex-row items-center gap-1 rounded-full bg-warning/20 px-2"
                           >
                             <FlameIcon size={12} color={colors.warning} />
-                            <Text className="text-warning text-[12px] font-extrabold">
+                            <Text className="text-[12px] font-extrabold text-warning">
                               {item.currentStreak}
                             </Text>
                           </View>
                         ) : null}
                       </View>
                     </View>
-                    <View className="bg-line h-2 overflow-hidden rounded-full">
+                    <View className="h-2 overflow-hidden rounded-full bg-line">
                       <View
-                        className="bg-brand-600 h-full rounded-full"
+                        className="h-full rounded-full bg-brand-600"
                         style={{ width: `${pct}%` }}
                       />
                     </View>
@@ -272,15 +272,15 @@ export default function AnalyticsScreen() {
       onRefresh={() => void analytics.refetch()}
     >
       <View className="gap-1">
-        <Text className="text-ink-900 text-[28px] font-bold">
+        <Text className="text-[28px] font-bold text-ink-900">
           {messages.analytics.title}
         </Text>
-        <Text className="text-ink-500 text-sm">
+        <Text className="text-sm text-ink-500">
           {messages.analytics.subtitle}
         </Text>
       </View>
 
-      <View className="border-line bg-surface flex-row gap-[3px] rounded-[14px] border p-[3px]">
+      <View className="flex-row gap-[3px] rounded-[14px] border border-line bg-surface p-[3px]">
         {TABS.map(tab => {
           const active = tab === range
           return (
@@ -311,7 +311,7 @@ export default function AnalyticsScreen() {
         <Skeleton className="h-72 w-full rounded-2xl" />
       ) : analytics.isError || !analytics.data ? (
         <Card className="p-8">
-          <Text className="text-ink-500 text-center text-sm">
+          <Text className="text-center text-sm text-ink-500">
             {messages.common.error}
           </Text>
         </Card>
@@ -319,11 +319,11 @@ export default function AnalyticsScreen() {
         <>
           <Card className="gap-5 p-5">
             <View className="gap-1">
-              <Text className="text-ink-500 text-sm">
+              <Text className="text-sm text-ink-500">
                 {messages.analytics.completionRate}
               </Text>
               <View className="flex-row items-end gap-3">
-                <Text className="text-brand-accent-strong text-[40px] font-extrabold">
+                <Text className="text-[40px] font-extrabold text-brand-accent-strong">
                   {Math.round(rate * 100)}%
                 </Text>
                 {delta !== null ? (

@@ -97,7 +97,7 @@ export function EventDetailSheet({
             style={{ background: accent }}
           />
           <div className="min-w-0 flex-1">
-            <h3 className="text-ink-900 text-xl font-bold leading-tight">
+            <h3 className="text-ink-900 text-xl leading-tight font-bold">
               {event.title || t.untitled}
             </h3>
             <span className="text-ink-500 mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold">

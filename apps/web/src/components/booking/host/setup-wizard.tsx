@@ -104,7 +104,7 @@ export function SetupWizard({
   return (
     <Card className="flex flex-col gap-5 p-5 sm:p-6">
       <header className="flex flex-col gap-1">
-        <p className="text-ink-500 text-xs font-semibold uppercase tracking-wide">
+        <p className="text-ink-500 text-xs font-semibold tracking-wide uppercase">
           {t.wizard.step.replace('{n}', String(step))}
         </p>
         <h1 className="text-xl font-bold tracking-tight">{t.wizard.title}</h1>
@@ -133,7 +133,7 @@ export function SetupWizard({
               required
               onChange={event => setSlug(event.target.value.toLowerCase())}
             />
-            <p className="text-ink-500 break-all text-xs">
+            <p className="text-ink-500 text-xs break-all">
               {origin}/b/{slug || '...'}
             </p>
             <SlugStatus slug={slug} t={t.wizard} />
