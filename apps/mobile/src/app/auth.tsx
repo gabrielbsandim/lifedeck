@@ -42,7 +42,7 @@ export default function AuthCallbackScreen() {
   }, [code, exchange, router])
 
   return (
-    <View className="bg-bg flex-1 items-center justify-center">
+    <View className="flex-1 items-center justify-center bg-bg">
       <Stack.Screen options={{ headerShown: false }} />
       <ActivityIndicator color={colors.brand.accent} />
     </View>

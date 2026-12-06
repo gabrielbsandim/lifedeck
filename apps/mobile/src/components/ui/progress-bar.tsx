@@ -30,9 +30,9 @@ export function ProgressBar({ value, label, className }: ProgressBarProps) {
       accessibilityValue={{ now: pct, min: 0, max: 100 }}
       accessibilityLabel={label}
     >
-      <View className="bg-brand-50 h-2 overflow-hidden rounded-full">
+      <View className="h-2 overflow-hidden rounded-full bg-brand-50">
         <View
-          className="bg-brand-600 h-full rounded-full"
+          className="h-full rounded-full bg-brand-600"
           style={{ width: `${pct}%` }}
         />
       </View>

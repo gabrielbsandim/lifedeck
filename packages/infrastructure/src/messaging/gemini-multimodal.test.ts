@@ -14,9 +14,8 @@ vi.mock('@ai-sdk/google', () => ({
     createGoogleGenerativeAI(options),
 }))
 
-const { createTranscriber, createVisionReader } = await import(
-  '@/messaging/gemini-multimodal'
-)
+const { createTranscriber, createVisionReader } =
+  await import('@/messaging/gemini-multimodal')
 
 const media = (mimeType: string) => ({
   data: new TextEncoder().encode('bytes').buffer as ArrayBuffer,

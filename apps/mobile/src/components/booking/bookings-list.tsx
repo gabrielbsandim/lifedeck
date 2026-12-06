@@ -74,14 +74,14 @@ function BookingCard({
     <Card className="gap-3 p-4">
       <View className="flex-row items-start justify-between gap-3">
         <View className="min-w-0 flex-1">
-          <Text className="text-ink-900 font-semibold">
+          <Text className="font-semibold text-ink-900">
             {formatSlotMoment(booking.startsAt, locale, timeZone)}
           </Text>
-          <Text className="text-ink-600 text-sm" numberOfLines={1}>
+          <Text className="text-sm text-ink-600" numberOfLines={1}>
             {[booking.serviceName, client?.name].filter(Boolean).join(' · ')}
           </Text>
           {client ? (
-            <Text className="text-ink-500 text-xs" numberOfLines={1}>
+            <Text className="text-xs text-ink-500" numberOfLines={1}>
               {[client.email, client.phone].filter(Boolean).join(' · ')}
             </Text>
           ) : null}
@@ -94,14 +94,14 @@ function BookingCard({
         </View>
       </View>
       {booking.note ? (
-        <Text className="text-ink-600 bg-bg rounded-lg p-2 text-sm">
+        <Text className="rounded-lg bg-bg p-2 text-sm text-ink-600">
           {booking.note}
         </Text>
       ) : null}
       {booking.cancelReason ? (
-        <Text className="text-ink-500 text-sm">{booking.cancelReason}</Text>
+        <Text className="text-sm text-ink-500">{booking.cancelReason}</Text>
       ) : null}
-      <Text className="text-ink-400 text-xs">{source}</Text>
+      <Text className="text-xs text-ink-400">{source}</Text>
       {booking.status === 'pending' ? (
         <View className="flex-row flex-wrap gap-2">
           <Button
@@ -131,7 +131,7 @@ function BookingCard({
       ) : null}
       {outcome ? (
         <View className="gap-2">
-          <Text className="text-ink-600 text-sm">{t.bookings.outcomeAsk}</Text>
+          <Text className="text-sm text-ink-600">{t.bookings.outcomeAsk}</Text>
           <View className="flex-row flex-wrap gap-2">
             <Button
               isLoading={busy}
@@ -189,7 +189,7 @@ export function BookingsList({
   if (bookings.isError) {
     return (
       <Card className="items-center gap-3 py-8">
-        <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+        <Text className="text-sm text-ink-500">{messages.common.error}</Text>
         <Button onPress={() => bookings.refetch()}>
           {messages.common.retry}
         </Button>
@@ -230,7 +230,7 @@ export function BookingsList({
         ]}
       />
       {failed && !asking ? (
-        <Text className="text-danger text-sm">{failed}</Text>
+        <Text className="text-sm text-danger">{failed}</Text>
       ) : null}
       {list.length === 0 ? <EmptyState title={t.bookings.empty} /> : null}
       {list.map(booking => (
@@ -267,7 +267,7 @@ export function BookingsList({
             />
             {asking.booking.seriesId ? (
               <View className="flex-row items-center justify-between gap-3">
-                <Text className="text-ink-800 flex-1 text-sm">
+                <Text className="flex-1 text-sm text-ink-800">
                   {t.bookings.wholeSeries}
                 </Text>
                 <Switch
@@ -278,7 +278,7 @@ export function BookingsList({
               </View>
             ) : null}
             {failed ? (
-              <Text className="text-danger text-sm">{failed}</Text>
+              <Text className="text-sm text-danger">{failed}</Text>
             ) : null}
             <View className="flex-row gap-2">
               <Button

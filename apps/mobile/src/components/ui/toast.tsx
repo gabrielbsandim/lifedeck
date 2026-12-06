@@ -21,7 +21,7 @@ export function Toast({ children, tone = 'success', className }: ToastProps) {
     <View
       accessibilityLiveRegion="polite"
       className={cn(
-        'border-line bg-surface flex-row items-center gap-2.5 rounded-xl border px-3.5 py-3 shadow-lg',
+        'flex-row items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-3 shadow-lg',
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function Toast({ children, tone = 'success', className }: ToastProps) {
         </Text>
       </View>
       {typeof children === 'string' ? (
-        <Text className="text-ink-800 flex-1 text-sm font-medium">
+        <Text className="flex-1 text-sm font-medium text-ink-800">
           {children}
         </Text>
       ) : (

@@ -13,26 +13,26 @@ export function AccountActivityCard() {
   return (
     <Card testID="account-activity" className="gap-3 p-4">
       <View className="gap-0.5">
-        <Text className="text-ink-900 text-sm font-semibold">
+        <Text className="text-sm font-semibold text-ink-900">
           {t.activityTitle}
         </Text>
-        <Text className="text-ink-500 text-xs">{t.activityHint}</Text>
+        <Text className="text-xs text-ink-500">{t.activityHint}</Text>
       </View>
       {activity.isError ? (
-        <Text className="text-danger text-xs">{messages.common.error}</Text>
+        <Text className="text-xs text-danger">{messages.common.error}</Text>
       ) : null}
       {activity.isSuccess && events.length === 0 ? (
-        <Text className="text-ink-500 text-sm">{t.activityEmpty}</Text>
+        <Text className="text-sm text-ink-500">{t.activityEmpty}</Text>
       ) : null}
       {events.map(event => (
         <View
           key={event.id}
-          className="border-line flex-row items-baseline justify-between gap-4 border-t pt-2"
+          className="flex-row items-baseline justify-between gap-4 border-t border-line pt-2"
         >
-          <Text className="text-ink-900 flex-1 text-sm">
+          <Text className="flex-1 text-sm text-ink-900">
             {t.activity[event.action]}
           </Text>
-          <Text className="text-ink-500 text-xs">
+          <Text className="text-xs text-ink-500">
             {new Date(event.occurredAt).toLocaleString(locale)}
           </Text>
         </View>

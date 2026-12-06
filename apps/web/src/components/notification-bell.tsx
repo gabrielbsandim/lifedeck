@@ -202,7 +202,7 @@ export function NotificationBell() {
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
         {unread > 0 && (
-          <span className="bg-danger absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white">
+          <span className="bg-danger absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -260,7 +260,7 @@ export function NotificationBell() {
                           {rendered.subtitle && (
                             // pre-line: an undelivered brief keeps the line
                             // breaks it was composed with.
-                            <span className="text-ink-500 whitespace-pre-line text-xs">
+                            <span className="text-ink-500 text-xs whitespace-pre-line">
                               {rendered.subtitle}
                             </span>
                           )}

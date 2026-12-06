@@ -26,8 +26,8 @@
   },
   "devDependencies": {
     "@lifedeck/config": "workspace:*",
-    "@tanstack/react-query": "5.62.11",
-    "@testing-library/react": "16.1.0",
+    "@tanstack/react-query": "5.108.4",
+    "@testing-library/react": "16.3.3",
     "@types/react": "19.2.0",
     "@types/react-dom": "19.2.0",
     "@vitest/coverage-v8": "2.1.8",

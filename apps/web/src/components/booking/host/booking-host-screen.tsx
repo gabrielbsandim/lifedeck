@@ -88,7 +88,7 @@ function BookingUpsell({ t }: { t: HostCopy }) {
   return (
     <div className="from-brand-600 flex flex-col gap-4 rounded-2xl bg-gradient-to-br to-violet-500 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <span className="inline-flex rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+        <span className="inline-flex rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
           {t.upsellBadge}
         </span>
         <h1 className="mt-2 text-[19px] font-bold text-white">

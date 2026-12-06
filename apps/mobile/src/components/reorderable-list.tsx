@@ -55,8 +55,8 @@ export function ReorderableList<T>({
 
   return (
     <>
-      <View className="bg-brand-50 flex-row items-center gap-3 px-4 py-2">
-        <Text className="text-brand-accent-strong flex-1 text-xs font-semibold">
+      <View className="flex-row items-center gap-3 bg-brand-50 px-4 py-2">
+        <Text className="flex-1 text-xs font-semibold text-brand-accent-strong">
           {messages.task.reorder}
         </Text>
         <Pressable
@@ -64,7 +64,7 @@ export function ReorderableList<T>({
           onPress={() => setOrder(null)}
           className="px-2 py-1"
         >
-          <Text className="text-brand-accent-strong text-xs font-bold">
+          <Text className="text-xs font-bold text-brand-accent-strong">
             {messages.task.save}
           </Text>
         </Pressable>
@@ -72,7 +72,7 @@ export function ReorderableList<T>({
       {order.map((item, index) => (
         <View
           key={getId(item)}
-          className="border-line bg-surface flex-row items-center border-b"
+          className="flex-row items-center border-b border-line bg-surface"
         >
           <View className="flex-1">
             {renderItem(item, { onLongPress: () => {} })}
@@ -83,7 +83,7 @@ export function ReorderableList<T>({
               accessibilityLabel="↑"
               disabled={index === 0}
               onPress={() => commit(move(order, index, index - 1))}
-              className="bg-bg h-7 w-7 items-center justify-center rounded-lg"
+              className="h-7 w-7 items-center justify-center rounded-lg bg-bg"
               style={index === 0 ? { opacity: 0.3 } : undefined}
             >
               <Text style={{ color: colors.ink['700'] }}>↑</Text>
@@ -93,7 +93,7 @@ export function ReorderableList<T>({
               accessibilityLabel="↓"
               disabled={index === order.length - 1}
               onPress={() => commit(move(order, index, index + 1))}
-              className="bg-bg h-7 w-7 items-center justify-center rounded-lg"
+              className="h-7 w-7 items-center justify-center rounded-lg bg-bg"
               style={index === order.length - 1 ? { opacity: 0.3 } : undefined}
             >
               <Text style={{ color: colors.ink['700'] }}>↓</Text>

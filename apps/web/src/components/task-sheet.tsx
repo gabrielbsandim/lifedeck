@@ -72,7 +72,7 @@ function SubtaskSection({
         return (
           <div
             key={subtask.id}
-            className="border-line/60 relative flex min-h-[46px] items-center gap-2.5 border-b pl-3.5 pr-1.5 last:border-b-0"
+            className="border-line/60 relative flex min-h-[46px] items-center gap-2.5 border-b pr-1.5 pl-3.5 last:border-b-0"
           >
             <button
               type="button"
@@ -111,7 +111,7 @@ function SubtaskSection({
             </button>
             <span
               className={cn(
-                'min-w-0 flex-1 break-words text-sm',
+                'min-w-0 flex-1 text-sm break-words',
                 completed ? 'text-ink-400 line-through' : 'text-ink-800',
               )}
             >
@@ -241,7 +241,7 @@ export function TaskSheet({
             animate={{ y: 0 }}
             exit={{ y: 40 }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="bg-surface relative mx-auto max-h-[86%] w-full overflow-y-auto rounded-t-[24px] px-[18px] pb-9 pt-2.5 shadow-[0_-12px_40px_rgba(40,30,60,0.2)] sm:max-w-md"
+            className="bg-surface relative mx-auto max-h-[86%] w-full overflow-y-auto rounded-t-[24px] px-[18px] pt-2.5 pb-9 shadow-[0_-12px_40px_rgba(40,30,60,0.2)] sm:max-w-md"
           >
             <div
               aria-hidden
@@ -283,7 +283,7 @@ export function TaskSheet({
             </div>
 
             {task.recurringTaskId && (
-              <div className="ml-[38px] mt-1.5">
+              <div className="mt-1.5 ml-[38px]">
                 <span className="bg-brand-50 text-brand-accent-strong inline-flex h-[22px] items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-bold">
                   <RecurringIcon size={11} strokeWidth={2.4} />
                   {t.recurring}
@@ -291,7 +291,7 @@ export function TaskSheet({
               </div>
             )}
 
-            <p className="text-ink-500 pb-1.5 pt-4 text-xs font-semibold uppercase tracking-[0.08em]">
+            <p className="text-ink-500 pt-4 pb-1.5 text-xs font-semibold tracking-[0.08em] uppercase">
               {t.noteSection}
             </p>
             <input
@@ -310,8 +310,8 @@ export function TaskSheet({
               className="border-line text-ink-700 focus:border-brand-600 bg-bg focus:bg-surface h-[46px] w-full rounded-[13px] border-[1.5px] px-3.5 text-sm outline-none"
             />
 
-            <div className="flex items-baseline justify-between pb-1.5 pt-4">
-              <p className="text-ink-500 text-xs font-semibold uppercase tracking-[0.08em]">
+            <div className="flex items-baseline justify-between pt-4 pb-1.5">
+              <p className="text-ink-500 text-xs font-semibold tracking-[0.08em] uppercase">
                 {messages.subtask.title}
               </p>
               {subtaskTotal > 0 && (

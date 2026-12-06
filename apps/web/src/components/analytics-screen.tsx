@@ -201,7 +201,7 @@ function HabitsSection({
           <Card className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-1">
               <span className="text-ink-500 text-sm">{t.consistency}</span>
-              <span className="text-brand-accent-strong text-[40px] font-extrabold leading-none tracking-[-0.03em]">
+              <span className="text-brand-accent-strong text-[40px] leading-none font-extrabold tracking-[-0.03em]">
                 {Math.round(habits.consistency * 100)}%
               </span>
             </div>
@@ -317,7 +317,7 @@ export function AnalyticsScreen() {
                     {messages.analytics.completionRate}
                   </span>
                   <div className="flex items-end gap-3">
-                    <span className="text-brand-accent-strong text-[40px] font-extrabold leading-none tracking-[-0.03em]">
+                    <span className="text-brand-accent-strong text-[40px] leading-none font-extrabold tracking-[-0.03em]">
                       {Math.round(rate * 100)}%
                     </span>
                     {(() => {

@@ -63,8 +63,8 @@ export default function RecurringScreen() {
       onRefresh={() => void list.refetch()}
     >
       <View className="gap-1">
-        <Text className="text-ink-900 text-2xl font-bold">{t.title}</Text>
-        <Text className="text-ink-500 text-sm">{t.subtitle}</Text>
+        <Text className="text-2xl font-bold text-ink-900">{t.title}</Text>
+        <Text className="text-sm text-ink-500">{t.subtitle}</Text>
       </View>
 
       {adding ? (
@@ -79,10 +79,10 @@ export default function RecurringScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => setAdding(true)}
-          className="border-brand-300 h-[50px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed"
+          className="h-[50px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-brand-300"
         >
           <PlusIcon size={17} color={colors.brand.accent} />
-          <Text className="text-brand-accent text-sm font-semibold">
+          <Text className="text-sm font-semibold text-brand-accent">
             {t.add}
           </Text>
         </Pressable>
@@ -98,7 +98,7 @@ export default function RecurringScreen() {
 
       {list.isError ? (
         <Card className="items-center gap-3 py-8">
-          <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+          <Text className="text-sm text-ink-500">{messages.common.error}</Text>
           <Button onPress={() => list.refetch()}>
             {messages.common.retry}
           </Button>
@@ -107,13 +107,13 @@ export default function RecurringScreen() {
 
       {list.isSuccess && definitions.length === 0 && !adding ? (
         <Card className="items-center gap-3 px-6 py-11">
-          <View className="bg-brand-50 h-16 w-16 items-center justify-center rounded-full">
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-50">
             <RecurringIcon size={30} color={colors.brand.accent} />
           </View>
-          <Text className="text-ink-900 text-[17px] font-bold">
+          <Text className="text-[17px] font-bold text-ink-900">
             {t.emptyTitle}
           </Text>
-          <Text className="text-ink-500 text-center text-sm">
+          <Text className="text-center text-sm text-ink-500">
             {t.emptyBody}
           </Text>
           <Button onPress={() => setAdding(true)}>{t.emptyCta}</Button>
@@ -141,17 +141,17 @@ export default function RecurringScreen() {
                 key={definition.id}
                 className="flex-row items-center gap-3.5 p-3.5 pl-4"
               >
-                <View className="bg-brand-50 h-10 w-10 items-center justify-center rounded-xl">
+                <View className="h-10 w-10 items-center justify-center rounded-xl bg-brand-50">
                   <RecurringIcon size={18} color={colors.brand.accent} />
                 </View>
                 <View className="min-w-0 flex-1">
                   <Text
-                    className="text-ink-900 text-[15px] font-semibold"
+                    className="text-[15px] font-semibold text-ink-900"
                     numberOfLines={1}
                   >
                     {definition.title}
                   </Text>
-                  <Text className="text-ink-500 mt-0.5 text-[13px]">
+                  <Text className="mt-0.5 text-[13px] text-ink-500">
                     {describeRule(definition.rule, locale, t)}
                   </Text>
                 </View>
@@ -180,7 +180,7 @@ export default function RecurringScreen() {
       {list.hasNextPage ? (
         <Button
           variant="ghost"
-          className="border-line self-start border"
+          className="self-start border border-line"
           isLoading={list.isFetchingNextPage}
           onPress={() => list.fetchNextPage()}
         >

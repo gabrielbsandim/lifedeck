@@ -51,7 +51,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? errorId : undefined}
             className={cn(
-              'text-ink-800 focus-visible:ring-3 bg-surface h-11 w-full rounded-xl border-[1.5px] pl-3.5 pr-11 text-base outline-none transition sm:text-sm',
+              'text-ink-800 bg-surface h-11 w-full rounded-xl border-[1.5px] pr-11 pl-3.5 text-base transition outline-none focus-visible:ring-3 sm:text-sm',
               invalid
                 ? 'border-danger bg-danger/5 focus-visible:ring-danger/20'
                 : 'border-line focus-visible:border-brand-600 focus-visible:ring-brand-600/15',
@@ -64,7 +64,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             onClick={() => setVisible(current => !current)}
             aria-label={visible ? hideLabel : showLabel}
             aria-pressed={visible}
-            className="text-ink-400 hover:text-ink-700 focus-visible:ring-3 focus-visible:ring-brand-600/15 absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl outline-none transition"
+            className="text-ink-400 hover:text-ink-700 focus-visible:ring-brand-600/15 absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl transition outline-none focus-visible:ring-3"
           >
             {visible ? (
               <svg

@@ -122,7 +122,7 @@ export function SubtaskInline({
   const subtasks = query.data ?? []
 
   return (
-    <div className="border-line mt-2 flex flex-col gap-2 border-t pl-8 pr-2 pt-2.5">
+    <div className="border-line mt-2 flex flex-col gap-2 border-t pt-2.5 pr-2 pl-8">
       {subtasks.map(subtask => {
         const completed = subtask.status === 'completed'
         return (
@@ -139,7 +139,7 @@ export function SubtaskInline({
             />
             <span
               className={cn(
-                'min-w-0 flex-1 break-words text-sm',
+                'min-w-0 flex-1 text-sm break-words',
                 completed ? 'text-ink-400 line-through' : 'text-ink-700',
               )}
             >
@@ -202,7 +202,7 @@ function ManageRow({
       ref={containerRef}
       style={style}
       className={cn(
-        'border-line bg-surface flex items-center gap-2 rounded-xl border py-2 pl-1 pr-2',
+        'border-line bg-surface flex items-center gap-2 rounded-xl border py-2 pr-2 pl-1',
         overlay
           ? 'shadow-[0_12px_28px_-12px_rgba(70,50,120,0.45)]'
           : 'shadow-[0_1px_2px_rgba(70,60,90,0.05)]',
@@ -249,7 +249,7 @@ function ManageRow({
           }}
           aria-label={messages.subtask.rename}
           className={cn(
-            'min-w-0 flex-1 break-words text-left text-sm',
+            'min-w-0 flex-1 text-left text-sm break-words',
             completed ? 'text-ink-400 line-through' : 'text-ink-700',
           )}
         >
@@ -290,7 +290,7 @@ export function SubtaskDialog({
   return (
     <Dialog open={open} onClose={onClose} title={taskTitle}>
       <div className="flex flex-col gap-3">
-        <p className="text-ink-400 text-xs font-semibold uppercase tracking-wide">
+        <p className="text-ink-400 text-xs font-semibold tracking-wide uppercase">
           {messages.subtask.title}
         </p>
 

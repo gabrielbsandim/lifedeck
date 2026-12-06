@@ -152,7 +152,7 @@ export function AppSidebar() {
   }
 
   return (
-    <aside className="border-line bg-bg fixed left-0 top-0 z-10 hidden h-screen w-56 flex-col gap-1 border-r p-4 lg:flex">
+    <aside className="border-line bg-bg fixed top-0 left-0 z-10 hidden h-screen w-56 flex-col gap-1 border-r p-4 lg:flex">
       <Link
         href="/"
         className="mb-4 flex items-center gap-2.5 px-2 py-1.5"

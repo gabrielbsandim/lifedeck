@@ -91,17 +91,17 @@ export default function DevelopersScreen() {
       onRefresh={() => void keys.refetch()}
     >
       <View className="gap-2">
-        <Text className="text-ink-900 text-2xl font-semibold">{t.title}</Text>
-        <Text className="text-ink-500 text-sm">{t.subtitle}</Text>
+        <Text className="text-2xl font-semibold text-ink-900">{t.title}</Text>
+        <Text className="text-sm text-ink-500">{t.subtitle}</Text>
       </View>
 
       {created ? (
-        <Card className="border-brand-200 bg-brand-50 gap-3 p-4">
-          <Text className="text-ink-800 text-sm font-semibold">
+        <Card className="gap-3 border-brand-200 bg-brand-50 p-4">
+          <Text className="text-sm font-semibold text-ink-800">
             {t.createdTitle}
           </Text>
-          <Text className="text-ink-500 text-xs">{t.createdHint}</Text>
-          <View className="bg-inverse rounded-lg px-3 py-2">
+          <Text className="text-xs text-ink-500">{t.createdHint}</Text>
+          <View className="rounded-lg bg-inverse px-3 py-2">
             <Text className="text-xs text-white">{created.secret}</Text>
           </View>
           <View className="flex-row gap-2">
@@ -127,7 +127,7 @@ export default function DevelopersScreen() {
             maxLength={80}
           />
           <View className="gap-2">
-            <Text className="text-ink-700 text-sm font-medium">{t.scopes}</Text>
+            <Text className="text-sm font-medium text-ink-700">{t.scopes}</Text>
             <View className="flex-row flex-wrap gap-2">
               {API_SCOPES.map(scope => {
                 const checked = scopes.includes(scope)
@@ -191,12 +191,12 @@ export default function DevelopersScreen() {
                 <View className="flex-row items-start justify-between gap-3">
                   <View className="min-w-0 flex-1 gap-1">
                     <Text
-                      className="text-ink-800 text-sm font-semibold"
+                      className="text-sm font-semibold text-ink-800"
                       numberOfLines={1}
                     >
                       {key.name}
                     </Text>
-                    <Text className="text-ink-500 text-xs">{key.prefix}…</Text>
+                    <Text className="text-xs text-ink-500">{key.prefix}…</Text>
                   </View>
                   {state === 'expired' ? (
                     <Badge tone="neutral">{t.expiredBadge}</Badge>
@@ -211,7 +211,7 @@ export default function DevelopersScreen() {
                       }
                       onPress={() => revokeKey.mutate(key.id)}
                     >
-                      <Text className="text-danger text-xs font-semibold">
+                      <Text className="text-xs font-semibold text-danger">
                         {t.revoke}
                       </Text>
                     </Button>
@@ -219,12 +219,12 @@ export default function DevelopersScreen() {
                 </View>
                 <View className="flex-row flex-wrap gap-1.5">
                   {key.scopes.map(scope => (
-                    <View key={scope} className="bg-bg rounded px-1.5 py-0.5">
-                      <Text className="text-ink-500 text-[11px]">{scope}</Text>
+                    <View key={scope} className="rounded bg-bg px-1.5 py-0.5">
+                      <Text className="text-[11px] text-ink-500">{scope}</Text>
                     </View>
                   ))}
                 </View>
-                <Text className="text-ink-400 text-xs">
+                <Text className="text-xs text-ink-400">
                   {key.lastUsedAt
                     ? `${t.lastUsed}: ${formatDate(key.lastUsedAt, locale)}`
                     : t.neverUsed}

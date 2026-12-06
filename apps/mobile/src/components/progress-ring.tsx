@@ -45,7 +45,7 @@ export function ProgressRing({
           transform="rotate(-90 36 36)"
         />
       </Svg>
-      <Text className="text-brand-accent-strong absolute text-[15px] font-extrabold">
+      <Text className="absolute text-[15px] font-extrabold text-brand-accent-strong">
         {clamped}%
       </Text>
     </View>

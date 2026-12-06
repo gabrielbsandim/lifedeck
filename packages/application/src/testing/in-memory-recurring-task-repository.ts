@@ -2,9 +2,7 @@ import type { EntityId, RecurringTask } from '@lifedeck/domain'
 import { type Page, type PageParams, paginateByCreatedAt } from '@/pagination'
 import type { RecurringTaskRepository } from '@/ports/recurring-task-repository'
 
-export class InMemoryRecurringTaskRepository
-  implements RecurringTaskRepository
-{
+export class InMemoryRecurringTaskRepository implements RecurringTaskRepository {
   private readonly store = new Map<string, RecurringTask>()
 
   async save(task: RecurringTask): Promise<void> {

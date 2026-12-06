@@ -1,6 +1,5 @@
 export type LegalBlock =
-  | { kind: 'p'; text: string }
-  | { kind: 'list'; items: string[] }
+  { kind: 'p'; text: string } | { kind: 'list'; items: string[] }
 
 export type LegalSectionContent = {
   title: string

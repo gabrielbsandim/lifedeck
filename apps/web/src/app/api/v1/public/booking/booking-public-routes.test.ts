@@ -28,27 +28,20 @@ vi.mock('@/server/api/booking-guard', async importOriginal => ({
     enforceBookingRequestLimit(request, email),
 }))
 
-const { GET: getPage } = await import(
-  '@/app/api/v1/public/booking/[slug]/route'
-)
-const { GET: getSlots } = await import(
-  '@/app/api/v1/public/booking/[slug]/slots/route'
-)
-const { POST: postRequest } = await import(
-  '@/app/api/v1/public/booking/[slug]/requests/route'
-)
-const { POST: postSeriesPreview } = await import(
-  '@/app/api/v1/public/booking/[slug]/series-preview/route'
-)
-const { GET: getManaged } = await import(
-  '@/app/api/v1/public/booking/manage/[token]/route'
-)
-const { POST: postCancel } = await import(
-  '@/app/api/v1/public/booking/manage/[token]/cancel/route'
-)
-const { POST: postReschedule } = await import(
-  '@/app/api/v1/public/booking/manage/[token]/reschedule/route'
-)
+const { GET: getPage } =
+  await import('@/app/api/v1/public/booking/[slug]/route')
+const { GET: getSlots } =
+  await import('@/app/api/v1/public/booking/[slug]/slots/route')
+const { POST: postRequest } =
+  await import('@/app/api/v1/public/booking/[slug]/requests/route')
+const { POST: postSeriesPreview } =
+  await import('@/app/api/v1/public/booking/[slug]/series-preview/route')
+const { GET: getManaged } =
+  await import('@/app/api/v1/public/booking/manage/[token]/route')
+const { POST: postCancel } =
+  await import('@/app/api/v1/public/booking/manage/[token]/cancel/route')
+const { POST: postReschedule } =
+  await import('@/app/api/v1/public/booking/manage/[token]/reschedule/route')
 
 const BASE = 'https://app.test/api/v1/public/booking'
 const slug = { params: Promise.resolve({ slug: 'ana' }) }

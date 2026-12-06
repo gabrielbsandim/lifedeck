@@ -20,9 +20,7 @@ function toDomain(record: {
   })
 }
 
-export class PrismaCheckoutIntentRepository
-  implements CheckoutIntentRepository
-{
+export class PrismaCheckoutIntentRepository implements CheckoutIntentRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async save(intent: CheckoutIntent): Promise<void> {

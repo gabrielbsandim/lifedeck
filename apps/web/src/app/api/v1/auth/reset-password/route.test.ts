@@ -27,9 +27,8 @@ vi.mock('@/server/container', () => ({
 }))
 
 const { POST } = await import('@/app/api/v1/auth/reset-password/route')
-const { readSessionToken, SESSION_COOKIE } = await import(
-  '@/server/session/session'
-)
+const { readSessionToken, SESSION_COOKIE } =
+  await import('@/server/session/session')
 
 const BODY = {
   email: 'gab@example.com',

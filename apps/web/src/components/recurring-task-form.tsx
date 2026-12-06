@@ -183,7 +183,7 @@ export function RecurringTaskForm({
 
       {draft.freq === 'monthly' && (
         <label className="flex flex-col gap-1.5">
-          <span className="text-ink-500 px-0.5 text-xs font-semibold uppercase tracking-wide">
+          <span className="text-ink-500 px-0.5 text-xs font-semibold tracking-wide uppercase">
             {t.monthday}
           </span>
           <input
@@ -201,7 +201,7 @@ export function RecurringTaskForm({
 
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-col gap-1.5">
-          <span className="text-ink-500 px-0.5 text-xs font-semibold uppercase tracking-wide">
+          <span className="text-ink-500 px-0.5 text-xs font-semibold tracking-wide uppercase">
             {t.startDate}
           </span>
           <input
@@ -212,7 +212,7 @@ export function RecurringTaskForm({
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-ink-500 px-0.5 text-xs font-semibold uppercase tracking-wide">
+          <span className="text-ink-500 px-0.5 text-xs font-semibold tracking-wide uppercase">
             {t.until}
           </span>
           <input

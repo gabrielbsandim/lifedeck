@@ -59,9 +59,7 @@ export class PrismaBookingPageRepository implements BookingPageRepository {
   }
 }
 
-export class PrismaBookingServiceRepository
-  implements BookingServiceRepository
-{
+export class PrismaBookingServiceRepository implements BookingServiceRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async save(service: BookingService): Promise<void> {

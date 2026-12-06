@@ -138,11 +138,11 @@ function CardHeadline({
         <Text className={cn('text-[11px] font-bold', TINT_TEXT[tint])}>
           {label}
         </Text>
-        <Text className="text-ink-900 mt-0.5 text-[15px] font-semibold">
+        <Text className="mt-0.5 text-[15px] font-semibold text-ink-900">
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-ink-500 mt-0.5 text-[13px]">{subtitle}</Text>
+          <Text className="mt-0.5 text-[13px] text-ink-500">{subtitle}</Text>
         ) : null}
       </View>
     </View>
@@ -160,9 +160,9 @@ function CardButton({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="border-line active:bg-brand-50 h-11 items-center justify-center border-t"
+      className="h-11 items-center justify-center border-t border-line active:bg-brand-50"
     >
-      <Text className="text-brand-accent text-[13.5px] font-semibold">
+      <Text className="text-[13.5px] font-semibold text-brand-accent">
         {label}
       </Text>
     </Pressable>
@@ -189,10 +189,10 @@ export function ActionCard({
 
   const shell = (children: ReactNode) => (
     <View className="flex-row items-start gap-2.5">
-      <View className="bg-brand-600 h-[30px] w-[30px] items-center justify-center rounded-full">
+      <View className="h-[30px] w-[30px] items-center justify-center rounded-full bg-brand-600">
         <SparkleIcon size={16} color="#ffffff" />
       </View>
-      <View className="border-line bg-surface min-w-0 max-w-[80%] flex-1 overflow-hidden rounded-2xl border">
+      <View className="min-w-0 max-w-[80%] flex-1 overflow-hidden rounded-2xl border border-line bg-surface">
         {children}
       </View>
     </View>
@@ -252,13 +252,13 @@ export function ActionCard({
     return shell(
       <>
         <View className="px-3.5 pt-3.5">
-          <Text className="text-brand-accent-strong text-[11px] font-bold">
+          <Text className="text-[11px] font-bold text-brand-accent-strong">
             {c.today}
           </Text>
         </View>
         <View className="px-3.5 pb-1.5 pt-1">
           {tasks.length === 0 ? (
-            <Text className="text-ink-500 py-1 text-[13px]">{c.noEvents}</Text>
+            <Text className="py-1 text-[13px] text-ink-500">{c.noEvents}</Text>
           ) : (
             tasks.map((task, index) => {
               const item = isRecord(task) ? task : {}
@@ -271,7 +271,7 @@ export function ActionCard({
                   <View
                     className={cn(
                       'h-[18px] w-[18px] items-center justify-center rounded-md border-2',
-                      done ? 'bg-success border-transparent' : 'border-ink-200',
+                      done ? 'border-transparent bg-success' : 'border-ink-200',
                     )}
                   >
                     {done ? <CheckIcon size={10} color="#ffffff" /> : null}
@@ -327,14 +327,14 @@ export function ActionCard({
     return shell(
       <View className="p-3.5">
         <View className="flex-row items-center gap-2.5">
-          <View className="bg-success/15 h-[30px] w-[30px] items-center justify-center rounded-[9px]">
+          <View className="h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-success/15">
             <ClockIcon size={16} color={colors.success} />
           </View>
           <View className="min-w-0 flex-1">
-            <Text className="text-success text-[11px] font-bold">
+            <Text className="text-[11px] font-bold text-success">
               {c.freeSlot}
             </Text>
-            <Text className="text-ink-900 mt-0.5 text-[15px] font-semibold">
+            <Text className="mt-0.5 text-[15px] font-semibold text-ink-900">
               {first
                 ? formatSlot(str(first.startsAt), str(first.endsAt), locale)
                 : ''}

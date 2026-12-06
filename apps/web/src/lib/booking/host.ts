@@ -48,8 +48,7 @@ export function weeklyToDraft(weekly: readonly WeeklyWindowInput[]): WeekDraft {
 }
 
 export type DraftResult =
-  | { ok: true; weekly: WeeklyWindowInput[] }
-  | { ok: false; weekday: number }
+  { ok: true; weekly: WeeklyWindowInput[] } | { ok: false; weekday: number }
 
 function dayWindows(
   windows: readonly DayWindowDraft[],

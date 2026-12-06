@@ -24,16 +24,13 @@ vi.mock('@/server/api/logger', () => ({ log: vi.fn() }))
 vi.mock('@/server/container', () => ({ getContainer: () => container }))
 
 const { GET } = await import('@/app/api/v1/auth/google/callback/route')
-const { createSessionToken, readSessionToken, SESSION_COOKIE } = await import(
-  '@/server/session/session'
-)
-const { clearSessionValidityCache } = await import(
-  '@/server/session/session-validity'
-)
+const { createSessionToken, readSessionToken, SESSION_COOKIE } =
+  await import('@/server/session/session')
+const { clearSessionValidityCache } =
+  await import('@/server/session/session-validity')
 const { issueGuestClaimTicket } = await import('@/server/session/guest-claim')
-const { resetNativeAuthClient, claimNativeAuthCode } = await import(
-  '@/server/session/native-auth'
-)
+const { resetNativeAuthClient, claimNativeAuthCode } =
+  await import('@/server/session/native-auth')
 
 const GUEST_ID = 'guest-82ef'
 const GOOGLE_ID = 'google-3c8a'

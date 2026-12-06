@@ -21,7 +21,7 @@ export function SettingsGroup({
       {(title || description) && (
         <div className="flex flex-col gap-0.5">
           {title && (
-            <h2 className="text-ink-500 text-xs font-semibold uppercase tracking-[0.08em]">
+            <h2 className="text-ink-500 text-xs font-semibold tracking-[0.08em] uppercase">
               {title}
             </h2>
           )}

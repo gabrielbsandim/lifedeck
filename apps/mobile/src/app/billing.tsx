@@ -57,20 +57,20 @@ function PlanCard({
   return (
     <Card
       className={
-        recommended ? 'border-brand-500 gap-3 border-2 p-5' : 'gap-3 p-5'
+        recommended ? 'gap-3 border-2 border-brand-500 p-5' : 'gap-3 p-5'
       }
     >
       <View className="flex-row items-center gap-2">
-        <Text className="text-ink-900 text-xl font-bold">{name}</Text>
+        <Text className="text-xl font-bold text-ink-900">{name}</Text>
         {current ? <Badge tone="brand">{currentLabel}</Badge> : null}
       </View>
-      <Text className="text-ink-500 text-sm">{tagline}</Text>
+      <Text className="text-sm text-ink-500">{tagline}</Text>
       <View className="flex-row items-baseline gap-2">
-        <Text className="text-ink-900 text-3xl font-extrabold">{price}</Text>
+        <Text className="text-3xl font-extrabold text-ink-900">{price}</Text>
       </View>
-      <Text className="text-ink-400 text-xs">{priceNote}</Text>
+      <Text className="text-xs text-ink-400">{priceNote}</Text>
       {bulletsHeading ? (
-        <Text className="text-ink-700 text-xs font-semibold uppercase">
+        <Text className="text-xs font-semibold uppercase text-ink-700">
           {bulletsHeading}
         </Text>
       ) : null}
@@ -80,7 +80,7 @@ function PlanCard({
             <View className="mt-0.5">
               <CheckIcon size={14} color={colors.success} />
             </View>
-            <Text className="text-ink-700 flex-1 text-sm">{bullet}</Text>
+            <Text className="flex-1 text-sm text-ink-700">{bullet}</Text>
           </View>
         ))}
       </View>
@@ -126,10 +126,10 @@ export default function BillingScreen() {
   return (
     <Screen>
       <View className="gap-1">
-        <Text className="text-ink-900 text-[28px] font-bold">
+        <Text className="text-[28px] font-bold text-ink-900">
           {t.plansTitle}
         </Text>
-        <Text className="text-ink-500 text-sm">{t.tagline}</Text>
+        <Text className="text-sm text-ink-500">{t.tagline}</Text>
       </View>
 
       <Tabs
@@ -194,24 +194,24 @@ export default function BillingScreen() {
           card holding only that line reads as a banner with its content missing. */}
       {choose ? (
         <Card className="gap-2 p-4">
-          <Text className="text-ink-700 text-sm font-semibold">
+          <Text className="text-sm font-semibold text-ink-700">
             {t.yourPlan}: {planName(currentPlan, messages)}
           </Text>
-          <Text className="text-ink-500 text-xs">{t.footerCancel}</Text>
+          <Text className="text-xs text-ink-500">{t.footerCancel}</Text>
           <Pressable accessibilityRole="button" onPress={choose}>
-            <Text className="text-brand-accent text-sm font-semibold">
+            <Text className="text-sm font-semibold text-brand-accent">
               {t.manage}
             </Text>
           </Pressable>
           {checkout.failed ? (
-            <Text className="text-danger text-xs" accessibilityRole="alert">
+            <Text className="text-xs text-danger" accessibilityRole="alert">
               {messages.common.error}
             </Text>
           ) : null}
         </Card>
       ) : null}
 
-      <Text className="text-ink-400 text-center text-xs">
+      <Text className="text-center text-xs text-ink-400">
         {t.pricesIn.replace('{currency}', currency)}
       </Text>
     </Screen>

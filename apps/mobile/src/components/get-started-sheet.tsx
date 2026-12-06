@@ -56,16 +56,16 @@ export function GetStartedSheet() {
   return (
     <Dialog open={open} onClose={dismiss} title={t.title} variant="sheet">
       <View className="gap-4">
-        <Text className="text-ink-500 text-sm">{t.subtitle}</Text>
+        <Text className="text-sm text-ink-500">{t.subtitle}</Text>
         <ConnectionsPanel />
         <Pressable
           accessibilityRole="button"
           onPress={dismiss}
           className="h-10 items-center justify-center rounded-lg"
         >
-          <Text className="text-ink-600 text-sm font-medium">{t.later}</Text>
+          <Text className="text-sm font-medium text-ink-600">{t.later}</Text>
         </Pressable>
-        <Text className="text-ink-400 text-center text-xs">
+        <Text className="text-center text-xs text-ink-400">
           {t.settingsHint}
         </Text>
       </View>

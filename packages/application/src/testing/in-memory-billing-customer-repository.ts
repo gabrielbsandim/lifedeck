@@ -1,9 +1,7 @@
 import type { BillingCustomer, PaymentProvider } from '@lifedeck/domain'
 import type { BillingCustomerRepository } from '@/ports/billing-customer-repository'
 
-export class InMemoryBillingCustomerRepository
-  implements BillingCustomerRepository
-{
+export class InMemoryBillingCustomerRepository implements BillingCustomerRepository {
   private readonly items = new Map<string, BillingCustomer>()
 
   private key(provider: PaymentProvider, userId: string): string {

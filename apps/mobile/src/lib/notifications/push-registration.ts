@@ -26,8 +26,7 @@ function platform(): 'ios' | 'android' | null {
 // token, and asking for one throws rather than returning null.
 function projectId(): string | undefined {
   const easConfig = Constants.expoConfig?.extra?.eas as
-    | { projectId?: string }
-    | undefined
+    { projectId?: string } | undefined
   return easConfig?.projectId ?? Constants.easConfig?.projectId
 }
 

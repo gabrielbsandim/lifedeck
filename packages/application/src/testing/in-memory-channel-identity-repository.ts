@@ -5,9 +5,7 @@ import type {
 } from '@lifedeck/domain'
 import type { ChannelIdentityRepository } from '@/ports/channel-identity-repository'
 
-export class InMemoryChannelIdentityRepository
-  implements ChannelIdentityRepository
-{
+export class InMemoryChannelIdentityRepository implements ChannelIdentityRepository {
   private readonly items = new Map<string, ChannelIdentity>()
 
   async save(identity: ChannelIdentity): Promise<void> {

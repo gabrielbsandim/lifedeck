@@ -117,19 +117,19 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const t = messages.errorPage
 
   return (
-    <View className="bg-bg flex-1 justify-center gap-4 px-6">
+    <View className="flex-1 justify-center gap-4 bg-bg px-6">
       <Logo withWordmark size={28} />
       <View className="mt-8 gap-2">
         <Text
           accessibilityRole="header"
-          className="text-ink-900 text-2xl font-bold"
+          className="text-2xl font-bold text-ink-900"
         >
           {t.crashTitle}
         </Text>
-        <Text className="text-ink-500 text-sm">{t.crashBody}</Text>
+        <Text className="text-sm text-ink-500">{t.crashBody}</Text>
         {/* Release builds keep no console a tester can read, so the message is
             the only trace of what broke. */}
-        <Text selectable className="text-ink-400 text-xs">
+        <Text selectable className="text-xs text-ink-400">
           {error.message}
         </Text>
       </View>

@@ -69,7 +69,7 @@ function TaskRowBody({
       style={style}
       {...dragHandle}
       className={cn(
-        'bg-surface relative flex touch-pan-y items-center gap-3 py-2.5 pl-4 pr-1.5',
+        'bg-surface relative flex touch-pan-y items-center gap-3 py-2.5 pr-1.5 pl-4',
         overlay
           ? 'ring-brand-200/70 rounded-2xl shadow-[0_16px_36px_-12px_rgba(70,50,120,0.45)] ring-1'
           : 'min-h-[56px]',
@@ -146,7 +146,7 @@ function TaskRowBody({
       {!overlay && (
         <span
           aria-hidden
-          className="bg-line absolute bottom-0 left-[53px] right-0 h-px"
+          className="bg-line absolute right-0 bottom-0 left-[53px] h-px"
         />
       )}
 

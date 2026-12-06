@@ -55,12 +55,7 @@ export type InAppAssistantResult =
   | { status: 'reply'; text: string; actions: AgentAction[] }
   | {
       status:
-        | 'denied'
-        | 'registration'
-        | 'quota'
-        | 'unconfigured'
-        | 'busy'
-        | 'error'
+        'denied' | 'registration' | 'quota' | 'unconfigured' | 'busy' | 'error'
     }
 
 type ConsumeCredits = (

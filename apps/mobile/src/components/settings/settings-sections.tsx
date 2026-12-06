@@ -48,12 +48,7 @@ import { useI18n } from '@/lib/i18n/messages-provider'
 import { useThemeColors } from '@/theme/tokens'
 
 export type SectionKey =
-  | 'perfil'
-  | 'conexoes'
-  | 'preferencias'
-  | 'seguranca'
-  | 'plano'
-  | 'conta'
+  'perfil' | 'conexoes' | 'preferencias' | 'seguranca' | 'plano' | 'conta'
 
 type SectionMeta = {
   key: SectionKey
@@ -153,14 +148,14 @@ export function ProfileSection({ user }: { user: SessionUser }) {
       <Card className="flex-row flex-wrap items-center gap-4 p-4">
         <Avatar name={user.displayName} src={user.avatarUrl} size="md" />
         <View className="min-w-0 flex-1">
-          <Text className="text-ink-900 text-[15px] font-semibold">
+          <Text className="text-[15px] font-semibold text-ink-900">
             {messages.auth.photo}
           </Text>
-          <Text className="text-ink-400 mt-0.5 text-xs">
+          <Text className="mt-0.5 text-xs text-ink-400">
             {messages.auth.photoHint}
           </Text>
           {photoError || uploadAvatar.isError ? (
-            <Text className="text-danger mt-1 text-xs">
+            <Text className="mt-1 text-xs text-danger">
               {messages.common.error}
             </Text>
           ) : null}
@@ -168,7 +163,7 @@ export function ProfileSection({ user }: { user: SessionUser }) {
         <View className="flex-row items-center gap-2">
           <Button
             variant="ghost"
-            className="border-line h-9 border"
+            className="h-9 border border-line"
             isLoading={uploadAvatar.isPending}
             onPress={() => void pickPhoto()}
           >
@@ -180,7 +175,7 @@ export function ProfileSection({ user }: { user: SessionUser }) {
               onPress={() => removeAvatar.mutate()}
               className="px-2 py-1"
             >
-              <Text className="text-ink-500 text-[13px] font-semibold">
+              <Text className="text-[13px] font-semibold text-ink-500">
                 {messages.auth.removePhoto}
               </Text>
             </Pressable>
@@ -190,7 +185,7 @@ export function ProfileSection({ user }: { user: SessionUser }) {
 
       <Card className="gap-4 p-4">
         <View className="gap-1.5">
-          <Text className="text-ink-700 text-[13px] font-semibold">
+          <Text className="text-[13px] font-semibold text-ink-700">
             {messages.auth.displayName}
           </Text>
           <View className="flex-row gap-2">
@@ -208,7 +203,7 @@ export function ProfileSection({ user }: { user: SessionUser }) {
               isLoading={rename.isPending}
               onPress={() => rename.mutate({ displayName: name.trim() })}
             >
-              <Text className="text-brand-accent-strong text-[13px] font-semibold">
+              <Text className="text-[13px] font-semibold text-brand-accent-strong">
                 {rename.isSuccess ? messages.auth.saved : messages.auth.rename}
               </Text>
             </Button>
@@ -216,13 +211,13 @@ export function ProfileSection({ user }: { user: SessionUser }) {
         </View>
 
         <View className="gap-1.5">
-          <Text className="text-ink-700 text-[13px] font-semibold">
+          <Text className="text-[13px] font-semibold text-ink-700">
             {messages.auth.email}
           </Text>
-          <View className="border-line gap-2 rounded-xl border px-3.5 py-3">
+          <View className="gap-2 rounded-xl border border-line px-3.5 py-3">
             <View className="flex-row items-center justify-between gap-2">
               <Text
-                className="text-ink-800 min-w-0 flex-1 text-sm"
+                className="min-w-0 flex-1 text-sm text-ink-800"
                 numberOfLines={1}
               >
                 {user.email}
@@ -231,7 +226,7 @@ export function ProfileSection({ user }: { user: SessionUser }) {
                 <Badge tone="success">
                   <View className="flex-row items-center gap-1">
                     <CheckSquareIcon size={11} color={colors.successFg} />
-                    <Text className="text-success text-xs font-semibold">
+                    <Text className="text-xs font-semibold text-success">
                       {messages.auth.verified}
                     </Text>
                   </View>
@@ -244,7 +239,7 @@ export function ProfileSection({ user }: { user: SessionUser }) {
                     setVerifying(true)
                   }}
                 >
-                  <Text className="text-brand-accent text-[13px] font-semibold">
+                  <Text className="text-[13px] font-semibold text-brand-accent">
                     {messages.auth.verifyEmail}
                   </Text>
                 </Pressable>
@@ -261,7 +256,7 @@ export function ProfileSection({ user }: { user: SessionUser }) {
                   accessibilityLabel={messages.auth.code}
                 />
                 {verify.isError ? (
-                  <Text className="text-danger text-xs">
+                  <Text className="text-xs text-danger">
                     {errorText(verify.error, messages.common.error)}
                   </Text>
                 ) : null}
@@ -307,7 +302,7 @@ export function PreferencesSection({ user }: { user: SessionUser }) {
   return (
     <View className="gap-4">
       <Card className="gap-2.5 p-4">
-        <Text className="text-ink-900 text-sm font-semibold">
+        <Text className="text-sm font-semibold text-ink-900">
           {messages.carryOver.settingLabel}
         </Text>
         <Tabs
@@ -318,13 +313,13 @@ export function PreferencesSection({ user }: { user: SessionUser }) {
           value={user.carryOverMode}
           onChange={mode => setCarryOverMode.mutate(mode as 'manual' | 'auto')}
         />
-        <Text className="text-ink-500 text-xs">
+        <Text className="text-xs text-ink-500">
           {messages.carryOver.settingHint}
         </Text>
       </Card>
 
       <Card className="gap-3 p-4">
-        <Text className="text-ink-900 text-sm font-semibold">
+        <Text className="text-sm font-semibold text-ink-900">
           {messages.reminders.settingLabel}
         </Text>
         {(
@@ -340,7 +335,7 @@ export function PreferencesSection({ user }: { user: SessionUser }) {
               key={key}
               className="flex-row items-center justify-between gap-3"
             >
-              <Text className="text-ink-700 text-sm">{label}</Text>
+              <Text className="text-sm text-ink-700">{label}</Text>
               <Switch
                 accessibilityLabel={label}
                 value={enabled}
@@ -350,7 +345,7 @@ export function PreferencesSection({ user }: { user: SessionUser }) {
             </View>
           )
         })}
-        <Text className="text-ink-500 text-xs">
+        <Text className="text-xs text-ink-500">
           {messages.reminders.settingHint}
         </Text>
       </Card>
@@ -373,12 +368,12 @@ export function PreferencesSection({ user }: { user: SessionUser }) {
             onPress={() => setTimezone.mutate(detectedZone)}
             className="self-start"
           >
-            <Text className="text-brand-accent text-[13px] font-semibold">
+            <Text className="text-[13px] font-semibold text-brand-accent">
               {messages.timezone.useDetected}
             </Text>
           </Pressable>
         ) : null}
-        <Text className="text-ink-500 text-xs">
+        <Text className="text-xs text-ink-500">
           {messages.timezone.settingHint}
         </Text>
       </Card>
@@ -399,7 +394,7 @@ export function SecuritySection() {
   return (
     <View className="gap-3">
       <Card className="gap-3 p-4">
-        <Text className="text-ink-900 text-sm font-semibold">
+        <Text className="text-sm font-semibold text-ink-900">
           {messages.auth.changePassword}
         </Text>
         <PasswordField
@@ -417,7 +412,7 @@ export function SecuritySection() {
           autoComplete="new-password"
         />
         {changePassword.isError ? (
-          <Text className="text-danger text-xs">
+          <Text className="text-xs text-danger">
             {errorText(changePassword.error, messages.common.error)}
           </Text>
         ) : null}
@@ -467,12 +462,12 @@ export function PlanSection() {
   return (
     <View className="gap-3">
       <Card className="flex-row flex-wrap items-center gap-4 p-4">
-        <View className="bg-brand-600 h-11 w-11 items-center justify-center rounded-xl">
+        <View className="h-11 w-11 items-center justify-center rounded-xl bg-brand-600">
           <DeckGlyph size={24} color="#ffffff" />
         </View>
         <View className="min-w-0 flex-1">
           <View className="flex-row items-center gap-2">
-            <Text className="text-ink-900 text-base font-bold">
+            <Text className="text-base font-bold text-ink-900">
               {messages.settings.planWord} {planName(plan, messages)}
             </Text>
             {isPaid ? (
@@ -481,7 +476,7 @@ export function PlanSection() {
               </Badge>
             ) : null}
           </View>
-          <Text className="text-ink-500 text-[13px]">
+          <Text className="text-[13px] text-ink-500">
             {isPaid
               ? renewLine(plan, sub, locale, messages)
               : messages.billing.freeDesc}
@@ -490,7 +485,7 @@ export function PlanSection() {
         {checkout.allowed ? (
           <Button
             variant="ghost"
-            className="border-brand-300 h-9 border"
+            className="h-9 border border-brand-300"
             onPress={() => router.push('/billing')}
           >
             {isPaid ? messages.billing.changePlan : messages.billing.seePlans}
@@ -500,13 +495,13 @@ export function PlanSection() {
 
       {showCancel ? (
         <Card className="gap-3 p-4">
-          <Text className="text-ink-500 text-[13px]">
+          <Text className="text-[13px] text-ink-500">
             {messages.billing.cancelConfirm}
           </Text>
           {confirmingCancel ? (
             <View className="flex-row gap-2">
               <Button
-                className="bg-danger h-9 flex-1"
+                className="h-9 flex-1 bg-danger"
                 isLoading={cancel.isPending}
                 onPress={() => {
                   cancel.mutate()
@@ -517,7 +512,7 @@ export function PlanSection() {
               </Button>
               <Button
                 variant="ghost"
-                className="border-line h-9 border"
+                className="h-9 border border-line"
                 onPress={() => setConfirmingCancel(false)}
               >
                 {messages.auth.cancel}
@@ -529,7 +524,7 @@ export function PlanSection() {
               onPress={() => setConfirmingCancel(true)}
               className="self-start"
             >
-              <Text className="text-danger text-[13px] font-semibold">
+              <Text className="text-[13px] font-semibold text-danger">
                 {messages.billing.cancelPlan}
               </Text>
             </Pressable>
@@ -557,16 +552,16 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
     <View className="gap-3">
       <Card className="flex-row flex-wrap items-center justify-between gap-3 p-4">
         <View className="min-w-0 flex-1">
-          <Text className="text-ink-900 text-sm font-semibold">
+          <Text className="text-sm font-semibold text-ink-900">
             {messages.auth.exportData}
           </Text>
-          <Text className="text-ink-400 mt-0.5 text-xs">
+          <Text className="mt-0.5 text-xs text-ink-400">
             {messages.auth.exportDataHint}
           </Text>
         </View>
         <Button
           variant="ghost"
-          className="border-line h-9 border"
+          className="h-9 border border-line"
           isLoading={exportData.isPending}
           onPress={() => exportData.mutate()}
         >
@@ -574,7 +569,7 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
         </Button>
         {exportData.isError ? (
           <Text
-            className="text-danger w-full text-xs"
+            className="w-full text-xs text-danger"
             accessibilityRole="alert"
           >
             {messages.common.error}
@@ -583,12 +578,12 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
       </Card>
 
       <Card className="flex-row items-center justify-between gap-3 p-4">
-        <Text className="text-ink-900 text-sm font-semibold">
+        <Text className="text-sm font-semibold text-ink-900">
           {messages.auth.signOut}
         </Text>
         <Button
           variant="ghost"
-          className="border-line h-9 border"
+          className="h-9 border border-line"
           isLoading={signOut.isPending}
           onPress={() => signOut.mutate('device', { onSuccess: onSignedOut })}
         >
@@ -598,16 +593,16 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
 
       <Card className="flex-row flex-wrap items-center justify-between gap-3 p-4">
         <View className="min-w-0 flex-1">
-          <Text className="text-ink-900 text-sm font-semibold">
+          <Text className="text-sm font-semibold text-ink-900">
             {messages.auth.signOutEverywhere}
           </Text>
-          <Text className="text-ink-400 mt-0.5 text-xs">
+          <Text className="mt-0.5 text-xs text-ink-400">
             {messages.auth.signOutEverywhereHint}
           </Text>
         </View>
         <Button
           variant="ghost"
-          className="border-line h-9 border"
+          className="h-9 border border-line"
           isLoading={signOutEverywhere.isPending}
           onPress={() =>
             signOutEverywhere.mutate('all', { onSuccess: onSignedOut })
@@ -617,12 +612,12 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
         </Button>
       </Card>
 
-      <View className="border-danger-line bg-danger-soft gap-3 rounded-2xl border p-5">
+      <View className="gap-3 rounded-2xl border border-danger-line bg-danger-soft p-5">
         <View>
-          <Text className="text-danger-fg text-sm font-semibold">
+          <Text className="text-sm font-semibold text-danger-fg">
             {messages.auth.deleteAccount}
           </Text>
-          <Text className="text-ink-500 mt-0.5 text-xs">
+          <Text className="mt-0.5 text-xs text-ink-500">
             {messages.auth.deleteConfirm}
           </Text>
         </View>
@@ -630,7 +625,7 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
           <View className="flex-row gap-2">
             <Button
               testID="delete-account-confirm"
-              className="bg-danger h-9 flex-1"
+              className="h-9 flex-1 bg-danger"
               isLoading={deleteAccount.isPending}
               onPress={() =>
                 deleteAccount.mutate(undefined, { onSuccess: onSignedOut })
@@ -640,7 +635,7 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
             </Button>
             <Button
               variant="ghost"
-              className="border-line h-9 border"
+              className="h-9 border border-line"
               onPress={() => setConfirmingDelete(false)}
             >
               {messages.auth.cancel}
@@ -650,10 +645,10 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
           <Button
             testID="delete-account"
             variant="ghost"
-            className="border-danger-line h-9 self-start border"
+            className="h-9 self-start border border-danger-line"
             onPress={() => setConfirmingDelete(true)}
           >
-            <Text className="text-danger text-[13px] font-semibold">
+            <Text className="text-[13px] font-semibold text-danger">
               {messages.auth.deleteAccount}
             </Text>
           </Button>

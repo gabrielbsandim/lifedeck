@@ -215,7 +215,7 @@ export function CheckoutDialog({
         onClick={onClose}
         className="bg-scrim/45 absolute inset-0"
       />
-      <div className="bg-surface relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl p-6 shadow-[0_24px_64px_rgba(20,10,60,0.3)] [animation:ld-slide-in_0.2s_cubic-bezier(0.2,0,0,1)]">
+      <div className="bg-surface relative max-h-[92vh] w-full max-w-md [animation:ld-slide-in_0.2s_cubic-bezier(0.2,0,0,1)] overflow-y-auto rounded-3xl p-6 shadow-[0_24px_64px_rgba(20,10,60,0.3)]">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-ink-900 text-lg font-bold">
             {successTitle(phase, success, t, name)}
@@ -466,7 +466,7 @@ function Success({
 }) {
   return (
     <div className="flex flex-col items-center gap-4 py-2 text-center">
-      <span className="bg-success flex h-[76px] w-[76px] items-center justify-center rounded-full text-white shadow-lg [animation:ld-pop_0.5s_cubic-bezier(0.34,1.56,0.64,1)]">
+      <span className="bg-success flex h-[76px] w-[76px] [animation:ld-pop_0.5s_cubic-bezier(0.34,1.56,0.64,1)] items-center justify-center rounded-full text-white shadow-lg">
         <CheckIcon size={38} />
       </span>
       <p className="text-ink-600 max-w-[18rem] text-sm leading-relaxed">

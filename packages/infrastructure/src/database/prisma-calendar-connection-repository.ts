@@ -53,9 +53,7 @@ function fromPrisma(
   }
 }
 
-export class PrismaCalendarConnectionRepository
-  implements CalendarConnectionRepository
-{
+export class PrismaCalendarConnectionRepository implements CalendarConnectionRepository {
   constructor(
     private readonly prisma: PrismaClient,
     private readonly cipher: TokenCipher,

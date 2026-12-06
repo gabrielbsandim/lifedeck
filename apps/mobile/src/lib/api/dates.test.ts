@@ -3,9 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 const getCalendars = vi.fn(() => [{ timeZone: 'America/Sao_Paulo' }])
 vi.mock('expo-localization', () => ({ getCalendars: () => getCalendars() }))
 
-const { addDays, deviceTimeZone, toIsoDate, todayIso } = await import(
-  '@/lib/api/dates'
-)
+const { addDays, deviceTimeZone, toIsoDate, todayIso } =
+  await import('@/lib/api/dates')
 
 describe('dates', () => {
   it('formats a Date as a local ISO day', () => {

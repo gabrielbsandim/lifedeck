@@ -68,10 +68,10 @@ export function FindTimeDialog({
   return (
     <Dialog open={open} onClose={onClose} title={t.title} variant="sheet">
       <View className="gap-4">
-        <Text className="text-ink-500 text-sm">{t.hint}</Text>
+        <Text className="text-sm text-ink-500">{t.hint}</Text>
 
         <View className="gap-1.5">
-          <Text className="text-ink-700 text-sm font-medium">{t.duration}</Text>
+          <Text className="text-sm font-medium text-ink-700">{t.duration}</Text>
           <View className="flex-row flex-wrap gap-2">
             {DURATION_OPTIONS.map(option => {
               const active = option === durationMin
@@ -112,24 +112,24 @@ export function FindTimeDialog({
         </Button>
 
         {findTime.isError ? (
-          <Text className="text-danger text-sm">{t.error}</Text>
+          <Text className="text-sm text-danger">{t.error}</Text>
         ) : null}
 
         {findTime.isSuccess && slots.length === 0 ? (
-          <Text className="text-ink-500 text-sm">{t.noResults}</Text>
+          <Text className="text-sm text-ink-500">{t.noResults}</Text>
         ) : null}
 
         {slots.length > 0 ? (
           <View className="gap-2">
-            <Text className="text-ink-700 text-sm font-medium">
+            <Text className="text-sm font-medium text-ink-700">
               {t.results}
             </Text>
             {slots.map(slot => (
               <View
                 key={slot.startsAt}
-                className="border-line bg-surface flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5"
+                className="flex-row items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5"
               >
-                <Text className="text-ink-800 flex-1 text-sm">
+                <Text className="flex-1 text-sm text-ink-800">
                   {formatSlot(slot.startsAt)}
                 </Text>
                 <Button
@@ -142,7 +142,7 @@ export function FindTimeDialog({
               </View>
             ))}
             {book.isError ? (
-              <Text className="text-danger text-sm">{t.bookError}</Text>
+              <Text className="text-sm text-danger">{t.bookError}</Text>
             ) : null}
           </View>
         ) : null}

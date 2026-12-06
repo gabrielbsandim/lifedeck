@@ -168,7 +168,7 @@ function HabitCard({
 
         {habit.currentStreak > 0 && (
           <span
-            className="inline-flex h-7 flex-none items-center gap-1 rounded-full pl-2.5 pr-2.5 text-sm font-extrabold"
+            className="inline-flex h-7 flex-none items-center gap-1 rounded-full pr-2.5 pl-2.5 text-sm font-extrabold"
             style={{
               background: 'oklch(0.72 0.17 60 / 0.14)',
               color: 'oklch(0.55 0.15 55)',
@@ -260,7 +260,7 @@ function HabitCard({
           />
           <div
             role="menu"
-            className="border-line bg-surface absolute right-4 top-14 z-20 min-w-[168px] overflow-hidden rounded-2xl border shadow-lg"
+            className="border-line bg-surface absolute top-14 right-4 z-20 min-w-[168px] overflow-hidden rounded-2xl border shadow-lg"
           >
             <button
               type="button"

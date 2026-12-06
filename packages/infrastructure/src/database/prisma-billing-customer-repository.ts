@@ -22,9 +22,7 @@ function toDomain(record: {
   })
 }
 
-export class PrismaBillingCustomerRepository
-  implements BillingCustomerRepository
-{
+export class PrismaBillingCustomerRepository implements BillingCustomerRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async findByUser(

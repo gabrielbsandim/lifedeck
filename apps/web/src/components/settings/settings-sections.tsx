@@ -454,7 +454,7 @@ export function PlanSection() {
         </div>
         <Link
           href="/settings/billing"
-          className="border-brand-300 text-brand-accent-strong hover:bg-brand-50 h-9 shrink-0 rounded-[11px] border px-4 text-[13px] font-semibold leading-9"
+          className="border-brand-300 text-brand-accent-strong hover:bg-brand-50 h-9 shrink-0 rounded-[11px] border px-4 text-[13px] leading-9 font-semibold"
         >
           {isPaid ? messages.billing.changePlan : messages.billing.seePlans}
         </Link>
@@ -524,7 +524,7 @@ export function AccountSection({ onSignedOut }: { onSignedOut: () => void }) {
         <a
           href="/api/v1/account/export"
           download="lifedeck-export.json"
-          className="border-line text-ink-700 hover:bg-bg bg-surface h-9 rounded-[10px] border px-3.5 text-[13px] font-semibold leading-9"
+          className="border-line text-ink-700 hover:bg-bg bg-surface h-9 rounded-[10px] border px-3.5 text-[13px] leading-9 font-semibold"
         >
           {messages.auth.exportData}
         </a>

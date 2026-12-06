@@ -1,9 +1,7 @@
 import type { CheckoutIntent, PaymentProvider } from '@lifedeck/domain'
 import type { CheckoutIntentRepository } from '@/ports/checkout-intent-repository'
 
-export class InMemoryCheckoutIntentRepository
-  implements CheckoutIntentRepository
-{
+export class InMemoryCheckoutIntentRepository implements CheckoutIntentRepository {
   private readonly items = new Map<string, CheckoutIntent>()
 
   async save(intent: CheckoutIntent): Promise<void> {

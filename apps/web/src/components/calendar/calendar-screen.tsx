@@ -42,7 +42,7 @@ function CalendarUpsell({ t }: { t: CalendarCopy }) {
   return (
     <div className="from-brand-600 flex flex-col gap-4 rounded-2xl bg-gradient-to-br to-violet-500 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <span className="inline-flex rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+        <span className="inline-flex rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
           {t.upsellBadge}
         </span>
         <h1 className="mt-2 text-[19px] font-bold text-white">
@@ -407,7 +407,7 @@ export function CalendarScreen() {
         <button
           type="button"
           onClick={() => openNew(selectedDay)}
-          className="bg-brand-600 shadow-brand-600/40 fixed bottom-24 right-5 z-20 flex h-[52px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white shadow-lg active:scale-95"
+          className="bg-brand-600 shadow-brand-600/40 fixed right-5 bottom-24 z-20 flex h-[52px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white shadow-lg active:scale-95"
         >
           <PlusIcon />
           {t.addEvent}

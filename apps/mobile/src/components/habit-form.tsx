@@ -91,7 +91,7 @@ export function HabitForm({
       />
 
       <View className="gap-1.5">
-        <Text className="text-ink-500 px-0.5 text-xs font-semibold uppercase">
+        <Text className="px-0.5 text-xs font-semibold uppercase text-ink-500">
           {t.cadence}
         </Text>
         <Tabs
@@ -163,7 +163,7 @@ export function HabitForm({
             patch({ checkinHour: value === '' ? null : Number(value) })
           }
         />
-        <Text className="text-ink-500 text-xs">{t.checkinHint}</Text>
+        <Text className="text-xs text-ink-500">{t.checkinHint}</Text>
       </View>
 
       <View className="flex-row gap-2">
@@ -178,7 +178,7 @@ export function HabitForm({
         {onCancel ? (
           <Button
             variant="ghost"
-            className="border-line border"
+            className="border border-line"
             onPress={onCancel}
           >
             {t.cancel}
@@ -203,27 +203,27 @@ export function Stepper({
   onChange: (value: number) => void
 }) {
   return (
-    <View className="border-line bg-bg flex-row items-center justify-between rounded-xl border px-3.5 py-2">
-      <Text className="text-ink-700 text-sm">{label}</Text>
+    <View className="flex-row items-center justify-between rounded-xl border border-line bg-bg px-3.5 py-2">
+      <Text className="text-sm text-ink-700">{label}</Text>
       <View className="flex-row items-center gap-3.5">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="-"
           onPress={() => onChange(Math.max(min, value - 1))}
-          className="border-line bg-surface h-8 w-8 items-center justify-center rounded-lg border"
+          className="h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface"
         >
-          <Text className="text-brand-accent-strong text-lg">−</Text>
+          <Text className="text-lg text-brand-accent-strong">−</Text>
         </Pressable>
-        <Text className="text-ink-900 min-w-5 text-center text-base font-bold">
+        <Text className="min-w-5 text-center text-base font-bold text-ink-900">
           {value}
         </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="+"
           onPress={() => onChange(Math.min(max, value + 1))}
-          className="border-line bg-surface h-8 w-8 items-center justify-center rounded-lg border"
+          className="h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface"
         >
-          <Text className="text-brand-accent-strong text-lg">+</Text>
+          <Text className="text-lg text-brand-accent-strong">+</Text>
         </Pressable>
       </View>
     </View>

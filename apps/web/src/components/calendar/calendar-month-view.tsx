@@ -160,7 +160,7 @@ function DesktopMonth({
               type="button"
               onClick={() => onSelectDay(day)}
               className={cn(
-                'border-line/60 hover:bg-brand-50/40 flex min-h-[104px] flex-col items-stretch gap-[3px] border-b border-r p-1.5 text-left transition-colors',
+                'border-line/60 hover:bg-brand-50/40 flex min-h-[104px] flex-col items-stretch gap-[3px] border-r border-b p-1.5 text-left transition-colors',
                 outside && 'opacity-40',
               )}
             >
@@ -187,7 +187,7 @@ function DesktopMonth({
                       onSelectEvent(event)
                     }
                   }}
-                  className="flex items-center gap-1.5 overflow-hidden truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
+                  className="flex items-center gap-1.5 truncate overflow-hidden rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
                   style={{
                     background: eventTint(event),
                     color: eventColor(event),

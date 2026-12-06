@@ -39,7 +39,7 @@ export function Screen({
 
   if (!scroll) {
     return (
-      <View className={cn('bg-bg flex-1', className)} style={{ paddingTop }}>
+      <View className={cn('flex-1 bg-bg', className)} style={{ paddingTop }}>
         {children}
       </View>
     )
@@ -47,7 +47,7 @@ export function Screen({
 
   return (
     <ScrollView
-      className={cn('bg-bg flex-1', className)}
+      className={cn('flex-1 bg-bg', className)}
       style={{ paddingTop }}
       contentContainerClassName={cn('gap-6 px-4 pt-4', contentClassName)}
       contentContainerStyle={{ paddingBottom }}

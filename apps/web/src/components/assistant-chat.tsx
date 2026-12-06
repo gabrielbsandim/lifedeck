@@ -289,7 +289,7 @@ export function AssistantChat() {
           <span className="from-brand-600 flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br to-violet-500">
             <SparkleIcon size={22} className="text-white" />
           </span>
-          <span className="border-surface absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 bg-[var(--color-success)]" />
+          <span className="border-surface absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 bg-[var(--color-success)]" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-ink-900 text-base font-bold">{t.name}</div>
@@ -456,7 +456,7 @@ export function AssistantChat() {
               type="button"
               onClick={() => stopRecording(false)}
               aria-label={t.cancel}
-              className="hover:bg-[var(--color-danger)]/10 flex h-11 w-11 flex-none items-center justify-center rounded-full text-[var(--color-danger)]"
+              className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10"
             >
               <TrashIcon />
             </button>
@@ -592,7 +592,7 @@ function ActionCard({
         <SparkleIcon size={16} />
       </span>
       <div
-        className="border-line bg-surface w-full min-w-0 max-w-[80%] overflow-hidden rounded-2xl border shadow-md"
+        className="border-line bg-surface w-full max-w-[80%] min-w-0 overflow-hidden rounded-2xl border shadow-md"
         style={{ animation: 'ld-up 0.28s cubic-bezier(0.2,0,0,1)' }}
       >
         {children}
@@ -658,7 +658,7 @@ function ActionCard({
             {c.today}
           </div>
         </div>
-        <div className="px-3.5 pb-1.5 pt-1">
+        <div className="px-3.5 pt-1 pb-1.5">
           {tasks.length === 0 ? (
             <div className="text-ink-500 py-1 text-[13px]">{c.noEvents}</div>
           ) : (
@@ -705,7 +705,7 @@ function ActionCard({
     return shell(
       <div className="p-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="bg-[var(--color-success)]/15 flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[9px] text-[var(--color-success)]">
+          <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[9px] bg-[var(--color-success)]/15 text-[var(--color-success)]">
             <ClockIcon />
           </span>
           <div className="min-w-0 flex-1">

@@ -17,7 +17,7 @@ function renderSegment(segment: RichSegment) {
       return segment.text
     case 'bold':
       return (
-        <Text className="text-ink-800 font-semibold">
+        <Text className="font-semibold text-ink-800">
           <RichText segments={segment.children} />
         </Text>
       )
@@ -36,7 +36,7 @@ function renderSegment(segment: RichSegment) {
 
 function Paragraph({ text }: { text: string }) {
   return (
-    <Text className="text-ink-600 text-[15px] leading-6">
+    <Text className="text-[15px] leading-6 text-ink-600">
       <RichText segments={parseRichText(text, API_BASE_URL)} />
     </Text>
   )
@@ -50,12 +50,12 @@ export function LegalDocument({ doc }: { doc: 'terms' | 'privacy' }) {
   return (
     <Screen>
       <View className="gap-2">
-        <Text className="text-brand-accent text-sm font-medium">
+        <Text className="text-sm font-medium text-brand-accent">
           {messages.legal.updatedAt}
         </Text>
         <Text
           accessibilityRole="header"
-          className="text-ink-900 text-[28px] font-bold"
+          className="text-[28px] font-bold text-ink-900"
         >
           {content.title}
         </Text>
@@ -65,7 +65,7 @@ export function LegalDocument({ doc }: { doc: 'terms' | 'privacy' }) {
         <View key={section.title} className="gap-3">
           <Text
             accessibilityRole="header"
-            className="text-ink-900 text-lg font-semibold"
+            className="text-lg font-semibold text-ink-900"
           >
             {section.title}
           </Text>
@@ -76,7 +76,7 @@ export function LegalDocument({ doc }: { doc: 'terms' | 'privacy' }) {
               <View key={index} className="gap-1.5 pl-1">
                 {block.items.map((item, itemIndex) => (
                   <View key={itemIndex} className="flex-row gap-2">
-                    <Text className="text-ink-400 text-[15px] leading-6">
+                    <Text className="text-[15px] leading-6 text-ink-400">
                       •
                     </Text>
                     <View className="flex-1">
@@ -104,14 +104,14 @@ export function LegalLinks({
     <View className="flex-row justify-center gap-4">
       <Text
         accessibilityRole="link"
-        className="text-ink-500 text-xs underline"
+        className="text-xs text-ink-500 underline"
         onPress={() => onOpen('terms')}
       >
         {messages.footer.terms}
       </Text>
       <Text
         accessibilityRole="link"
-        className="text-ink-500 text-xs underline"
+        className="text-xs text-ink-500 underline"
         onPress={() => onOpen('privacy')}
       >
         {messages.footer.privacy}

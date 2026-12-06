@@ -40,14 +40,12 @@ const apple = await import('@/app/api/v1/calendar/apple/connect/route')
 const calcom = await import('@/app/api/v1/calendar/calcom/connect/route')
 const connections = await import('@/app/api/v1/calendar/connections/route')
 const connection = await import('@/app/api/v1/calendar/connections/[id]/route')
-const defaultCalendar = await import(
-  '@/app/api/v1/calendar/connections/[id]/default/route'
-)
+const defaultCalendar =
+  await import('@/app/api/v1/calendar/connections/[id]/default/route')
 const events = await import('@/app/api/v1/calendar/events/route')
 const event = await import('@/app/api/v1/calendar/events/[id]/route')
-const occurrences = await import(
-  '@/app/api/v1/calendar/events/[id]/occurrences/route'
-)
+const occurrences =
+  await import('@/app/api/v1/calendar/events/[id]/occurrences/route')
 const findTime = await import('@/app/api/v1/calendar/find-time/route')
 
 const ORIGIN = 'https://lifedeck.test/api/v1/calendar'

@@ -28,12 +28,10 @@ vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }))
 
 const list = await import('@/app/api/v1/booking/video/route')
 const one = await import('@/app/api/v1/booking/video/[provider]/route')
-const connect = await import(
-  '@/app/api/v1/booking/video/[provider]/connect/route'
-)
-const callback = await import(
-  '@/app/api/v1/booking/video/[provider]/callback/route'
-)
+const connect =
+  await import('@/app/api/v1/booking/video/[provider]/connect/route')
+const callback =
+  await import('@/app/api/v1/booking/video/[provider]/callback/route')
 const zoomHook = await import('@/app/api/v1/booking/video-webhooks/zoom/route')
 
 const BASE = 'https://app.test/api/v1/booking/video'

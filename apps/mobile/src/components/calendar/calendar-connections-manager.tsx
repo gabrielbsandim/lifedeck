@@ -94,10 +94,10 @@ export function CalendarConnectionsManager({
     return (
       <Card className="flex-row items-center gap-3 p-4">
         <View className="min-w-0 flex-1">
-          <Text className="text-ink-800 text-sm font-semibold">
+          <Text className="text-sm font-semibold text-ink-800">
             {t.connectedCalendars}
           </Text>
-          <Text className="text-ink-500 text-xs" numberOfLines={1}>
+          <Text className="text-xs text-ink-500" numberOfLines={1}>
             {list
               .map(
                 connection =>
@@ -111,7 +111,7 @@ export function CalendarConnectionsManager({
           onPress={() => setExpanded(true)}
           className="px-2 py-1"
         >
-          <Text className="text-brand-accent text-xs font-semibold">
+          <Text className="text-xs font-semibold text-brand-accent">
             {t.edit}
           </Text>
         </Pressable>
@@ -121,20 +121,20 @@ export function CalendarConnectionsManager({
 
   return (
     <Card className="gap-3 p-4">
-      <Text className="text-ink-800 text-sm font-semibold">
+      <Text className="text-sm font-semibold text-ink-800">
         {t.connectedCalendars}
       </Text>
 
       {list.map(connection => (
         <View
           key={connection.id}
-          className="border-line flex-row items-center gap-2 border-t pt-3"
+          className="flex-row items-center gap-2 border-t border-line pt-3"
         >
           <View className="min-w-0 flex-1">
-            <Text className="text-ink-800 text-sm" numberOfLines={1}>
+            <Text className="text-sm text-ink-800" numberOfLines={1}>
               {connection.accountEmail}
             </Text>
-            <Text className="text-ink-500 text-xs">
+            <Text className="text-xs text-ink-500">
               {PROVIDER_LABEL[connection.provider] ?? connection.provider}
             </Text>
           </View>
@@ -146,7 +146,7 @@ export function CalendarConnectionsManager({
               onPress={() => setDefault.mutate(connection.id)}
               className="px-2 py-1"
             >
-              <Text className="text-brand-accent text-xs font-semibold">
+              <Text className="text-xs font-semibold text-brand-accent">
                 {t.makeDefault}
               </Text>
             </Pressable>
@@ -156,7 +156,7 @@ export function CalendarConnectionsManager({
             onPress={() => disconnect.mutate(connection.id)}
             className="px-2 py-1"
           >
-            <Text className="text-danger text-xs font-semibold">
+            <Text className="text-xs font-semibold text-danger">
               {t.disconnectCalendar}
             </Text>
           </Pressable>
@@ -164,7 +164,7 @@ export function CalendarConnectionsManager({
       ))}
 
       {form ? (
-        <View className="border-line gap-2 border-t pt-3">
+        <View className="gap-2 border-t border-line pt-3">
           <TextField
             label={form === 'apple' ? c.appleEmail : c.calcomEmail}
             value={email}
@@ -179,11 +179,11 @@ export function CalendarConnectionsManager({
             secureTextEntry
             autoCapitalize="none"
           />
-          <Text className="text-ink-500 text-xs">
+          <Text className="text-xs text-ink-500">
             {form === 'apple' ? c.applePasswordHint : c.calcomReadOnly}
           </Text>
           {error ? (
-            <Text className="text-danger text-sm">{c.connectError}</Text>
+            <Text className="text-sm text-danger">{c.connectError}</Text>
           ) : null}
           <View className="flex-row gap-2">
             <Button
@@ -200,10 +200,10 @@ export function CalendarConnectionsManager({
           </View>
         </View>
       ) : (
-        <View className="border-line gap-2 border-t pt-3">
+        <View className="gap-2 border-t border-line pt-3">
           <Button
             variant="ghost"
-            className="border-line border"
+            className="border border-line"
             onPress={connectGoogle}
           >
             {t.connectGoogle}
@@ -212,14 +212,14 @@ export function CalendarConnectionsManager({
             <>
               <Button
                 variant="ghost"
-                className="border-line border"
+                className="border border-line"
                 onPress={() => openForm('apple')}
               >
                 {c.connectApple}
               </Button>
               <Button
                 variant="ghost"
-                className="border-line border"
+                className="border border-line"
                 onPress={() => openForm('calcom')}
               >
                 {c.connectCalcom}
@@ -228,7 +228,7 @@ export function CalendarConnectionsManager({
           ) : null}
           {connected ? (
             <>
-              <Text className="text-ink-500 text-xs">
+              <Text className="text-xs text-ink-500">
                 {t.defaultCalendarHint}
               </Text>
               <Pressable
@@ -236,7 +236,7 @@ export function CalendarConnectionsManager({
                 onPress={() => setExpanded(false)}
                 className="self-start px-2 py-1"
               >
-                <Text className="text-ink-400 text-xs font-semibold">
+                <Text className="text-xs font-semibold text-ink-400">
                   {c.cancel}
                 </Text>
               </Pressable>

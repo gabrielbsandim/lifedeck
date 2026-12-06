@@ -53,7 +53,7 @@ export function CalendarAgenda({
         return (
           <div key={day} className="flex gap-3.5">
             <div className="flex w-[42px] flex-none flex-col items-center pt-0.5">
-              <span className="text-ink-400 text-[11px] font-bold uppercase tracking-wide">
+              <span className="text-ink-400 text-[11px] font-bold tracking-wide uppercase">
                 {weekdayShort
                   .format(new Date(`${day}T00:00:00.000Z`))
                   .slice(0, 3)}
@@ -61,8 +61,8 @@ export function CalendarAgenda({
               <span
                 className={
                   isToday
-                    ? 'text-brand-accent text-2xl font-extrabold leading-tight tracking-tight'
-                    : 'text-ink-800 text-2xl font-extrabold leading-tight tracking-tight'
+                    ? 'text-brand-accent text-2xl leading-tight font-extrabold tracking-tight'
+                    : 'text-ink-800 text-2xl leading-tight font-extrabold tracking-tight'
                 }
               >
                 {Number(day.slice(8, 10))}
@@ -82,7 +82,7 @@ export function CalendarAgenda({
                   />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="text-ink-900 truncate text-[15px] font-semibold leading-snug">
+                      <span className="text-ink-900 truncate text-[15px] leading-snug font-semibold">
                         {event.title || t.untitled}
                       </span>
                       {bookedIds?.has(event.id) && (

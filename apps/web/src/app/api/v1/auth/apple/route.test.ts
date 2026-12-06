@@ -41,12 +41,10 @@ vi.mock('@/server/container', () => ({
 }))
 
 const { POST } = await import('@/app/api/v1/auth/apple/route')
-const { createSessionToken, readSessionToken } = await import(
-  '@/server/session/session'
-)
-const { clearSessionValidityCache } = await import(
-  '@/server/session/session-validity'
-)
+const { createSessionToken, readSessionToken } =
+  await import('@/server/session/session')
+const { clearSessionValidityCache } =
+  await import('@/server/session/session-validity')
 
 function post(body: unknown, language?: string): Promise<Response> {
   const headers: Record<string, string> = {

@@ -60,7 +60,7 @@ export function TaskRow({
   return (
     <View
       className={cn(
-        'border-line bg-surface min-h-[56px] flex-row items-center gap-3 border-b py-2.5 pl-4 pr-1.5',
+        'min-h-[56px] flex-row items-center gap-3 border-b border-line bg-surface py-2.5 pl-4 pr-1.5',
         dragging && 'opacity-40',
       )}
     >
@@ -90,7 +90,7 @@ export function TaskRow({
           <View className="flex-row items-center gap-1.5">
             <NoteIcon size={11} color={colors.ink['500']} />
             <Text
-              className="text-ink-500 flex-1 text-[12.5px]"
+              className="flex-1 text-[12.5px] text-ink-500"
               numberOfLines={1}
             >
               {task.observation}
@@ -100,14 +100,14 @@ export function TaskRow({
         {subtaskTotal > 0 ? (
           <View className="flex-row items-center gap-1.5">
             <CheckSquareIcon size={11} color={colors.ink['400']} />
-            <Text className="text-ink-400 text-xs font-semibold">
+            <Text className="text-xs font-semibold text-ink-400">
               {messages.subtask.progress
                 .replace('{done}', String(subtaskDone))
                 .replace('{total}', String(subtaskTotal))}
             </Text>
-            <View className="bg-line h-1 w-10 overflow-hidden rounded-full">
+            <View className="h-1 w-10 overflow-hidden rounded-full bg-line">
               <View
-                className="bg-brand-600 h-full rounded-full"
+                className="h-full rounded-full bg-brand-600"
                 style={{ width: `${subtaskPct}%` }}
               />
             </View>

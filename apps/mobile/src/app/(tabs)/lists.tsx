@@ -80,7 +80,7 @@ function TodayCard() {
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`${messages.list.daily}, ${meta}`}
-        className="bg-brand-600 overflow-hidden rounded-2xl p-5"
+        className="overflow-hidden rounded-2xl bg-brand-600 p-5"
       >
         <View className="mb-3 flex-row items-center justify-between gap-3">
           <View className="rounded-full bg-white/20 px-2.5 py-1">
@@ -140,7 +140,7 @@ function ListSummaryCard({ list, index }: { list: ListView; index: number }) {
               style={{ backgroundColor: dot }}
             />
             <Text
-              className="text-ink-800 flex-1 text-base font-semibold"
+              className="flex-1 text-base font-semibold text-ink-800"
               numberOfLines={1}
             >
               {list.title}
@@ -151,12 +151,12 @@ function ListSummaryCard({ list, index }: { list: ListView; index: number }) {
           </Badge>
         </View>
         <View className="flex-row items-center gap-3">
-          <View className="bg-bg h-1.5 flex-1 overflow-hidden rounded-full">
+          <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg">
             <View
               className={
                 pct === 100
-                  ? 'bg-success h-full rounded-full'
-                  : 'bg-brand-600 h-full rounded-full'
+                  ? 'h-full rounded-full bg-success'
+                  : 'h-full rounded-full bg-brand-600'
               }
               style={{ width: `${pct}%` }}
             />
@@ -164,7 +164,7 @@ function ListSummaryCard({ list, index }: { list: ListView; index: number }) {
           {summary.isPending ? (
             <Skeleton className="h-3 w-16 rounded-full" />
           ) : (
-            <Text className="text-ink-500 text-xs font-semibold">
+            <Text className="text-xs font-semibold text-ink-500">
               {total > 0 ? `${done}/${total} · ${pct}%` : `${pct}%`}
             </Text>
           )}
@@ -206,10 +206,10 @@ export default function ListsScreen() {
       onRefresh={() => void lists.refetch()}
     >
       <View className="gap-1">
-        <Text className="text-ink-900 text-[28px] font-bold">
+        <Text className="text-[28px] font-bold text-ink-900">
           {messages.lists.title}
         </Text>
-        <Text className="text-ink-500 text-sm">{messages.lists.subtitle}</Text>
+        <Text className="text-sm text-ink-500">{messages.lists.subtitle}</Text>
       </View>
 
       <TodayCard />
@@ -218,7 +218,7 @@ export default function ListsScreen() {
         <Skeleton className="h-20 w-full rounded-2xl" />
       ) : lists.isError ? (
         <Card className="items-center gap-3 p-6">
-          <Text className="text-ink-500 text-sm">{messages.common.error}</Text>
+          <Text className="text-sm text-ink-500">{messages.common.error}</Text>
           <Button variant="ghost" onPress={() => lists.refetch()}>
             {messages.common.retry}
           </Button>
@@ -274,10 +274,10 @@ export default function ListsScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => setCreating(true)}
-              className="border-brand-300 h-12 flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed"
+              className="h-12 flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-brand-300"
             >
               <PlusIcon size={18} color={colors.brand.accent} />
-              <Text className="text-brand-accent text-sm font-semibold">
+              <Text className="text-sm font-semibold text-brand-accent">
                 {messages.lists.newList}
               </Text>
             </Pressable>
