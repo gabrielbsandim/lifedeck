@@ -191,14 +191,18 @@ export async function runCommand(
   const flag = argv.indexOf('--releases')
   const file = flag === -1 ? undefined : argv[flag + 1]
   const json = env.PLAY_SERVICE_ACCOUNT
-  if (!file || !json) {
-    output.error('Needs --releases <file> and PLAY_SERVICE_ACCOUNT')
+  const daysFlag = argv.indexOf('--min-days')
+  const minDays = daysFlag === -1 ? 3 : Number(argv[daysFlag + 1])
+  if (!file || !json || !(minDays >= 0)) {
+    output.error(
+      'Needs --releases <file>, PLAY_SERVICE_ACCOUNT and a --min-days of 0 or more',
+    )
     return 1
   }
   const options = {
     releasedAt: parseReleases(readFileSync(file, 'utf8')),
     now: now(),
-    minDays: 3,
+    minDays,
   }
   try {
     const api = await makeApi(JSON.parse(json) as ServiceAccount)
