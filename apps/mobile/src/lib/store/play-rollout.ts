@@ -118,16 +118,21 @@ export async function httpPlayApi(
   }
 }
 
+// Play refuses a track with two completed releases, so the one it replaces goes.
 export function completed(track: PlayTrack, name: string): PlayTrack {
   return {
     ...track,
-    releases: (track.releases ?? []).map(release => {
-      if (release.name !== name) {
-        return release
-      }
-      const { userFraction: _fraction, ...rest } = release
-      return { ...rest, status: 'completed' }
-    }),
+    releases: (track.releases ?? [])
+      .filter(
+        release => release.name === name || release.status !== 'completed',
+      )
+      .map(release => {
+        if (release.name !== name) {
+          return release
+        }
+        const { userFraction: _fraction, ...rest } = release
+        return { ...rest, status: 'completed' }
+      }),
   }
 }
 
