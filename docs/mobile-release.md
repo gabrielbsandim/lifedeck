@@ -53,6 +53,8 @@ GitHub release is 3 days old it completes the rollout through
 `apps/mobile/src/lib/store/play-rollout.ts`. To hold a bad release, halt the
 rollout in the Play Console; a halted release is no longer `inProgress`, so
 the job leaves it alone.
+To complete a healthy release before the 3 days, run `gh workflow run
+play-rollout.yml -f min_days=0`.
 
 `fingerprint.config.js` skips the version fields, so the bump alone never
 forces a store build. A JS-only release therefore keeps the store version of

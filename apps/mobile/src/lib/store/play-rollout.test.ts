@@ -226,7 +226,39 @@ describe('command line', () => {
     const out = output()
     await expect(runCommand([], {}, undefined, undefined, out)).resolves.toBe(1)
     expect(out.error).toHaveBeenCalledWith(
-      'Needs --releases <file> and PLAY_SERVICE_ACCOUNT',
+      'Needs --releases <file>, PLAY_SERVICE_ACCOUNT and a --min-days of 0 or more',
+    )
+  })
+
+  it('refuses a minimum age that is not a number', async () => {
+    const out = output()
+    await expect(
+      runCommand(
+        ['--releases', releasesFile(), '--min-days'],
+        { PLAY_SERVICE_ACCOUNT: JSON.stringify(account) },
+        undefined,
+        undefined,
+        out,
+      ),
+    ).resolves.toBe(1)
+    expect(out.error).toHaveBeenCalled()
+  })
+
+  it('completes a release of any age with a minimum of 0 days', async () => {
+    const api = fakeApi(staged)
+    const out = output()
+    await expect(
+      runCommand(
+        ['--releases', releasesFile(), '--min-days', '0'],
+        { PLAY_SERVICE_ACCOUNT: JSON.stringify(account) },
+        () => Promise.resolve(api),
+        () => Date.parse('2026-12-01T00:00:01Z'),
+        out,
+      ),
+    ).resolves.toBe(0)
+    expect(api.commit).toHaveBeenCalledWith('edit-1')
+    expect(out.log).toHaveBeenCalledWith(
+      'v1.2.0 now rolls out to every Play user.',
     )
   })
 
