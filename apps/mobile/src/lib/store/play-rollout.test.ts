@@ -131,10 +131,17 @@ describe('httpPlayApi', () => {
 })
 
 describe('completed', () => {
-  it('completes only the named release and drops its fraction', () => {
-    expect(completed(staged, 'v1.2.0').releases).toEqual([
+  it('completes the named release in place of the one it replaces', () => {
+    const track: PlayTrack = {
+      ...staged,
+      releases: [
+        ...staged.releases!,
+        { name: 'v1.3.0', status: 'draft', versionCodes: ['13'] },
+      ],
+    }
+    expect(completed(track, 'v1.2.0').releases).toEqual([
       { name: 'v1.2.0', status: 'completed', versionCodes: ['12'] },
-      { name: 'v1.1.0', status: 'completed', versionCodes: ['11'] },
+      { name: 'v1.3.0', status: 'draft', versionCodes: ['13'] },
     ])
   })
 
