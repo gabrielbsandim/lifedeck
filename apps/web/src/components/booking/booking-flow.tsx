@@ -77,6 +77,7 @@ export function BookingFlow({
         name: field('name'),
         email,
         phone: field('phone') || null,
+        subject: field('subject') || null,
         note: field('note') || null,
         timezone: timeZone,
         website: field('website'),
@@ -144,12 +145,14 @@ export function BookingFlow({
       <Card className="flex flex-col gap-2 p-5">
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-semibold">{service.name}</h2>
-          <Link
-            href={`/b/${page.slug}` as Route}
-            className="text-brand-accent shrink-0 text-sm"
-          >
-            {t.back}
-          </Link>
+          {page.services.length > 1 && (
+            <Link
+              href={`/b/${page.slug}` as Route}
+              className="text-brand-accent shrink-0 text-sm"
+            >
+              {t.back}
+            </Link>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge>{t.minutes.replace('{n}', String(service.durationMin))}</Badge>
@@ -210,6 +213,7 @@ export function BookingFlow({
             maxLength={32}
             autoComplete="tel"
           />
+          <TextField name="subject" label={t.subject} maxLength={120} />
           <TextField name="note" label={t.note} maxLength={1000} />
           {service.allowRecurring && (
             <div className="flex flex-col gap-3">

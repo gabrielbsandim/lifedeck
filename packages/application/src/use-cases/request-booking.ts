@@ -100,6 +100,7 @@ export function makeRequestBooking({
             clientTimezone: data.timezone,
             contactEmail,
             note: data.note,
+            subject: data.subject,
             byClient: true,
             calendarStale: !fresh,
             seriesId,

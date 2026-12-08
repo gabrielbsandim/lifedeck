@@ -53,15 +53,6 @@ const SLOT: BookableSlotView = {
   endsAt: '2030-03-04T11:00:00.000Z',
 }
 
-const PAGE: PublicBookingPageView = {
-  slug: 'ana',
-  displayName: 'Ana Souza',
-  headline: null,
-  timezone: 'UTC',
-  locale: 'en',
-  services: [],
-}
-
 type Service = PublicBookingPageView['services'][number]
 
 const SERVICE: Service = {
@@ -75,6 +66,15 @@ const SERVICE: Service = {
   allowRecurring: false,
 }
 
+const PAGE: PublicBookingPageView = {
+  slug: 'ana',
+  displayName: 'Ana Souza',
+  headline: null,
+  timezone: 'UTC',
+  locale: 'en',
+  services: [SERVICE, { ...SERVICE, id: 'svc-2', name: 'Follow-up' }],
+}
+
 const RESULT: BookingRequestResult = {
   bookingId: 'b-1',
   status: 'confirmed',
@@ -84,10 +84,10 @@ const RESULT: BookingRequestResult = {
   sessions: 1,
 }
 
-function renderFlow(service: Partial<Service> = {}) {
+function renderFlow(service: Partial<Service> = {}, page = PAGE) {
   render(
     <MessagesProvider locale="en" messages={getMessages('en')}>
-      <BookingFlow page={PAGE} service={{ ...SERVICE, ...service }} />
+      <BookingFlow page={page} service={{ ...SERVICE, ...service }} />
     </MessagesProvider>,
   )
 }
@@ -144,6 +144,14 @@ describe('BookingFlow', () => {
       )
     })
 
+    it('has nowhere to go back to when the page offers one service', () => {
+      renderFlow({}, { ...PAGE, services: [SERVICE] })
+
+      expect(
+        screen.queryByRole('link', { name: t.back }),
+      ).not.toBeInTheDocument()
+    })
+
     it('hides the price badge when the service has none', () => {
       renderFlow({ priceLabel: null })
 
@@ -195,6 +203,7 @@ describe('BookingFlow', () => {
       fill(t.name, '  Bia  ')
       fill(t.email, ' bia@example.com ')
       fill(t.phone, '+5511999990000')
+      fill(t.subject, ' Mentoring ')
       fill(t.note, 'Hello')
 
       submitForm()
@@ -205,6 +214,7 @@ describe('BookingFlow', () => {
         name: 'Bia',
         email: 'bia@example.com',
         phone: '+5511999990000',
+        subject: 'Mentoring',
         note: 'Hello',
         timezone: 'UTC',
         website: '',
@@ -237,6 +247,7 @@ describe('BookingFlow', () => {
 
       expect(request.mutate.mock.calls[0]![0]).toMatchObject({
         phone: null,
+        subject: null,
         note: null,
         website: 'spam',
       })

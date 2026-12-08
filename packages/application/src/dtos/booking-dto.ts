@@ -165,6 +165,8 @@ export const requestBookingSchema = z.object({
   // Required here: confirmations and the manage link travel by email.
   email: z.string().trim().min(3).max(254),
   phone: z.string().max(32).nullable().optional(),
+  // Becomes the calendar event title; without it the title names both people.
+  subject: optionalText(120),
   note: optionalText(1000),
   timezone: z.string().max(64).nullable().optional(),
   // Only on a service that allows recurring bookings.

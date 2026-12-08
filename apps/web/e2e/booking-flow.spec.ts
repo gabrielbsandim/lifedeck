@@ -89,7 +89,7 @@ test('a client books, gets the email and cancels through the link', async ({
 }) => {
   await page.goto(`/b/${slug}`)
   await expect(page.getByRole('heading', { name: 'Ana Host' })).toBeVisible()
-  await page.getByRole('link', { name: /Trial class/ }).click()
+  await expect(page.getByRole('heading', { name: 'Trial class' })).toBeVisible()
 
   await expect(page.getByLabel('Time zone')).toHaveValue('America/Sao_Paulo')
   await page.getByRole('tab').nth(1).click()
@@ -203,8 +203,6 @@ test.describe('on a 360 px phone', () => {
       )
     await page.goto(`/b/${slug}`)
     await expect(page.getByRole('heading', { name: 'Ana Host' })).toBeVisible()
-    expect(await overflow()).toBeLessThanOrEqual(0)
-    await page.getByRole('link', { name: /Trial class/ }).click()
     await expect(page.getByRole('tab').first()).toBeVisible()
     expect(await overflow()).toBeLessThanOrEqual(0)
   })

@@ -929,6 +929,7 @@ export const fr: Messages = {
     name: 'Nom',
     email: 'E-mail',
     phone: 'WhatsApp (facultatif)',
+    subject: 'Objet (facultatif)',
     note: 'Note (facultatif)',
     honeypot: 'Laissez ce champ vide',
     book: 'Réserver',

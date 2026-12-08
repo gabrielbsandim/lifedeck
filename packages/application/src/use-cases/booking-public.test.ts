@@ -160,6 +160,15 @@ describe('requestBooking', () => {
     timezone: 'America/Sao_Paulo',
   }
 
+  it('titles the event with the subject the client typed', async () => {
+    const { fx, request } = setup()
+    await fx.seedPage()
+    const result = await request('ana', { ...input, subject: '  Mentoria  ' })
+    const booking = await fx.bookings.findById(asEntityId(result.bookingId))
+    const event = await fx.calendarEvents.findById(booking!.calendarEventId!)
+    expect(event?.toJSON().title).toBe('Mentoria')
+  })
+
   it('confirms, creates the event and queues the notices', async () => {
     const { fx, request, hours } = setup()
     await fx.seedPage()
@@ -179,7 +188,7 @@ describe('requestBooking', () => {
     })
     const event = await fx.calendarEvents.findById(booking!.calendarEventId!)
     expect(event?.toJSON()).toMatchObject({
-      title: 'Aula com João',
+      title: 'Ana Lima - João',
       location: 'https://meet.test/ana',
       description: 'joao@mail.com · +5511987654321\n\nFirst class',
       reminders: [30],
