@@ -70,7 +70,9 @@ test('a host publishes a page, gets a booking and sees it in the calendar', asyn
   const visitor = await page.context().browser()!.newPage()
   await visitor.goto(`/b/${slug}`)
   await expect(visitor.getByRole('heading', { name: 'Bia Host' })).toBeVisible()
-  await expect(visitor.getByRole('link', { name: /Trial class/ })).toBeVisible()
+  await expect(
+    visitor.getByRole('heading', { name: 'Trial class' }),
+  ).toBeVisible()
 
   const from = new Date()
   const query = new URLSearchParams({
@@ -101,7 +103,7 @@ test('a host publishes a page, gets a booking and sees it in the calendar', asyn
   await expect(page.getByText('Trial class · João Client')).toBeVisible()
 
   await page.goto('/calendar')
-  const title = 'Trial class with João Client'
+  const title = 'Bia Host - João Client'
   await page.getByRole('button', { name: title, exact: true }).first().click()
   const sheet = page.getByRole('dialog', { name: title })
   await expect(sheet.getByRole('link', { name: 'Booking' })).toBeVisible()
