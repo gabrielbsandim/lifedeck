@@ -36,7 +36,7 @@ async function runWizard(page: Page, slug: string) {
   await expect(page.getByText('This link is free')).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()
 
-  await page.getByLabel('Name', { exact: true }).fill('Trial class')
+  await page.getByLabel('Name (optional)', { exact: true }).fill('Trial class')
   await page.getByRole('button', { name: 'Next' }).click()
 
   await expect(page.getByText('Step 3 of 3')).toBeVisible()
