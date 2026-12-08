@@ -933,6 +933,7 @@ export const es: Messages = {
     poweredBy: 'Reservas con Lifedeck',
     manageTitle: 'Tu reserva',
     serviceWith: '{service} con {name}',
+    meeting: 'Reunión',
     cancel: 'Cancelar reserva',
     cancelReason: 'Motivo (opcional)',
     cancelConfirm: 'Sí, cancelar',
@@ -1047,7 +1048,8 @@ export const es: Messages = {
     services: {
       add: 'Añadir servicio',
       empty: 'Aún no hay servicios. Añade uno para recibir reservas.',
-      name: 'Nombre',
+      name: 'Nombre (opcional)',
+      unnamed: 'Reunión',
       description: 'Descripción (opcional)',
       duration: 'Duración',
       location: 'Dónde',

@@ -114,6 +114,14 @@ describe('ServiceForm', () => {
     })
   })
 
+  it('saves a service without a name', () => {
+    const { onSubmit } = renderForm()
+
+    submit()
+
+    expect(onSubmit.mock.calls[0]![0]).toMatchObject({ name: null })
+  })
+
   it('fills the form from an existing service and saves edits', () => {
     const { onSubmit } = renderForm({ service: SERVICE })
 

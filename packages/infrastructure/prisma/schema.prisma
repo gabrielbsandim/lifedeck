@@ -534,7 +534,7 @@ model BookingService {
   id               String   @id @default(uuid())
   ownerId          String   @map("owner_id")
   pageId           String   @map("page_id")
-  name             String
+  name             String?
   description      String?
   durationMin      Int      @map("duration_min")
   slotStepMin      Int      @map("slot_step_min")

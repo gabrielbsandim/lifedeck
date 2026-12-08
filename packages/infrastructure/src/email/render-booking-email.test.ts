@@ -54,6 +54,12 @@ describe('renderBookingEmail', () => {
     expect(email.ics).toContain('STATUS:CONFIRMED')
   })
 
+  it('calls an unnamed service a meeting in the subject and the invite', () => {
+    const email = renderBookingEmail(notice({ serviceName: null }), 'pt')
+    expect(email.subject).toBe('Confirmado: Reunião com Ana')
+    expect(email.ics).toContain('SUMMARY:Reunião · Ana')
+  })
+
   it('cancels the invite and shows the reason', () => {
     const email = renderBookingEmail(
       notice({ kind: 'cancelled', reason: 'Sick', manageUrl: null }),

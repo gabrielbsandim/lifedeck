@@ -83,6 +83,20 @@ describe('BookingHeader', () => {
 })
 
 describe('BookingPageView', () => {
+  it('calls a service without a name a meeting', () => {
+    const [first] = PAGE.services
+    render(
+      <BookingPageView
+        page={{ ...PAGE, services: [{ ...first!, name: null }] }}
+        t={t}
+      />,
+    )
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: t.meeting }),
+    ).toBeInTheDocument()
+  })
+
   it('lists each service as a link to its booking flow', () => {
     render(<BookingPageView page={PAGE} t={t} />)
 

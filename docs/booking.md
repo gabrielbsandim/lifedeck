@@ -14,7 +14,9 @@ opens straight on the free times. The public form takes an optional `subject`.
 - `BookingPage`: one per owner. `slug` (3 to 40 letters, digits or hyphens,
   reserved words refused), `displayName`, `headline`, `timezone`, `locale`,
   `cancelNoticeMin`, `active` (a paused page refuses new bookings).
-- `BookingService`: name, `durationMin`, `slotStepMin`, buffers before and after,
+- `BookingService`: optional name (an unnamed one reads as a meeting, and its
+  call is titled with the host name), `durationMin`, `slotStepMin`, buffers
+  before and after,
   `minNoticeMin`, `maxHorizonDays`, `maxPerDay`, `location` (`online-meet`,
   `online-zoom`, `online-teams`, `online-link`, `in-person`, `phone`), `priceLabel` (text only),
   `requiresApproval`, `active`, `position`.

@@ -140,7 +140,11 @@ describe('ConsoleEmailSender', () => {
   it('says when a booking has no manage link, and names a reminder zone', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
 
-    await sender.sendBookingNotice(TO, { ...NOTICE, manageUrl: null })
+    await sender.sendBookingNotice(TO, {
+      ...NOTICE,
+      manageUrl: null,
+      serviceName: null,
+    })
     await sender.sendEventReminder(
       TO,
       'Dentist',
@@ -150,6 +154,7 @@ describe('ConsoleEmailSender', () => {
     )
 
     expect(info.mock.calls[0]![0]).toContain('no link')
+    expect(info.mock.calls[0]![0]).toContain('"meeting"')
     expect(info.mock.calls[1]![0]).toContain('America/Bahia')
   })
 })

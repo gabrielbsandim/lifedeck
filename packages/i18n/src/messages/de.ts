@@ -950,6 +950,7 @@ export const de: Messages = {
     poweredBy: 'Terminplanung von Lifedeck',
     manageTitle: 'Deine Buchung',
     serviceWith: '{service} mit {name}',
+    meeting: 'Termin',
     cancel: 'Buchung absagen',
     cancelReason: 'Grund (optional)',
     cancelConfirm: 'Ja, absagen',
@@ -1066,7 +1067,8 @@ export const de: Messages = {
       add: 'Leistung hinzufügen',
       empty:
         'Noch keine Leistungen. Füge eine hinzu, damit Kunden buchen können.',
-      name: 'Name',
+      name: 'Name (optional)',
+      unnamed: 'Termin',
       description: 'Beschreibung (optional)',
       duration: 'Dauer',
       location: 'Ort',

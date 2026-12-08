@@ -133,6 +133,23 @@ describe('ServicesPanel', () => {
     expect(screen.getAllByText(en.booking.places.phone)).toHaveLength(2)
   })
 
+  it('calls a service without a name a meeting, in the list and the editor', () => {
+    renderPanel([{ ...A, name: null }])
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: t.services.unnamed }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: `${t.services.moveUp} ${t.services.unnamed}`,
+      }),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: t.edit }))
+    expect(
+      screen.getByRole('dialog', { name: t.services.unnamed }),
+    ).toBeInTheDocument()
+  })
+
   it('moves a service up and down by swapping ids', () => {
     renderPanel([A, B, C])
 

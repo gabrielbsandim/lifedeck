@@ -18,12 +18,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) {
     return { robots: { index: false } }
   }
-  const host = (await bookingMessages()).pageTitle.replace(
-    '{name}',
-    found.page.displayName,
-  )
+  const t = await bookingMessages()
+  const host = t.pageTitle.replace('{name}', found.page.displayName)
   return {
-    title: `${found.service.name} · ${host}`,
+    title: `${found.service.name ?? t.meeting} · ${host}`,
     description: found.service.description ?? found.page.headline ?? undefined,
   }
 }

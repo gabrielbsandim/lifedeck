@@ -948,6 +948,7 @@ export const fr: Messages = {
     poweredBy: 'Réservation par Lifedeck',
     manageTitle: 'Votre réservation',
     serviceWith: '{service} avec {name}',
+    meeting: 'Rendez-vous',
     cancel: 'Annuler la réservation',
     cancelReason: 'Motif (facultatif)',
     cancelConfirm: 'Oui, annuler',
@@ -1066,7 +1067,8 @@ export const fr: Messages = {
       add: 'Ajouter une prestation',
       empty:
         'Aucune prestation pour l’instant. Ajoutez-en une pour que vos clients puissent réserver.',
-      name: 'Nom',
+      name: 'Nom (facultatif)',
+      unnamed: 'Rendez-vous',
       description: 'Description (facultatif)',
       duration: 'Durée',
       location: 'Lieu',

@@ -180,7 +180,7 @@ export function NewBookingSheet({
               onChange={value => set({ serviceId: value })}
               options={active.map(service => ({
                 value: service.id,
-                label: service.name,
+                label: service.name ?? t.services.unnamed,
               }))}
             />
             <View className="flex-row gap-3">

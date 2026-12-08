@@ -128,6 +128,16 @@ describe('NewBookingDialog', () => {
     expect(dialog.getByRole('button', { name: c.book })).toBeDisabled()
   })
 
+  it('lists a service without a name as a meeting', () => {
+    renderDialog([{ ...SERVICES[1]!, name: null }])
+
+    open()
+
+    expect(
+      screen.getByRole('option', { name: t.services.unnamed }),
+    ).toBeInTheDocument()
+  })
+
   it('tells the host to add a client first when there are none', () => {
     useBookingClients.mockReturnValue({ data: [] })
     renderDialog()
