@@ -923,6 +923,11 @@ export const it: Messages = {
     noSlots: 'Nessun orario libero in questi giorni.',
     previousDays: 'Giorni precedenti',
     nextDays: 'Giorni successivi',
+    periods: {
+      morning: 'Mattina',
+      afternoon: 'Pomeriggio',
+      evening: 'Sera',
+    },
     timezone: 'Fuso orario',
     yourDetails: 'I tuoi dati',
     name: 'Nome',

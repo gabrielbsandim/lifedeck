@@ -895,6 +895,11 @@ export const en: Messages = {
     noSlots: 'No open times in these days.',
     previousDays: 'Earlier days',
     nextDays: 'Later days',
+    periods: {
+      morning: 'Morning',
+      afternoon: 'Afternoon',
+      evening: 'Evening',
+    },
     timezone: 'Time zone',
     yourDetails: 'Your details',
     name: 'Name',

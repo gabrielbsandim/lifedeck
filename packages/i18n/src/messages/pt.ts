@@ -906,6 +906,11 @@ export const pt: Messages = {
     noSlots: 'Nenhum horário livre nesses dias.',
     previousDays: 'Dias anteriores',
     nextDays: 'Próximos dias',
+    periods: {
+      morning: 'Manhã',
+      afternoon: 'Tarde',
+      evening: 'Noite',
+    },
     timezone: 'Fuso horário',
     yourDetails: 'Seus dados',
     name: 'Nome',
