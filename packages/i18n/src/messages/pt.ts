@@ -911,6 +911,7 @@ export const pt: Messages = {
     name: 'Nome',
     email: 'Email',
     phone: 'WhatsApp (opcional)',
+    subject: 'Assunto (opcional)',
     note: 'Observação (opcional)',
     honeypot: 'Deixe este campo vazio',
     book: 'Agendar',

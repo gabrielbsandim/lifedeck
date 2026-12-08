@@ -6,6 +6,9 @@ connected), clients get emails with an `.ics`, and the host manages everything
 from the web, the phone or the assistant. No payment: charging clients is out of
 scope.
 
+A page with a single active service skips the service list: the shared link
+opens straight on the free times. The public form takes an optional `subject`.
+
 ## Domain (`packages/domain`)
 
 - `BookingPage`: one per owner. `slug` (3 to 40 letters, digits or hyphens,
@@ -53,7 +56,8 @@ still goes through on local data and the failure is logged.
   `requestBooking`, `getManagedBooking`, `cancelBookingByToken`,
   `rescheduleBookingByToken`.
 - `makeBookingLifecycle` owns the side effects of a state change: the calendar
-  event (title `<service> with <client>`, created, moved or deleted with the
+  event (titled with the client's `subject`, else `<host name> - <client>`;
+  the subject is not stored on the booking; created, moved or deleted with the
   booking), the client emails and the host notification, in one unit of work.
 
 ## Calendar and Google

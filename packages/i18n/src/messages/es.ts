@@ -916,6 +916,7 @@ export const es: Messages = {
     name: 'Nombre',
     email: 'Correo',
     phone: 'WhatsApp (opcional)',
+    subject: 'Asunto (opcional)',
     note: 'Nota (opcional)',
     honeypot: 'Deja este campo vacío',
     book: 'Reservar',

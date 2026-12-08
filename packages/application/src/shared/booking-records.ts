@@ -22,8 +22,6 @@ import type { makeUpdateCalendarEvent } from '@/use-cases/update-calendar-event'
 const MINUTE_MS = 60_000
 const HOST_REMINDER_MIN = 30
 
-const WITH: Record<string, string> = { en: 'with', pt: 'com', es: 'con' }
-
 export type ClientContact = {
   name: string
   email?: string | null
@@ -103,6 +101,7 @@ export type OpenBookingInput = {
   clientTimezone?: string | null
   contactEmail?: string | null
   note?: string | null
+  subject?: string | null
   byClient: boolean
   calendarStale?: boolean
   seriesId?: EntityId | null
@@ -116,11 +115,24 @@ function noticeFlags(mode: NoticeMode = 'single') {
   return { quiet: mode === 'quiet', series: mode === 'lead' }
 }
 
+function eventTitle(
+  page: BookingPage,
+  client: BookingClient,
+  subject: string | null | undefined,
+): string {
+  const typed = subject?.trim()
+  if (typed) {
+    return typed
+  }
+  return `${page.displayName} - ${client.name}`
+}
+
 function eventDetails(
   page: BookingPage,
   service: BookingService,
   client: BookingClient,
   note: string | null,
+  subject: string | null | undefined,
 ) {
   const location = service.location
   const where: Record<string, string | null> = {
@@ -131,7 +143,7 @@ function eventDetails(
   }
   const contact = [client.email, client.phone].filter(Boolean).join(' · ')
   return {
-    title: `${service.name} ${WITH[page.locale] ?? WITH.en} ${client.name}`,
+    title: eventTitle(page, client, subject),
     description: [contact, note].filter(Boolean).join('\n\n') || null,
     location: where[location.kind] ?? null,
   }
@@ -198,7 +210,13 @@ export function makeBookingLifecycle({
       })
       await bookings.save(booking)
       const event = await createCalendarEvent(page.ownerId as string, {
-        ...eventDetails(page, service, client, booking.toJSON().note),
+        ...eventDetails(
+          page,
+          service,
+          client,
+          booking.toJSON().note,
+          input.subject,
+        ),
         startsAt: booking.startsAt.toISOString(),
         endsAt: booking.endsAt.toISOString(),
         reminders: [HOST_REMINDER_MIN],

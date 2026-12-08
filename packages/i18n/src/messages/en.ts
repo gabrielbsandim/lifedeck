@@ -900,6 +900,7 @@ export const en: Messages = {
     name: 'Name',
     email: 'Email',
     phone: 'WhatsApp (optional)',
+    subject: 'Subject (optional)',
     note: 'Note (optional)',
     honeypot: 'Leave this field empty',
     book: 'Book',
