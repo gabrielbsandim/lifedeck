@@ -147,7 +147,7 @@ export type AssistantBookingClient = {
 
 export type AssistantBookingService = {
   id: string
-  name: string
+  name: string | null
   durationMin: number
 }
 
@@ -278,7 +278,7 @@ export interface BookingAssistantTools {
   shareBookingLink(userId: string): Promise<{
     url: string
     active: boolean
-    services: { name: string; url: string }[]
+    services: { name: string | null; url: string }[]
   }>
 }
 

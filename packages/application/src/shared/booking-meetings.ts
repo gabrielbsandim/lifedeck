@@ -58,7 +58,7 @@ export function makeBookingMeetings({
 
   function input(booking: Booking, parts: BookingParts): VideoMeetingInput {
     return {
-      title: `${parts.service.name} · ${parts.client.name}`,
+      title: `${parts.service.name ?? parts.page.displayName} · ${parts.client.name}`,
       startsAt: booking.startsAt,
       endsAt: booking.endsAt,
       timeZone: parts.page.timezone,

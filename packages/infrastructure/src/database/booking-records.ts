@@ -46,7 +46,7 @@ type ServiceColumns = {
   id: string
   ownerId: string
   pageId: string
-  name: string
+  name: string | null
   description: string | null
   durationMin: number
   slotStepMin: number

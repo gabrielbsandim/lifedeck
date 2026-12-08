@@ -97,7 +97,7 @@ function toDraft(service?: BookingServiceView): Draft {
 
 function toInput(draft: Draft): BookingServiceInput {
   return {
-    name: draft.name.trim(),
+    name: draft.name.trim() || null,
     description: draft.description.trim() || null,
     durationMin: draft.durationMin,
     location: {
@@ -151,7 +151,6 @@ export function ServiceForm({
         label={t.services.name}
         value={draft.name}
         maxLength={120}
-        required
         onChange={event => set({ name: event.target.value })}
       />
       <TextField

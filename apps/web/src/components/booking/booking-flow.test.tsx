@@ -152,6 +152,22 @@ describe('BookingFlow', () => {
       ).not.toBeInTheDocument()
     })
 
+    it('calls a service without a name a meeting, up to the confirmation', () => {
+      succeedWith(RESULT)
+      openForm({ name: null })
+      expect(
+        screen.getByRole('heading', { name: t.meeting }),
+      ).toBeInTheDocument()
+      fill(t.name, 'Bia')
+      fill(t.email, 'bia@example.com')
+
+      submitForm()
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Meeting with Ana Souza',
+      )
+    })
+
     it('hides the price badge when the service has none', () => {
       renderFlow({ priceLabel: null })
 

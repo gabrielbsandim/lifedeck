@@ -21,7 +21,7 @@ export type BookingNoticeKind =
 export type BookingNotice = {
   kind: BookingNoticeKind
   bookingId: string
-  serviceName: string
+  serviceName: string | null
   hostName: string
   clientName: string
   startsAt: Date

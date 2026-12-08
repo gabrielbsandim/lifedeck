@@ -80,14 +80,16 @@ export function makeDeliverBookingNotice({
       data: {
         bookingId,
         clientName: parts.client.name,
-        serviceName: parts.service.name,
+        serviceName: parts.service.name ?? '',
         startsAt: startsAt.toISOString(),
         calendarStale: String(calendarStale),
       },
       createdAt: clock.now(),
       alert: {
         title: pushTitles(toMessageLanguage(locale))[TITLE_KEY[kind]],
-        body: `${parts.client.name} · ${parts.service.name} · ${when}`,
+        body: [parts.client.name, parts.service.name, when]
+          .filter(Boolean)
+          .join(' · '),
       },
     })
   }

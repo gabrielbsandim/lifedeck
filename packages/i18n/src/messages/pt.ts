@@ -929,6 +929,7 @@ export const pt: Messages = {
     poweredBy: 'Agendamento por Lifedeck',
     manageTitle: 'Seu agendamento',
     serviceWith: '{service} com {name}',
+    meeting: 'Reunião',
     cancel: 'Cancelar agendamento',
     cancelReason: 'Motivo (opcional)',
     cancelConfirm: 'Sim, cancelar',
@@ -1042,7 +1043,8 @@ export const pt: Messages = {
     services: {
       add: 'Adicionar serviço',
       empty: 'Nenhum serviço ainda. Adicione um para receber agendamentos.',
-      name: 'Nome',
+      name: 'Nome (opcional)',
+      unnamed: 'Reunião',
       description: 'Descrição (opcional)',
       duration: 'Duração',
       location: 'Onde',

@@ -55,7 +55,9 @@ export function ServicesPanel({
         <Card key={service.id} className="flex flex-col gap-3 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="truncate font-semibold">{service.name}</h3>
+              <h3 className="truncate font-semibold">
+                {service.name ?? t.services.unnamed}
+              </h3>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 <Badge>
                   {messages.booking.minutes.replace(
@@ -74,7 +76,7 @@ export function ServicesPanel({
             <div className="flex flex-none gap-1">
               <button
                 type="button"
-                aria-label={`${t.services.moveUp} ${service.name}`}
+                aria-label={`${t.services.moveUp} ${service.name ?? t.services.unnamed}`}
                 disabled={index === 0}
                 onClick={() => reorder.mutate(swap(ids, index, -1))}
                 className="text-ink-500 h-8 w-8 rounded-lg disabled:opacity-30"
@@ -83,7 +85,7 @@ export function ServicesPanel({
               </button>
               <button
                 type="button"
-                aria-label={`${t.services.moveDown} ${service.name}`}
+                aria-label={`${t.services.moveDown} ${service.name ?? t.services.unnamed}`}
                 disabled={index === active.length - 1}
                 onClick={() => reorder.mutate(swap(ids, index, 1))}
                 className="text-ink-500 h-8 w-8 rounded-lg disabled:opacity-30"
@@ -116,7 +118,11 @@ export function ServicesPanel({
       <Dialog
         open={editing !== null}
         onClose={close}
-        title={editing?.service ? editing.service.name : t.services.add}
+        title={
+          editing?.service
+            ? (editing.service.name ?? t.services.unnamed)
+            : t.services.add
+        }
       >
         {editing && (
           <ServiceForm

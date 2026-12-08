@@ -158,7 +158,7 @@ export function NewBookingDialog({
             >
               {active.map(service => (
                 <option key={service.id} value={service.id}>
-                  {service.name}
+                  {service.name ?? t.services.unnamed}
                 </option>
               ))}
             </SelectField>

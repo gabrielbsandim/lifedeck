@@ -68,7 +68,7 @@ export function ManagedBookingView({ token }: { token: string }) {
         <p className="text-ink-500 text-sm">{t.manageTitle}</p>
         <h1 className="text-2xl font-semibold tracking-tight">
           {t.serviceWith
-            .replace('{service}', view.serviceName)
+            .replace('{service}', view.serviceName ?? t.meeting)
             .replace('{name}', view.hostName)}
         </h1>
         <div className="flex flex-wrap gap-2">

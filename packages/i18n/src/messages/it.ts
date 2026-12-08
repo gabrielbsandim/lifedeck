@@ -946,6 +946,7 @@ export const it: Messages = {
     poweredBy: 'Prenotazioni con Lifedeck',
     manageTitle: 'La tua prenotazione',
     serviceWith: '{service} con {name}',
+    meeting: 'Incontro',
     cancel: 'Annulla prenotazione',
     cancelReason: 'Motivo (facoltativo)',
     cancelConfirm: 'Sì, annulla',
@@ -1063,7 +1064,8 @@ export const it: Messages = {
       add: 'Aggiungi servizio',
       empty:
         'Ancora nessun servizio. Aggiungine uno perché i clienti possano prenotare.',
-      name: 'Nome',
+      name: 'Nome (facoltativo)',
+      unnamed: 'Incontro',
       description: 'Descrizione (facoltativa)',
       duration: 'Durata',
       location: 'Dove',

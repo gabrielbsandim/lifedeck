@@ -14,7 +14,8 @@ export type BookingServiceProps = {
   id: EntityId
   ownerId: EntityId
   pageId: EntityId
-  name: string
+  // Null when the host never named it; screens then call it a meeting.
+  name: string | null
   description: string | null
   durationMin: number
   slotStepMin: number
@@ -36,7 +37,7 @@ export type BookingServiceProps = {
 }
 
 export type BookingServiceSettings = {
-  name: string
+  name?: string | null
   description?: string | null
   durationMin: number
   slotStepMin?: number
@@ -94,11 +95,7 @@ function optionalText(
 
 function validateSettings(settings: BookingServiceSettings) {
   return {
-    name: guard.maxLength(
-      guard.notEmpty(settings.name, 'Service name'),
-      MAX_NAME_LENGTH,
-      'Service name',
-    ),
+    name: optionalText(settings.name, MAX_NAME_LENGTH, 'Service name'),
     description: optionalText(
       settings.description,
       MAX_DESCRIPTION_LENGTH,
@@ -180,7 +177,7 @@ export class BookingService {
     return this.props.pageId
   }
 
-  get name(): string {
+  get name(): string | null {
     return this.props.name
   }
 

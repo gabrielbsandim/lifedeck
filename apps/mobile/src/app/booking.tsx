@@ -120,7 +120,9 @@ function ServicesView({
       ) : null}
       {active.map(service => (
         <Card key={service.id} className="gap-1 p-4">
-          <Text className="font-semibold text-ink-900">{service.name}</Text>
+          <Text className="font-semibold text-ink-900">
+            {service.name ?? t.services.unnamed}
+          </Text>
           <Text className="text-sm text-ink-500">
             {[
               messages.booking.minutes.replace(

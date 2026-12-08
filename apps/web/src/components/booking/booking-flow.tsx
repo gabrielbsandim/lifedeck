@@ -109,7 +109,7 @@ export function BookingFlow({
           </h1>
           <p className="font-medium">
             {t.serviceWith
-              .replace('{service}', service.name)
+              .replace('{service}', service.name ?? t.meeting)
               .replace('{name}', page.displayName)}
           </p>
           <p className="text-ink-600">
@@ -144,7 +144,7 @@ export function BookingFlow({
       <BookingHeader page={page} />
       <Card className="flex flex-col gap-2 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-semibold">{service.name}</h2>
+          <h2 className="font-semibold">{service.name ?? t.meeting}</h2>
           {page.services.length > 1 && (
             <Link
               href={`/b/${page.slug}` as Route}

@@ -24,7 +24,7 @@ export const upsertBookingPageSchema = z.object({
 export type UpsertBookingPageInput = z.infer<typeof upsertBookingPageSchema>
 
 export const bookingServiceInputSchema = z.object({
-  name: z.string().max(120),
+  name: optionalText(120),
   description: optionalText(2000),
   durationMin: z.number().int(),
   slotStepMin: z.number().int().optional(),
@@ -208,7 +208,7 @@ export type BookingPageView = z.infer<typeof bookingPageViewSchema>
 
 export const bookingServiceViewSchema = z.object({
   id: z.string().uuid(),
-  name: z.string(),
+  name: z.string().nullable(),
   description: z.string().nullable(),
   durationMin: z.number().int(),
   slotStepMin: z.number().int(),
@@ -306,7 +306,7 @@ export type BookableSlotView = z.infer<typeof bookableSlotViewSchema>
 
 export const publicBookingServiceViewSchema = z.object({
   id: z.string().uuid(),
-  name: z.string(),
+  name: z.string().nullable(),
   description: z.string().nullable(),
   durationMin: z.number().int(),
   locationKind: z.string(),
@@ -355,7 +355,7 @@ export const managedBookingViewSchema = z.object({
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime(),
   serviceId: z.string().uuid(),
-  serviceName: z.string(),
+  serviceName: z.string().nullable(),
   durationMin: z.number().int(),
   hostName: z.string(),
   slug: z.string(),

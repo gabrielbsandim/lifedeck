@@ -917,6 +917,7 @@ export const en: Messages = {
     poweredBy: 'Scheduling by Lifedeck',
     manageTitle: 'Your booking',
     serviceWith: '{service} with {name}',
+    meeting: 'Meeting',
     cancel: 'Cancel booking',
     cancelReason: 'Reason (optional)',
     cancelConfirm: 'Yes, cancel',
@@ -1028,7 +1029,8 @@ export const en: Messages = {
     services: {
       add: 'Add service',
       empty: 'No services yet. Add one so clients can book.',
-      name: 'Name',
+      name: 'Name (optional)',
+      unnamed: 'Meeting',
       description: 'Description (optional)',
       duration: 'Duration',
       location: 'Where',

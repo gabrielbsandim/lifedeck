@@ -36,6 +36,7 @@ async function setup(
     configured?: boolean
     expired?: boolean
     email?: null
+    name?: null
   } = {},
 ) {
   const fx = bookingFixture()
@@ -43,6 +44,7 @@ async function setup(
   await fx.seedPage({
     location: { kind },
     requiresApproval: options.requiresApproval ?? false,
+    ...(options.name === null ? { name: null } : {}),
   })
   const providerOf = {
     'online-zoom': 'zoom',
@@ -113,6 +115,12 @@ async function setup(
 }
 
 describe('Zoom and Teams calls on a booking', () => {
+  it('names the call after the host when the service has no name', async () => {
+    const { provider, notify } = await setup({ name: null })
+    await notify('confirmed')
+    expect(provider.created[0]?.input.title).toBe('Ana Lima · João')
+  })
+
   it('creates the call on confirmation and hands the link everywhere', async () => {
     const { fx, provider, booking, setEventLocation, notify } = await setup()
     expect(await notify('confirmed')).toBe(ZOOM_URL)

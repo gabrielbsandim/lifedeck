@@ -65,7 +65,7 @@ export function BookingPageView({
           >
             <Card className="hover:border-brand-600 flex flex-col gap-2 p-5 transition">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="font-semibold">{service.name}</h3>
+                <h3 className="font-semibold">{service.name ?? t.meeting}</h3>
                 {service.priceLabel && (
                   <span className="text-ink-600 shrink-0 text-sm">
                     {service.priceLabel}

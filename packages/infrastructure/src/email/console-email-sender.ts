@@ -74,7 +74,7 @@ export class ConsoleEmailSender implements EmailSender {
     locale: EmailLocale = 'en',
   ): Promise<void> {
     console.info(
-      `[lifedeck] booking ${notice.kind} "${notice.serviceName}" for ${to} (${locale}) at ${notice.startsAt.toISOString()}: ${notice.manageUrl ?? 'no link'}`,
+      `[lifedeck] booking ${notice.kind} "${notice.serviceName ?? 'meeting'}" for ${to} (${locale}) at ${notice.startsAt.toISOString()}: ${notice.manageUrl ?? 'no link'}`,
     )
   }
 }

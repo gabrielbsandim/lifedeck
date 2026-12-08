@@ -159,7 +159,9 @@ test('a host books a weekly series for a client and cancels it whole', async ({
   await page.getByLabel('Link', { exact: true }).fill(`teo-${slug}`)
   await expect(page.getByText('This link is free')).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()
-  await page.getByLabel('Name', { exact: true }).fill('Guitar lesson')
+  await page
+    .getByLabel('Name (optional)', { exact: true })
+    .fill('Guitar lesson')
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Publish page' }).click()
   await expect(page.getByText('Your booking link')).toBeVisible()

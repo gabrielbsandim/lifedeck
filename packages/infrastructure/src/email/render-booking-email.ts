@@ -34,6 +34,7 @@ type LocaleCopy = {
   where: string
   reason: string
   manage: string
+  meeting: string
   places: Record<BookingLocation['kind'], string>
 }
 
@@ -82,6 +83,7 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
     where: 'Where',
     reason: 'Note',
     manage: 'Reschedule or cancel',
+    meeting: 'Meeting',
     places: {
       'online-meet': 'Online meeting',
       'online-zoom': 'Zoom',
@@ -135,6 +137,7 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
     where: 'Onde',
     reason: 'Observação',
     manage: 'Remarcar ou cancelar',
+    meeting: 'Reunião',
     places: {
       'online-meet': 'Reunião online',
       'online-zoom': 'Zoom',
@@ -188,6 +191,7 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
     where: 'Dónde',
     reason: 'Nota',
     manage: 'Cambiar o cancelar',
+    meeting: 'Reunión',
     places: {
       'online-meet': 'Reunión en línea',
       'online-zoom': 'Zoom',
@@ -241,6 +245,7 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
     where: 'Où',
     reason: 'Note',
     manage: 'Replanifier ou annuler',
+    meeting: 'Rendez-vous',
     places: {
       'online-meet': 'Réunion en ligne',
       'online-zoom': 'Zoom',
@@ -294,6 +299,7 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
     where: 'Wo',
     reason: 'Notiz',
     manage: 'Verschieben oder stornieren',
+    meeting: 'Termin',
     places: {
       'online-meet': 'Online-Meeting',
       'online-zoom': 'Zoom',
@@ -347,6 +353,7 @@ const COPY: Record<EmailLocale, LocaleCopy> = {
     where: 'Dove',
     reason: 'Nota',
     manage: 'Sposta o annulla',
+    meeting: 'Incontro',
     places: {
       'online-meet': 'Riunione online',
       'online-zoom': 'Zoom',
@@ -410,7 +417,8 @@ export function renderBookingEmail(
 ): RenderedBookingEmail {
   const copy = COPY[locale]
   const kind = copy.kinds[notice.kind]
-  const service = escapeHtml(notice.serviceName)
+  const serviceName = notice.serviceName ?? copy.meeting
+  const service = escapeHtml(serviceName)
   const host = escapeHtml(notice.hostName)
   const start = notice.startsAt.toISOString()
   const when = `${formatEventTime(start, locale, notice.timeZone)} (${notice.timeZone})`
@@ -434,7 +442,7 @@ export function renderBookingEmail(
         uid: `booking-${notice.bookingId}@lifedeck`,
         method,
         sequence: notice.sequence,
-        summary: `${notice.serviceName} · ${notice.hostName}`,
+        summary: `${serviceName} · ${notice.hostName}`,
         description: notice.manageUrl,
         location: detail ?? place,
         startsAt: notice.startsAt,
@@ -451,7 +459,7 @@ export function renderBookingEmail(
     : null
 
   return {
-    subject: kind.subject(notice.serviceName, notice.hostName),
+    subject: kind.subject(serviceName, notice.hostName),
     html: layout(kind.title, body, locale),
     ics,
   }

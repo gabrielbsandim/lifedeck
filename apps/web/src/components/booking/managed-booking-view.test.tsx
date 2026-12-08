@@ -153,6 +153,16 @@ describe('ManagedBookingView', () => {
       expect(screen.queryByText(/weekly series/)).not.toBeInTheDocument()
     })
 
+    it('calls a service without a name a meeting', () => {
+      show({ serviceName: null })
+
+      renderView()
+
+      expect(
+        screen.getByRole('heading', { name: 'Meeting with Ana Souza' }),
+      ).toBeInTheDocument()
+    })
+
     it('mentions the series when the booking belongs to one', () => {
       show({ seriesSessions: 3 })
 

@@ -861,6 +861,7 @@ export type Messages = {
     poweredBy: string
     manageTitle: string
     serviceWith: string
+    meeting: string
     cancel: string
     cancelReason: string
     cancelConfirm: string
@@ -958,6 +959,7 @@ export type Messages = {
       add: string
       empty: string
       name: string
+      unnamed: string
       description: string
       duration: string
       location: string

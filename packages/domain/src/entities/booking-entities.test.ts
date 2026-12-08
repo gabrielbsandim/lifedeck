@@ -140,6 +140,18 @@ describe('BookingService', () => {
     expect(created.isOwnedBy(OTHER)).toBe(false)
   })
 
+  it.each([undefined, null, '   '])(
+    'leaves the name empty when the host gives %o',
+    name => {
+      expect(service({ name }).name).toBeNull()
+    },
+  )
+
+  it('trims the name and refuses one past 80 characters', () => {
+    expect(service({ name: '  Chat  ' }).name).toBe('Chat')
+    expect(() => service({ name: 'x'.repeat(81) })).toThrow(ValidationError)
+  })
+
   it.each([
     { durationMin: 0 },
     { durationMin: 12.5 },

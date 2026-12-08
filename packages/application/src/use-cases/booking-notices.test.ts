@@ -71,6 +71,14 @@ describe('deliverBookingNotice', () => {
     })
   })
 
+  it('leaves the service name out when the host never named it', async () => {
+    const { fx, deliver, payloadOf } = await setup({ name: null })
+    await deliver(payloadOf(BOOKING_NOTICE_JOB))
+    expect(fx.emailSender.bookingNotices[0]?.notice.serviceName).toBeNull()
+    const [bell] = await fx.notifications.listByUser(OWNER, 10)
+    expect(bell?.toJSON().data).toMatchObject({ serviceName: '' })
+  })
+
   it('stays quiet towards the host for the host’s own changes', async () => {
     const { fx, booked, deliver, payloadOf } = await setup()
     await makeCancelBooking(fx)(OWNER, booked.bookingId, { reason: 'Ill' })
