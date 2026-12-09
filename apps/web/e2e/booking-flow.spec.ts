@@ -92,7 +92,7 @@ test('a client books, gets the email and cancels through the link', async ({
   await expect(page.getByRole('heading', { name: 'Trial class' })).toBeVisible()
 
   await expect(page.getByLabel('Time zone')).toHaveValue('America/Sao_Paulo')
-  await page.getByRole('tab').nth(1).click()
+  await page.getByRole('tab', { disabled: false }).nth(1).click()
   await page
     .getByRole('button', { name: /^\d\d:\d\d/ })
     .first()

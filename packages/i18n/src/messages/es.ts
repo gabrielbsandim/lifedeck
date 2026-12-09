@@ -911,6 +911,11 @@ export const es: Messages = {
     noSlots: 'No hay horarios libres en estos días.',
     previousDays: 'Días anteriores',
     nextDays: 'Días siguientes',
+    periods: {
+      morning: 'Mañana',
+      afternoon: 'Tarde',
+      evening: 'Noche',
+    },
     timezone: 'Zona horaria',
     yourDetails: 'Tus datos',
     name: 'Nombre',

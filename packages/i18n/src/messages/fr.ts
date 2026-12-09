@@ -924,6 +924,11 @@ export const fr: Messages = {
     noSlots: 'Aucun horaire disponible ces jours-là.',
     previousDays: 'Jours précédents',
     nextDays: 'Jours suivants',
+    periods: {
+      morning: 'Matin',
+      afternoon: 'Après-midi',
+      evening: 'Soir',
+    },
     timezone: 'Fuseau horaire',
     yourDetails: 'Vos coordonnées',
     name: 'Nom',

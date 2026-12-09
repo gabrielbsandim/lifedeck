@@ -927,6 +927,11 @@ export const de: Messages = {
     noSlots: 'An diesen Tagen sind keine Zeiten frei.',
     previousDays: 'Frühere Tage',
     nextDays: 'Spätere Tage',
+    periods: {
+      morning: 'Vormittag',
+      afternoon: 'Nachmittag',
+      evening: 'Abend',
+    },
     timezone: 'Zeitzone',
     yourDetails: 'Deine Angaben',
     name: 'Name',

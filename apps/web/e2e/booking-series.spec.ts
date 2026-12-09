@@ -88,7 +88,7 @@ test('a client books a weekly series and cancels the rest of it', async ({
   page,
 }) => {
   await page.goto(`/b/${slug}`)
-  await page.getByRole('tab').nth(1).click()
+  await page.getByRole('tab', { disabled: false }).nth(1).click()
   await page
     .getByRole('button', { name: /^\d\d:\d\d/ })
     .first()
@@ -229,7 +229,7 @@ test.describe('on a 360 px phone', () => {
         () => document.documentElement.scrollWidth - window.innerWidth,
       )
     await page.goto(`/b/${slug}`)
-    await page.getByRole('tab').nth(2).click()
+    await page.getByRole('tab', { disabled: false }).nth(2).click()
     await page
       .getByRole('button', { name: /^\d\d:\d\d/ })
       .first()

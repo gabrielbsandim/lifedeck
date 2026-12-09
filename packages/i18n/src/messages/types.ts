@@ -839,6 +839,7 @@ export type Messages = {
     noSlots: string
     previousDays: string
     nextDays: string
+    periods: { morning: string; afternoon: string; evening: string }
     timezone: string
     yourDetails: string
     name: string
