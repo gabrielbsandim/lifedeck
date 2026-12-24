@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gabrielbsandim/task-funnel/main/templates/funnel.schema.json",
+  "base": "main",
+  "docs": {
+    "entry": "CLAUDE.md"
+  },
+  "branch": {
+    "pattern": "{prefix}/{issue}-{slug}",
+    "prefix": {
+      "feature": "feat",
+      "bug": "fix",
+      "refactor": "refactor",
+      "chore": "chore"
+    }
+  },
+  "worktree": {
+    "path": "../{repo}-{issue}",
+    "setup": [
+      "pnpm install --frozen-lockfile",
+      "pnpm --filter @lifedeck/infrastructure exec prisma generate"
+    ],
+    "skipSetupWhenDocOnly": true
+  },
+  "gates": {
+    "lint": {
+      "cmd": "pnpm lint && pnpm format:check"
+    },
+    "types": {
+      "cmd": "pnpm typecheck"
+    },
+    "test": {
+      "cmd": "pnpm test"
+    },
+    "coverage": {
+      "cmd": "pnpm test:coverage",
+      "covers": ["test"]
+    }
+  },
+  "stages": {
+    "implement_first_pass": ["lint", "types", "test"],
+    "implement_fix_round": ["types", "test"],
+    "tests": ["coverage"],
+    "ship": ["lint", "types", "coverage"]
+  },
+  "lanes": {
+    "direct": {
+      "maxRounds": 1
+    },
+    "risk": {
+      "maxRounds": 2
+    }
+  },
+  "risk": {
+    "paths": [
+      "packages/infrastructure/prisma/*",
+      "apps/web/src/app/api/*",
+      "apps/web/src/server/*",
+      "*/auth/*",
+      "*/billing/*"
+    ]
+  },
+  "reviewGuide": "CONTRIBUTING.md",
+  "ledger": false,
+  "browser": {
+    "enabled": true,
+    "baseUrl": "http://localhost:3000",
+    "readyPath": "/",
+    "readyTimeout": 180,
+    "artifactsDir": ".playwright-mcp",
+    "start": "pnpm --filter @lifedeck/web dev",
+    "appDir": "apps/web/src/app",
+    "screenGlobs": [
+      "apps/web/src/app/**",
+      "apps/web/src/components/**",
+      "packages/ui/src/**"
+    ],
+    "excludeGlobs": ["apps/web/src/app/api/**", "*.test.*", "*.spec.*"],
+    "uxDocs": ["docs/design-system.md"],
+    "entryFiles": ["page.tsx"],
+    "routeParams": {},
+    "routes": {},
+    "maxRoutes": 6,
+    "viewports": [
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  }
+}
