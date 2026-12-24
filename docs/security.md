@@ -129,13 +129,18 @@ method, the provider, the key id), never a secret, an email or free text.
 
 - `actions/dependency-review-action` blocks a PR that adds a dependency with a
   known high-severity advisory.
-- `pnpm audit --prod --audit-level high` gates CI. Two advisories are ignored
+- `pnpm audit --prod --audit-level high` gates CI. Four advisories are ignored
   in `package.json` (`pnpm.auditConfig`), each for a written reason:
   `GHSA-qr28-fpjm-wq7f` (`decode-uri-component`, a slow decode of a malformed
   URL) is reached only through `expo-router` in the mobile app, which parses
   its own deep links; the fixed release is ESM-only and the `query-string` that
   Expo pins loads it with `require`, so forcing it breaks link parsing.
   `GHSA-fx2h-pf6j-xcff` is in the Vite dev server, which is never deployed.
+  `GHSA-42h4-gpjh-8xhf` and `GHSA-67qx-9g9r-35qr` (`domutils`, slow on a hostile
+  document) have no fix in the 3.x line, and `css-select` 5 and `htmlparser2` 8
+  do not work with 4.x. Neither function is reached: `removeSubsets()` runs only
+  for an SVG with a stylesheet, and the mobile app draws its own shapes;
+  `getFeed()` reads RSS, and `html-to-text` only parses our own emails.
   Moderate and low advisories are logged and do not fail the build.
 - A CodeQL workflow (security-extended queries) scans on push, PR, and weekly.
 - gitleaks scans the commits of every push and pull request for secrets.
