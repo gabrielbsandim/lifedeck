@@ -6,8 +6,6 @@ import {
   type CardHolderInfo,
   type CardInput,
   type SubscriptionHandle,
-  type CheckoutInput,
-  type CheckoutSession,
   type LocalCustomerInput,
   type LocalPaymentGateway,
   type LocalSubscriptionInput,
@@ -63,10 +61,6 @@ function encodeRefParts(
   interval: PaymentInterval,
 ): string {
   return [userId, plan, interval].join(REFERENCE_SEPARATOR)
-}
-
-function encodeReference(input: CheckoutInput): string {
-  return encodeRefParts(input.userId, input.plan, input.interval)
 }
 
 // The raw reais amount configured for a plan/interval. A locale-formatted env
@@ -193,38 +187,6 @@ export class AsaasPaymentGateway implements LocalPaymentGateway {
   readonly provider = 'asaas' as const
 
   constructor(private readonly settings: AsaasSettings) {}
-
-  async startCheckout(input: CheckoutInput): Promise<CheckoutSession> {
-    const config = readConfig(this.settings)
-    const reference = encodeReference(input)
-    const amount = resolveAmount(config, input.plan, input.interval)
-
-    const response = await httpFetch(`${config.baseUrl}/v3/paymentLinks`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        access_token: config.apiKey,
-      },
-      body: JSON.stringify({
-        name: `Lifedeck ${input.plan}`,
-        description: `Lifedeck: assinatura ${input.interval === 'annual' ? 'anual' : 'mensal'}`,
-        billingType: 'UNDEFINED',
-        chargeType: 'RECURRENT',
-        subscriptionCycle: input.interval === 'annual' ? 'YEARLY' : 'MONTHLY',
-        value: amount,
-        externalReference: reference,
-        callback: { successUrl: input.successUrl, autoRedirect: true },
-      }),
-    })
-    if (!response.ok) {
-      throw new Error(`Asaas checkout failed with status ${response.status}`)
-    }
-    const link = (await response.json()) as { url?: string }
-    if (!link.url) {
-      throw new Error('Asaas payment link has no URL')
-    }
-    return { url: link.url, reference }
-  }
 
   async parseWebhook(
     rawBody: string,

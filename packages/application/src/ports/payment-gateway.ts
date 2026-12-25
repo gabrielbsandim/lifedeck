@@ -6,8 +6,6 @@ import type {
 
 export type PaymentInterval = 'monthly' | 'annual'
 
-export type Market = 'BR' | 'INTL'
-
 export type CheckoutInput = {
   userId: string
   email: string | null
@@ -21,7 +19,6 @@ export type CheckoutInput = {
 
 export type CheckoutSession = {
   url: string
-  reference: string | null
 }
 
 export type SubscriptionEvent = {
@@ -36,7 +33,6 @@ export type SubscriptionEvent = {
 
 export interface PaymentGateway {
   readonly provider: PaymentProvider
-  startCheckout(input: CheckoutInput): Promise<CheckoutSession>
   // Null for an authentic event the app does not act on. A signature or token
   // that does not check out throws WebhookSignatureError.
   parseWebhook(
@@ -46,6 +42,10 @@ export interface PaymentGateway {
   // Cancel at period end; the provider keeps access until currentPeriodEnd and
   // then emits a webhook that flips the local status to canceled.
   cancelSubscription(providerRef: string): Promise<void>
+}
+
+export interface HostedCheckoutGateway extends PaymentGateway {
+  startCheckout(input: CheckoutInput): Promise<CheckoutSession>
 }
 
 // ── In-app local payments (Asaas / BR) ──────────────────────────────────────

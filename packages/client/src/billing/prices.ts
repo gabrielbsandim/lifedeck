@@ -3,12 +3,11 @@ import type { CheckoutRequest } from '@lifedeck/application'
 export type PaidPlan = 'pro' | 'premium'
 export type Plan = 'free' | PaidPlan
 export type Interval = CheckoutRequest['interval']
-export type Market = CheckoutRequest['market']
+export type Market = 'BR' | 'INTL'
 export type Currency = 'BRL' | 'USD'
 
-// A market maps one-to-one to a currency (and, server-side, to a gateway:
-// BRL -> Asaas, USD -> Stripe). Currency is the user-facing concept; market is
-// the transport that already flows through the checkout DTO.
+// A market maps one-to-one to a currency and to a checkout: BR pays in the app
+// (Asaas), INTL on the hosted Stripe page. Currency is the user-facing concept.
 export const CURRENCY_BY_MARKET: Record<Market, Currency> = {
   BR: 'BRL',
   INTL: 'USD',
