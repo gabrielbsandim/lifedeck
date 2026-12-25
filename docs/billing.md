@@ -1,7 +1,7 @@
 # Billing and subscriptions
 
 Status: implemented (V2-3). Two payment gateways behind a single port, routed by
-market: Asaas in Brazil (native Pix, boleto, card, NF-e) and Stripe
+market: Asaas in Brazil (native Pix, card, NF-e) and Stripe
 internationally (USD). The feature is flag-gated behind `FEATURE_BILLING` (and the
 master `FEATURES_V2`). The signed webhooks are the source of truth for subscription
 state; the client redirect is never trusted. This page records the entities, the
@@ -29,18 +29,22 @@ The plan catalog: free grants `whatsappAssistant` (a taster), pro adds
 ## Application
 
 `PaymentGateway` (`packages/application/src/ports/payment-gateway.ts`) is the single
-abstraction over both gateways: `startCheckout(input)` and
-`parseWebhook(rawBody, signature)`, plus a `provider` tag. A webhook normalizes into
+abstraction over both gateways: `parseWebhook(rawBody, signature)` and
+`cancelSubscription(providerRef)`, plus a `provider` tag. A webhook normalizes into
 a `SubscriptionEvent` (`providerRef`, `userId`, `plan`, `status`,
 `currentPeriodEnd`), so the use cases never know which gateway served a charge.
+Opening a checkout differs per market, so each side extends the port:
+`HostedCheckoutGateway` (`startCheckout`, Stripe) and `LocalPaymentGateway` (the
+in-app Pix and card calls, Asaas).
 `SubscriptionRepository`
 (`packages/application/src/ports/subscription-repository.ts`): `save`, `findByUser`,
 `findByProviderRef`.
 
 Use cases (`packages/application/src/use-cases/`):
 
-- `startCheckout` routes by market via `gatewayForMarket(market)` (`BR` selects
-  Asaas, otherwise Stripe). Routing is decided once at checkout, not per charge.
+- `startCheckout` opens the hosted Stripe checkout for the international market.
+- `startLocalCheckout` creates the Asaas subscription for Brazil, by Pix or card,
+  inside our own UI.
 - `handleSubscriptionWebhook` parses the provider event and does an idempotent
   create or update of the subscription. When the event carries a reference (Asaas,
   whose webhook is only token-authenticated), a subscription is created only if that
@@ -84,8 +88,6 @@ cannot farm trials; Premium never has one. The checkout use cases compute
   first `PAYMENT_CONFIRMED` flips the same row to `active`. A refused or unpaid
   first charge turns it `past_due`. On Pix nothing is shown today: Asaas sends
   the charge to the customer's email, which a guest without email never gets.
-- The hosted Asaas payment link (`startCheckout` with market `BR`) has no trial
-  and charges at once; the web UI uses the in-app flow instead.
 
 The web plans page shows the offer when `GET /billing/subscription` returns
 `null` (or to a visitor not signed in yet).
@@ -100,9 +102,10 @@ providers do not guarantee event ordering.
 ## Gateways
 
 - `AsaasPaymentGateway` (`packages/infrastructure/src/billing/asaas-payment-gateway.ts`):
-  a hosted recurrent payment link (`POST /v3/paymentLinks`, `billingType: UNDEFINED`
-  so the customer picks Pix, card, or boleto). `externalReference` carries
-  `userId|plan|interval`. The webhook is authenticated by an `asaas-access-token`
+  a subscription created directly (`POST /v3/subscriptions`), by Pix or card.
+  `externalReference` carries `userId|plan|interval`. Subscriptions opened by the
+  hosted payment link this replaced carry the same reference, so the webhook treats
+  them alike. The webhook is authenticated by an `asaas-access-token`
   header (timing-safe compare), maps `PAYMENT_*` / `SUBSCRIPTION_DELETED` events
   onto the normalized shape, and echoes the `externalReference` back so the handler
   can cross-check it against a stored `CheckoutIntent`.
@@ -168,7 +171,11 @@ interval, monthly or annual).
 Under `apps/web/src/app/api/v1/`, all `billing`-flag gated:
 
 - `billing/checkout` (POST): body `{ plan, interval, market }`, session-auth,
-  returns a `CheckoutSession` (`{ url }`). Market routing happens here.
+  returns a `CheckoutSession` (`{ url }`). `market` must be `INTL`; `BR` answers
+  `422 VALIDATION_ERROR` with an issue on `market` that names the route below.
+- `billing/local-checkout` (POST): the Brazilian checkout, session-auth. Takes a
+  CPF, plus card data and address when `method` is `card`; returns the Pix QR, the
+  card confirmation or the trial end.
 - `webhooks/stripe` (POST): verified by the `stripe-signature` header.
 - `webhooks/asaas` (POST): verified by the `asaas-access-token` header.
 

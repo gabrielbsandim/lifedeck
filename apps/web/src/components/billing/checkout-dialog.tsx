@@ -134,7 +134,7 @@ export function CheckoutDialog({
 
   function goToHostedCheckout() {
     intl.mutate(
-      { plan, interval, market },
+      { plan, interval, market: 'INTL' },
       { onSuccess: result => (window.location.href = result.url) },
     )
   }

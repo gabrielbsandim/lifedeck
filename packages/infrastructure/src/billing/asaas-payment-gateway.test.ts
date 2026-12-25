@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AsaasPaymentGateway } from '@/billing/asaas-payment-gateway'
-import {
-  WebhookSignatureError,
-  type CheckoutInput,
-} from '@lifedeck/application'
+import { WebhookSignatureError } from '@lifedeck/application'
 
 const env: Record<string, string | undefined> = {}
 
@@ -60,16 +57,6 @@ function stub(handler: (url: string, init?: RequestInit) => unknown) {
   return mock
 }
 
-const checkout: CheckoutInput = {
-  userId: 'user-1',
-  email: 'gab@example.com',
-  plan: 'pro',
-  interval: 'monthly',
-  successUrl: 'https://app/success',
-  cancelUrl: 'https://app/cancel',
-  trialDays: 0,
-}
-
 describe('AsaasPaymentGateway', () => {
   beforeEach(() => {
     setEnv()
@@ -89,71 +76,6 @@ describe('AsaasPaymentGateway', () => {
         )
       },
     )
-  })
-
-  describe('startCheckout', () => {
-    it('creates a recurring payment link and returns the encoded reference', async () => {
-      const mock = stub(() => jsonResponse({ url: 'https://pay/link' }))
-      const result = await gateway().startCheckout(checkout)
-
-      expect(result).toEqual({
-        url: 'https://pay/link',
-        reference: 'user-1|pro|monthly',
-      })
-      const [url, init] = mock.mock.calls[0] as [string, RequestInit]
-      expect(url).toBe(`${BASE}/v3/paymentLinks`)
-      const body = JSON.parse(init.body as string)
-      expect(body.value).toBe(14.9)
-      expect(body.subscriptionCycle).toBe('MONTHLY')
-      expect(body.externalReference).toBe('user-1|pro|monthly')
-    })
-
-    it('sends the yearly cycle and annual value', async () => {
-      const mock = stub(() => jsonResponse({ url: 'https://pay/link' }))
-      await gateway().startCheckout({
-        ...checkout,
-        plan: 'premium',
-        interval: 'annual',
-      })
-      const body = JSON.parse(
-        (mock.mock.calls[0] as [string, RequestInit])[1].body as string,
-      )
-      expect(body.subscriptionCycle).toBe('YEARLY')
-      expect(body.value).toBe(299)
-    })
-
-    it('throws when no value is configured for the plan', async () => {
-      delete env.ASAAS_VALUE_PRO_MONTHLY
-      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
-        /No Asaas value configured/,
-      )
-    })
-
-    it('refuses a non-numeric amount', async () => {
-      env.ASAAS_VALUE_PRO_MONTHLY = '14,90'
-      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
-        /Invalid Asaas amount/,
-      )
-    })
-
-    it('refuses a non-positive amount', async () => {
-      env.ASAAS_VALUE_PRO_MONTHLY = '-5'
-      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
-        /Invalid Asaas amount/,
-      )
-    })
-
-    it('throws when Asaas rejects the request', async () => {
-      stub(() => jsonResponse({}, false, 400))
-      await expect(gateway().startCheckout(checkout)).rejects.toThrow(
-        /Asaas checkout failed with status 400/,
-      )
-    })
-
-    it('throws when the link has no url', async () => {
-      stub(() => jsonResponse({}))
-      await expect(gateway().startCheckout(checkout)).rejects.toThrow(/no URL/)
-    })
   })
 
   describe('parseWebhook', () => {
@@ -203,6 +125,29 @@ describe('AsaasPaymentGateway', () => {
       expect(event?.userId).toBe('user-1')
       expect(event?.plan).toBe('pro')
       expect(event?.currentPeriodEnd).toEqual(new Date('2027-07-24'))
+    })
+
+    // Links issued before the in-app checkout can still be paid at Asaas.
+    it('reads the first charge of a subscription opened by a payment link', async () => {
+      stub(() => jsonResponse({ nextDueDate: '2026-08-24' }))
+      const body = JSON.stringify({
+        event: 'PAYMENT_RECEIVED',
+        payment: {
+          subscription: 'sub_link',
+          paymentLink: 'link_1',
+          billingType: 'BOLETO',
+          externalReference: 'user-1|pro|monthly',
+          dueDate: '2026-07-24',
+        },
+      })
+      expect(await gw().parseWebhook(body, TOKEN)).toEqual({
+        providerRef: 'sub_link',
+        userId: 'user-1',
+        plan: 'pro',
+        status: 'active',
+        currentPeriodEnd: new Date('2026-08-24'),
+        reference: 'user-1|pro|monthly',
+      })
     })
 
     it('falls back to the interval estimate when the lookup fails', async () => {
@@ -433,6 +378,33 @@ describe('AsaasPaymentGateway', () => {
       expect(body.cycle).toBe('MONTHLY')
       expect(body.externalReference).toBe('user-1|pro|monthly')
       expect(body.nextDueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    })
+
+    it('sends the yearly cycle and the annual value', async () => {
+      const mock = pixStub()
+      await gateway().createPixSubscription({
+        ...pixSub,
+        plan: 'premium',
+        interval: 'annual',
+      })
+      const body = JSON.parse(
+        (mock.mock.calls[0] as [string, RequestInit])[1].body as string,
+      )
+      expect(body.cycle).toBe('YEARLY')
+      expect(body.value).toBe(299)
+    })
+
+    it.each([
+      [undefined, /No Asaas value configured/],
+      ['14,90', /Invalid Asaas amount/],
+      ['-5', /Invalid Asaas amount/],
+    ])('refuses to charge the configured value %j', async (value, message) => {
+      const mock = pixStub()
+      env.ASAAS_VALUE_PRO_MONTHLY = value
+      await expect(gateway().createPixSubscription(pixSub)).rejects.toThrow(
+        message,
+      )
+      expect(mock).not.toHaveBeenCalled()
     })
 
     it('anchors the first charge today when there is no trial', async () => {

@@ -1,34 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import { Subscription, asEntityId } from '@lifedeck/domain'
-import { gatewayForMarket, makeStartCheckout } from '@/use-cases/start-checkout'
-import { InMemoryCheckoutIntentRepository } from '@/testing/in-memory-checkout-intent-repository'
+import { makeStartCheckout } from '@/use-cases/start-checkout'
 import { InMemorySubscriptionRepository } from '@/testing/in-memory-subscription-repository'
-import type { PaymentGateway } from '@/ports/payment-gateway'
+import type { HostedCheckoutGateway } from '@/ports/payment-gateway'
 
-const INTENT_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
-const ids = { generate: () => asEntityId(INTENT_ID) }
-const clock = { now: () => new Date('2026-06-24T10:00:00.000Z') }
-
-function fakeGateway(
-  provider: 'asaas' | 'stripe',
-  url: string,
-  reference: string | null = null,
-): PaymentGateway {
+function fakeGateway(): HostedCheckoutGateway {
   return {
-    provider,
-    startCheckout: vi.fn().mockResolvedValue({ url, reference }),
+    provider: 'stripe',
+    startCheckout: vi.fn().mockResolvedValue({ url: 'https://stripe/pay' }),
     parseWebhook: vi.fn().mockResolvedValue(null),
     cancelSubscription: vi.fn(),
-  }
-}
-
-function deps(asaas: PaymentGateway, stripe: PaymentGateway) {
-  return {
-    gateways: { asaas, stripe },
-    checkoutIntents: new InMemoryCheckoutIntentRepository(),
-    subscriptions: new InMemorySubscriptionRepository(),
-    ids,
-    clock,
   }
 }
 
@@ -43,105 +24,43 @@ const checkout = {
   cancelUrl: 'https://c',
 }
 
-describe('gatewayForMarket', () => {
-  it('routes Brazil to Asaas and international to Stripe', () => {
-    expect(gatewayForMarket('BR')).toBe('asaas')
-    expect(gatewayForMarket('INTL')).toBe('stripe')
-  })
-})
-
 describe('startCheckout', () => {
-  it('uses Asaas for the Brazilian market', async () => {
-    const asaas = fakeGateway('asaas', 'https://asaas/pay')
-    const stripe = fakeGateway('stripe', 'https://stripe/pay')
-    const start = makeStartCheckout(deps(asaas, stripe))
+  it('opens the hosted checkout with the first time trial', async () => {
+    const gateway = fakeGateway()
+    const start = makeStartCheckout({
+      gateway,
+      subscriptions: new InMemorySubscriptionRepository(),
+    })
 
-    const session = await start({ ...checkout, market: 'BR' })
+    const session = await start(checkout)
 
-    expect(session.url).toBe('https://asaas/pay')
-    expect(asaas.startCheckout).toHaveBeenCalledWith({
+    expect(session).toEqual({ url: 'https://stripe/pay' })
+    expect(gateway.startCheckout).toHaveBeenCalledWith({
       ...checkout,
       trialDays: 7,
     })
-    expect(stripe.startCheckout).not.toHaveBeenCalled()
-  })
-
-  it('uses Stripe for the international market', async () => {
-    const asaas = fakeGateway('asaas', 'https://asaas/pay')
-    const stripe = fakeGateway('stripe', 'https://stripe/pay')
-    const start = makeStartCheckout(deps(asaas, stripe))
-
-    const session = await start({ ...checkout, market: 'INTL' })
-
-    expect(session.url).toBe('https://stripe/pay')
-    expect(stripe.startCheckout).toHaveBeenCalledWith({
-      ...checkout,
-      trialDays: 7,
-    })
-  })
-
-  it('records a checkout intent for the reference the gateway minted', async () => {
-    const asaas = fakeGateway('asaas', 'https://asaas/pay', 'u1|pro|monthly')
-    const stripe = fakeGateway('stripe', 'https://stripe/pay')
-    const checkoutIntents = new InMemoryCheckoutIntentRepository()
-    const start = makeStartCheckout({
-      gateways: { asaas, stripe },
-      checkoutIntents,
-      subscriptions: new InMemorySubscriptionRepository(),
-      ids,
-      clock,
-    })
-
-    await start({ ...checkout, market: 'BR' })
-
-    const intent = await checkoutIntents.findByReference(
-      'asaas',
-      'u1|pro|monthly',
-    )
-    expect(intent?.reference).toBe('u1|pro|monthly')
-  })
-
-  it('records no intent when the gateway returns no reference', async () => {
-    const asaas = fakeGateway('asaas', 'https://asaas/pay')
-    const stripe = fakeGateway('stripe', 'https://stripe/pay')
-    const checkoutIntents = new InMemoryCheckoutIntentRepository()
-    const start = makeStartCheckout({
-      gateways: { asaas, stripe },
-      checkoutIntents,
-      subscriptions: new InMemorySubscriptionRepository(),
-      ids,
-      clock,
-    })
-
-    await start({ ...checkout, market: 'INTL' })
-
-    expect(await checkoutIntents.findByReference('stripe', '')).toBeNull()
   })
 
   it('charges at once when the user already had a subscription', async () => {
-    const asaas = fakeGateway('asaas', 'https://asaas/pay')
-    const stripe = fakeGateway('stripe', 'https://stripe/pay')
+    const gateway = fakeGateway()
     const subscriptions = new InMemorySubscriptionRepository()
     await subscriptions.save(
       Subscription.create({
-        id: asEntityId(INTENT_ID),
+        id: asEntityId('dddddddd-dddd-4ddd-8ddd-dddddddddddd'),
         userId: asEntityId(USER_ID),
         plan: 'pro',
         status: 'canceled',
         provider: 'stripe',
         providerRef: 'sub_old',
         currentPeriodEnd: null,
-        now: clock.now(),
+        now: new Date('2026-06-24T10:00:00.000Z'),
       }),
     )
-    const start = makeStartCheckout({
-      ...deps(asaas, stripe),
-      subscriptions,
-    })
+    const start = makeStartCheckout({ gateway, subscriptions })
 
-    await start({ ...checkout, market: 'INTL' })
+    await start(checkout)
 
-    expect(stripe.startCheckout).toHaveBeenCalledWith({
+    expect(gateway.startCheckout).toHaveBeenCalledWith({
       ...checkout,
       trialDays: 0,
     })

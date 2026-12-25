@@ -4,7 +4,9 @@ import { isValidCpf } from '@lifedeck/domain'
 export const checkoutRequestSchema = z.object({
   plan: z.enum(['pro', 'premium']),
   interval: z.enum(['monthly', 'annual']),
-  market: z.enum(['BR', 'INTL']),
+  market: z.literal('INTL', {
+    error: 'Only INTL checks out here; BR uses /billing/local-checkout',
+  }),
 })
 
 export type CheckoutRequest = z.infer<typeof checkoutRequestSchema>

@@ -56,10 +56,8 @@ export function buildBilling({
   clock,
 }: BillingDependencies) {
   const asaasGateway = new AsaasPaymentGateway(asaas)
-  const gateways = {
-    asaas: asaasGateway,
-    stripe: new StripePaymentGateway(stripe),
-  }
+  const stripeGateway = new StripePaymentGateway(stripe)
+  const gateways = { asaas: asaasGateway, stripe: stripeGateway }
   const resolvePlan = makeResolvePlanFromSubscription({ subscriptions, clock })
   const entitlements: EntitlementService = new PlanEntitlementService(
     resolvePlan,
@@ -70,11 +68,8 @@ export function buildBilling({
     gateways,
     entitlements,
     startCheckout: makeStartCheckout({
-      gateways,
-      checkoutIntents,
+      gateway: stripeGateway,
       subscriptions,
-      ids,
-      clock,
     }),
     handleSubscriptionWebhook: makeHandleSubscriptionWebhook({
       gateways,

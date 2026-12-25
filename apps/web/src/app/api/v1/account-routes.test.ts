@@ -76,7 +76,7 @@ const sessions = await import('@/app/api/v1/sessions/route')
 
 const ORIGIN = 'https://lifedeck.test/api/v1'
 const BODY = { value: 'x' }
-const CHECKOUT = { plan: 'pro', interval: 'monthly', market: 'BR' }
+const CHECKOUT = { plan: 'pro', interval: 'monthly', market: 'INTL' }
 const PIX = {
   method: 'pix',
   plan: 'pro',
@@ -251,7 +251,6 @@ const cases: Case[] = [
         email: 'me@lifedeck.test',
         plan: 'pro',
         interval: 'monthly',
-        market: 'BR',
         successUrl: 'https://lifedeck.test/settings/billing?status=success',
         cancelUrl: 'https://lifedeck.test/settings/billing?status=cancelled',
       },
@@ -462,6 +461,32 @@ describe('account, notification and billing routes', () => {
     )
 
     expect(response.status).toBe(422)
+    expect(container.startCheckout).not.toHaveBeenCalled()
+  })
+
+  it('refuses a Brazilian checkout and names the route that takes it', async () => {
+    const response = await checkout.POST(
+      send({
+        method: 'POST',
+        path: '/billing/checkout',
+        body: { ...CHECKOUT, market: 'BR' },
+      }),
+    )
+
+    expect(response.status).toBe(422)
+    await expect(response.json()).resolves.toMatchObject({
+      error: {
+        code: 'VALIDATION_ERROR',
+        details: {
+          issues: [
+            {
+              path: ['market'],
+              message: expect.stringContaining('/billing/local-checkout'),
+            },
+          ],
+        },
+      },
+    })
     expect(container.startCheckout).not.toHaveBeenCalled()
   })
 

@@ -5,7 +5,7 @@ import {
   WebhookSignatureError,
   type CheckoutInput,
   type CheckoutSession,
-  type PaymentGateway,
+  type HostedCheckoutGateway,
   type SubscriptionEvent,
 } from '@lifedeck/application'
 
@@ -67,7 +67,7 @@ function periodEnd(subscription: Record<string, unknown>): Date | null {
     : null
 }
 
-export class StripePaymentGateway implements PaymentGateway {
+export class StripePaymentGateway implements HostedCheckoutGateway {
   readonly provider = 'stripe' as const
 
   constructor(private readonly settings: StripeSettings) {}
@@ -120,7 +120,7 @@ export class StripePaymentGateway implements PaymentGateway {
     if (!session.url) {
       throw new Error('Stripe checkout session has no redirect URL')
     }
-    return { url: session.url, reference: null }
+    return { url: session.url }
   }
 
   async parseWebhook(

@@ -15,7 +15,6 @@ const USER_ID = 'bbbbbbbb-bbbb-4bbb-9bbb-bbbbbbbbbbbb'
 function gateway(): PaymentGateway {
   return {
     provider: 'asaas',
-    startCheckout: vi.fn(),
     parseWebhook: vi.fn(),
     cancelSubscription: vi.fn().mockResolvedValue(undefined),
   }

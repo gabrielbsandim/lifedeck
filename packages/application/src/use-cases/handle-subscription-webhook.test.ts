@@ -15,7 +15,6 @@ const ids = { generate: () => asEntityId(NEW_ID) }
 function gatewayWith(event: SubscriptionEvent | null): PaymentGateway {
   return {
     provider: 'asaas',
-    startCheckout: vi.fn(),
     parseWebhook: vi.fn().mockResolvedValue(event),
     cancelSubscription: vi.fn(),
   }

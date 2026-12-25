@@ -100,7 +100,7 @@ hourly, calendar maintenance every 6 h). Alternative: point a QStash at the same
 | `QSTASH_TOKEN` | Authorizes best-effort "wake" calls that trigger the dispatcher right when a job is due, instead of waiting for the next cron sweep. Optional — the cron fallback drains the outbox regardless. | Upstash QStash console. |
 | `QSTASH_URL` | QStash publish endpoint, matched to your region. | Upstash QStash console. |
 
-## Billing - Asaas (Brazil: Pix, card, boleto)
+## Billing - Asaas (Brazil: Pix, card)
 
 Console: https://www.asaas.com (use sandbox first:
 `https://sandbox.asaas.com/api`). Values in BRL.

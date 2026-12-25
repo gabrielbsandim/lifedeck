@@ -618,17 +618,19 @@ Each phase is small, independently shippable, ends green (`pnpm check`, coverage
 - [x] `Subscription` entity + VOs (`subscription-status`, `payment-provider`) +
       migration `11_subscriptions`; `SubscriptionRepository` (+ Prisma + in-memory);
       `PaymentGateway` port (single abstraction over both gateways) with a
-      normalized `SubscriptionEvent`. Use cases: `startCheckout` (market routing),
+      normalized `SubscriptionEvent`. Use cases: `startCheckout`,
       `handleSubscriptionWebhook` (idempotent create/update), `resolvePlanFromSubscription`.
 - [x] `AsaasPaymentGateway` (BR): hosted recurrent payment link (`/v3/paymentLinks`,
       `billingType: UNDEFINED` so the customer picks Pix/card/boleto), `externalReference`
       carries `userId|plan|interval`; webhook authenticated by `asaas-access-token`
       token, maps `PAYMENT_*`/`SUBSCRIPTION_DELETED` events to the normalized shape.
-      Adapted from Obra Nova's verified Asaas client patterns.
+      Adapted from Obra Nova's verified Asaas client patterns. The payment link was
+      later replaced by the in-app checkout (see `docs/billing.md`).
 - [x] `StripePaymentGateway` (international USD): Checkout Session (`mode=subscription`),
       `subscription_data.metadata` carries userId/plan; webhook verified with
       HMAC-SHA256 over `t.rawBody` (`timingSafeEqual`). Both webhooks idempotent.
-- [x] Market-based gateway routing at checkout (`POST /api/v1/billing/checkout`).
+- [x] Market-based gateway routing at checkout (`POST /api/v1/billing/checkout`,
+      now `INTL` only; `BR` uses `/billing/local-checkout`).
 - [x] Real entitlements wired from the active subscription
       (`resolvePlanFromSubscription` -> `PlanEntitlementService`). All flag-gated
       (`requireFeature('billing')`). Gateway adapters lazy-read env, coverage-excluded.

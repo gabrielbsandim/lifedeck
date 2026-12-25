@@ -18,7 +18,6 @@ export function POST(request: Request) {
         email: user.email ?? null,
         plan: body.plan,
         interval: body.interval,
-        market: body.market,
         successUrl: `${base}/settings/billing?status=success`,
         cancelUrl: `${base}/settings/billing?status=cancelled`,
       })

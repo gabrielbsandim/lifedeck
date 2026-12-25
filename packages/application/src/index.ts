@@ -193,8 +193,8 @@ export type { CheckoutIntentRepository } from '@/ports/checkout-intent-repositor
 export type { BillingCustomerRepository } from '@/ports/billing-customer-repository'
 export type {
   PaymentGateway,
+  HostedCheckoutGateway,
   PaymentInterval,
-  Market,
   CheckoutInput,
   CheckoutSession,
   SubscriptionEvent,
@@ -206,7 +206,7 @@ export type {
   CardHolderInfo,
   SubscriptionHandle,
 } from '@/ports/payment-gateway'
-export { makeStartCheckout, gatewayForMarket } from '@/use-cases/start-checkout'
+export { makeStartCheckout } from '@/use-cases/start-checkout'
 export {
   makeStartLocalCheckout,
   type StartLocalCheckoutInput,
