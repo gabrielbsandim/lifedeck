@@ -39,7 +39,7 @@
     "@lifedeck/config": "workspace:*",
     "@testing-library/jest-dom": "6.6.3",
     "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.14",
+    "@testing-library/user-event": "14.6.15",
     "@types/react": "19.2.0",
     "@types/react-dom": "19.2.0",
     "@vitejs/plugin-react": "4.3.4",
