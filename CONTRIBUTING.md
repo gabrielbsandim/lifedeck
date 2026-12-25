@@ -18,7 +18,7 @@ Thanks for your interest in Lifedeck. This guide keeps the codebase consistent.
 
 1. Branch from `main`: `feat/...`, `fix/...`, `chore/...`, `docs/...`.
 2. Make the change with tests.
-3. Run `pnpm check` (lint + typecheck + format + coverage). It must pass.
+3. Run `pnpm check` (lint + boundaries + typecheck + format + coverage). It must pass.
 4. For UI changes, complete the responsiveness checklist in the PR template.
 5. Open a pull request describing the what and the why.
 6. A new Prisma migration folder takes the next three-digit number, as

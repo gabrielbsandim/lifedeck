@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] `pnpm check` passes locally (lint + typecheck + format + coverage >= 95%).
+- [ ] `pnpm check` passes locally (lint + boundaries + typecheck + format + coverage >= 95%).
 - [ ] Tests added or updated.
 - [ ] Docs updated (and OpenAPI doc, for API changes).
 - [ ] No inline code comments.

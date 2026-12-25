@@ -1,0 +1,67 @@
+[
+  {
+    "type": "cycle",
+    "from": "apps/web/src/server/audit.ts",
+    "to": "apps/web/src/server/container.ts",
+    "unresolvedTo": "@/server/container",
+    "dependencyTypes": [
+      "undetermined",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "apps/web/src/server/container.ts",
+        "dependencyTypes": [
+          "undetermined",
+          "type-only",
+          "import"
+        ]
+      },
+      {
+        "name": "apps/web/src/server/audit.ts",
+        "dependencyTypes": [
+          "undetermined",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "packages/application/src/shared/booking-meetings.ts",
+    "to": "packages/application/src/shared/booking-notice.ts",
+    "unresolvedTo": "@/shared/booking-notice",
+    "dependencyTypes": [
+      "undetermined",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "packages/application/src/shared/booking-notice.ts",
+        "dependencyTypes": [
+          "undetermined",
+          "type-only",
+          "import"
+        ]
+      },
+      {
+        "name": "packages/application/src/shared/booking-meetings.ts",
+        "dependencyTypes": [
+          "undetermined",
+          "type-only",
+          "import"
+        ]
+      }
+    ]
+  }
+]

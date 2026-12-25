@@ -65,7 +65,7 @@ flowchart TD
   app --> domain
 ```
 
-> **Dependency Inversion:** `domain ← application ← infrastructure ← apps/web`. The `domain` layer has zero framework or database dependencies. Lint enforces it: the domain may import only itself, the application only the domain and `zod`, and the web app reaches adapters only through `src/server` ([rules](./packages/config/eslint/boundaries.mjs)).
+> **Dependency Inversion:** `domain ← application ← infrastructure ← apps/web`. The `domain` layer has zero framework or database dependencies. Lint and dependency-cruiser enforce it: the domain may import only itself, the application only the domain and `zod`, and the web app reaches adapters only through `src/server` ([lint rules](./packages/config/eslint/boundaries.mjs), [graph rules](./.dependency-cruiser.cjs)).
 
 ---
 
@@ -125,10 +125,11 @@ Every pull request must pass the automated quality pipeline:
 
 ```bash
 pnpm lint              # Run ESLint 9 across all packages
+pnpm boundaries        # Check layer boundaries and import cycles
 pnpm typecheck         # Verify TypeScript strict compliance
 pnpm test              # Run unit tests
 pnpm test:coverage     # Verify test suite passes the 95% coverage gate
-pnpm check             # Full CI parity check (lint + typecheck + format + coverage)
+pnpm check             # Full CI parity check (lint + boundaries + typecheck + format + coverage)
 ```
 
 ---

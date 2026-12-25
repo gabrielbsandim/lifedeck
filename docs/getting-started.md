@@ -43,6 +43,7 @@ These mirror CI exactly. Run them before pushing.
 
 ```bash
 pnpm lint            # ESLint across every package
+pnpm boundaries      # layer boundaries and import cycles
 pnpm typecheck       # tsc --noEmit across every package
 pnpm test            # Vitest (unit)
 pnpm test:coverage   # Vitest with the 95% coverage threshold
