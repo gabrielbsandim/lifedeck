@@ -7,6 +7,7 @@ export type SubtaskCount = {
 }
 
 export interface SubtaskRepository {
+  /** Throws NotFoundError when the task was deleted before the write. */
   save(subtask: Subtask): Promise<void>
   findById(id: EntityId): Promise<Subtask | null>
   listByTask(taskId: EntityId): Promise<Subtask[]>
