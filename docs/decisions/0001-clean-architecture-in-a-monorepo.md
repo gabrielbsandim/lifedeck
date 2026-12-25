@@ -12,7 +12,8 @@ Each layer is a workspace package. `domain` has no dependency, `application`
 holds use cases as `makeXxx(deps)` factories over ports, `infrastructure` holds
 the adapters, and `apps/web/src/server/container.ts` is the only place that
 wires them. Lint enforces the direction of imports
-(`packages/config/eslint/boundaries.mjs`).
+(`packages/config/eslint/boundaries.mjs`), and dependency-cruiser checks the
+resolved graph and its cycles (`.dependency-cruiser.cjs`).
 
 ## Consequences
 

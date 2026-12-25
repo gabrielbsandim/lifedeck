@@ -49,6 +49,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Layer boundaries
+        run: pnpm boundaries
+
       - name: Typecheck
         run: pnpm typecheck
 

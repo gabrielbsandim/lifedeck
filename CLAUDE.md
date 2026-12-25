@@ -29,8 +29,8 @@ when the task is that milestone.
 
 ## Rules that hold without being looked up
 
-- **`pnpm check`** is the gate: lint, typecheck, format and coverage. It must pass
-  before anything is called done. Coverage stays at or above 95%.
+- **`pnpm check`** is the gate: lint, boundaries, typecheck, format and coverage. It
+  must pass before anything is called done. Coverage stays at or above 95%.
 - **Never `./` or `../`.** `@/` for in-package imports, the package name across
   packages (`@lifedeck/domain`).
 - **Comment the why, never the what.** Naming carries the what.

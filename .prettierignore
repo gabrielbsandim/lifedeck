@@ -12,5 +12,8 @@ design/support.js
 # way every time it is downloaded again.
 apps/mobile/google-services.json
 
+# Written by `pnpm boundaries --baseline`.
+.dependency-cruiser-known-violations.json
+
 # Local knowledge graph built by graphify; generated, never formatted.
 graphify-out

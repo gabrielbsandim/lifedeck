@@ -5,13 +5,22 @@ know about inner layers, never the reverse. Each layer is an isolated workspace
 package, so the boundary is enforced by the dependency graph itself, not by
 convention.
 
-Lint checks the same rule from the other side
-(`packages/config/eslint/boundaries.mjs`, run by `pnpm check`). The domain may
-import only itself. The application may import the domain and `zod`. In
-`apps/web`, `@lifedeck/infrastructure` is importable only from `src/server`
-(the composition root) and from webhook routes, which use its pure signature
-and payload functions. Relative imports and the test fakes of
-`@lifedeck/application/testing` in shipped code are errors everywhere.
+Two checks in `pnpm check` and CI hold the same rule from the other side. Lint
+(`packages/config/eslint/boundaries.mjs`) reads the text of each import, in the
+editor. `pnpm boundaries` (`.dependency-cruiser.cjs`) reads the file each import
+resolves to, so it also catches a dynamic `import()`, an `@/../..` path that
+leaves its package, and import cycles.
+
+The domain may import only itself. The application may import the domain and
+`zod`. In `apps/web`, `@lifedeck/infrastructure` is importable only from
+`src/server` (the composition root) and from webhook routes, which use its pure
+signature and payload functions. Relative imports are lint errors everywhere, and
+the test fakes of `@lifedeck/application/testing` in shipped code fail both.
+
+Violations older than the check are listed one by one in
+`.dependency-cruiser-known-violations.json`; anything not listed there fails.
+The list only shrinks: after fixing one, run
+`pnpm boundaries --baseline --baseline-mode shrink-only`.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -101,7 +110,7 @@ The mobile app is a client of the API. A data hook is written once in
 it in a three-line file with its own transport and its own query hooks. The
 package never imports React or the query library at run time: Metro resolves
 an import from the importing package's own `node_modules`, and a second copy
-of React breaks hooks. What is still mirrored between the apps is in
+of React breaks hooks. `pnpm boundaries` fails such an import; types are fine. What is still mirrored between the apps is in
 [known limitations](./known-limitations.md).
 
 ## Dependency rule in practice
