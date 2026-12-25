@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  isMissingTaskViolation,
   toDomainSubtask,
   toSubtaskRecord,
   type SubtaskRecord,
@@ -29,5 +30,17 @@ describe('subtask-record mapping', () => {
     }
     const subtask = toDomainSubtask(pending)
     expect(toSubtaskRecord(subtask)).toEqual(pending)
+  })
+})
+
+describe('isMissingTaskViolation', () => {
+  it('recognizes the foreign key violation and nothing else', () => {
+    const withCode = (code: string) =>
+      Object.assign(new Error('Invalid `upsert()` invocation'), { code })
+
+    expect(isMissingTaskViolation(withCode('P2003'))).toBe(true)
+    expect(isMissingTaskViolation(withCode('P2002'))).toBe(false)
+    expect(isMissingTaskViolation(new Error('P2003'))).toBe(false)
+    expect(isMissingTaskViolation({ code: 'P2003' })).toBe(false)
   })
 })
