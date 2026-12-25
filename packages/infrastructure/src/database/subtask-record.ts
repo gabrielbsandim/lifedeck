@@ -34,3 +34,9 @@ export function toSubtaskRecord(subtask: Subtask): SubtaskRecord {
     completedAt: props.completedAt,
   }
 }
+
+// The task is the only foreign key a subtask has, so Prisma's code for a
+// broken reference can only mean the task was deleted before the write.
+export function isMissingTaskViolation(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'P2003'
+}

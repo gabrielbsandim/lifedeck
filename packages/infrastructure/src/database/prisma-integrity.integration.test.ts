@@ -1,10 +1,17 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PrismaClient } from '@prisma/client'
-import { List, Task, User, asEntityId } from '@lifedeck/domain'
-import { makeEnqueueDailyDigests } from '@lifedeck/application'
+import { List, Subtask, Task, User, asEntityId } from '@lifedeck/domain'
+import {
+  NotFoundError,
+  makeCreateSubtask,
+  makeEnqueueDailyDigests,
+  makeUpdateSubtask,
+} from '@lifedeck/application'
 import { FakeDispatchWatermark } from '@lifedeck/application/testing'
 import { PrismaListRepository } from '@/database/prisma-list-repository'
+import { PrismaMembershipRepository } from '@/database/prisma-membership-repository'
 import { PrismaScheduledJobRepository } from '@/database/prisma-scheduled-job-repository'
+import { PrismaSubtaskRepository } from '@/database/prisma-subtask-repository'
 import { PrismaTaskRepository } from '@/database/prisma-task-repository'
 import { PrismaUserRepository } from '@/database/prisma-user-repository'
 import { OutboxJobQueue } from '@/scheduling/outbox-job-queue'
@@ -14,11 +21,15 @@ const prisma = new PrismaClient()
 const users = new PrismaUserRepository(prisma)
 const lists = new PrismaListRepository(prisma)
 const tasks = new PrismaTaskRepository(prisma)
+const memberships = new PrismaMembershipRepository(prisma)
 const scheduledJobs = new PrismaScheduledJobRepository(prisma)
 
 const USER = asEntityId('2b000000-0000-4000-8000-0000000000a1')
 const PRIOR_LIST = asEntityId('2b000000-0000-4000-8000-0000000000b1')
 const TASK = asEntityId('2b000000-0000-4000-8000-0000000000c1')
+const STEPS_LIST = asEntityId('2b000000-0000-4000-8000-0000000000b2')
+const STEPS_TASK = asEntityId('2b000000-0000-4000-8000-0000000000c2')
+const STEP = asEntityId('2b000000-0000-4000-8000-0000000000e1')
 const EMAIL = 'integrity@lifedeck.dev'
 // 10:00 UTC is 07:00 in Sao Paulo, the default digest hour.
 const NOW = new Date('2026-06-22T10:00:00.000Z')
@@ -34,6 +45,36 @@ function daily(id: string): List {
     referenceDate: DAY,
     createdAt: NOW,
   })
+}
+
+// Deletes the parent task after the use case checked it and before the write.
+class RacedSubtaskRepository extends PrismaSubtaskRepository {
+  override async save(subtask: Subtask): Promise<void> {
+    await tasks.delete(subtask.taskId)
+    await super.save(subtask)
+  }
+}
+
+async function saveTaskWithSteps() {
+  await lists.save(
+    List.create({
+      id: STEPS_LIST,
+      ownerId: USER,
+      title: 'Steps',
+      type: 'standalone',
+      visibility: 'private',
+      referenceDate: null,
+      createdAt: NOW,
+    }),
+  )
+  await tasks.save(
+    Task.create({
+      id: STEPS_TASK,
+      listId: STEPS_LIST,
+      title: 'Paint the wall',
+      createdAt: NOW,
+    }),
+  )
 }
 
 async function cleanUp() {
@@ -130,5 +171,46 @@ describe('integrity guards (integration)', () => {
 
     expect(claims.filter(Boolean)).toHaveLength(1)
     expect((await tasks.findById(TASK))?.isCarriedForward).toBe(true)
+  })
+
+  it('reports the task as not found when it is deleted while a subtask is created', async () => {
+    await saveTaskWithSteps()
+    const createSubtask = makeCreateSubtask({
+      subtasks: new RacedSubtaskRepository(prisma),
+      tasks,
+      lists,
+      memberships,
+      ids: { generate: () => STEP },
+      clock: { now: () => NOW },
+    })
+
+    await expect(
+      createSubtask(USER, STEPS_TASK, { title: 'Pick a color' }),
+    ).rejects.toBeInstanceOf(NotFoundError)
+    expect(await prisma.subtask.count({ where: { id: STEP } })).toBe(0)
+  })
+
+  it('reports the task as not found when it is deleted while a subtask is updated', async () => {
+    await saveTaskWithSteps()
+    await new PrismaSubtaskRepository(prisma).save(
+      Subtask.create({
+        id: STEP,
+        taskId: STEPS_TASK,
+        title: 'Pick a color',
+        createdAt: NOW,
+      }),
+    )
+    const updateSubtask = makeUpdateSubtask({
+      subtasks: new RacedSubtaskRepository(prisma),
+      tasks,
+      lists,
+      memberships,
+      clock: { now: () => NOW },
+    })
+
+    await expect(
+      updateSubtask(USER, STEP, { title: 'Buy the paint' }),
+    ).rejects.toBeInstanceOf(NotFoundError)
+    expect(await prisma.subtask.count({ where: { id: STEP } })).toBe(0)
   })
 })

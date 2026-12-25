@@ -1,23 +1,38 @@
 import type { EntityId, Subtask } from '@lifedeck/domain'
-import type { SubtaskCount, SubtaskRepository } from '@lifedeck/application'
+import {
+  NotFoundError,
+  type SubtaskCount,
+  type SubtaskRepository,
+} from '@lifedeck/application'
 import type { PrismaClient } from '@prisma/client'
-import { toDomainSubtask, toSubtaskRecord } from '@/database/subtask-record'
+import {
+  isMissingTaskViolation,
+  toDomainSubtask,
+  toSubtaskRecord,
+} from '@/database/subtask-record'
 
 export class PrismaSubtaskRepository implements SubtaskRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async save(subtask: Subtask): Promise<void> {
     const record = toSubtaskRecord(subtask)
-    await this.prisma.subtask.upsert({
-      where: { id: record.id },
-      create: record,
-      update: {
-        title: record.title,
-        status: record.status,
-        position: record.position,
-        completedAt: record.completedAt,
-      },
-    })
+    try {
+      await this.prisma.subtask.upsert({
+        where: { id: record.id },
+        create: record,
+        update: {
+          title: record.title,
+          status: record.status,
+          position: record.position,
+          completedAt: record.completedAt,
+        },
+      })
+    } catch (error) {
+      if (isMissingTaskViolation(error)) {
+        throw new NotFoundError('Task')
+      }
+      throw error
+    }
   }
 
   async findById(id: EntityId): Promise<Subtask | null> {
