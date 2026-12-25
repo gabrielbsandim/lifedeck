@@ -618,7 +618,7 @@ Each phase is small, independently shippable, ends green (`pnpm check`, coverage
 - [x] `Subscription` entity + VOs (`subscription-status`, `payment-provider`) +
       migration `11_subscriptions`; `SubscriptionRepository` (+ Prisma + in-memory);
       `PaymentGateway` port (single abstraction over both gateways) with a
-      normalized `SubscriptionEvent`. Use cases: `startCheckout` (market routing),
+      normalized `SubscriptionEvent`. Use cases: `startCheckout`,
       `handleSubscriptionWebhook` (idempotent create/update), `resolvePlanFromSubscription`.
 - [x] `AsaasPaymentGateway` (BR): hosted recurrent payment link (`/v3/paymentLinks`,
       `billingType: UNDEFINED` so the customer picks Pix/card/boleto), `externalReference`
