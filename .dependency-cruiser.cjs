@@ -1,4 +1,5 @@
 const SHIPPED_CLIENTS = '^(apps/[^/]+/src|packages/(client|i18n|ui))/'
+const TESTS = ['\\.(test|spec)\\.tsx?$', '/src/testing/']
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -54,6 +55,36 @@ module.exports = {
       to: { path: '^apps/', pathNot: '^apps/$1/' },
     },
     {
+      name: 'test-fakes-stay-in-tests',
+      comment: 'Test fakes stay out of shipped code.',
+      severity: 'error',
+      from: { path: '^(apps|packages)/[^/]+/src/', pathNot: TESTS },
+      to: { path: '^packages/application/(src|dist)/testing' },
+    },
+    {
+      name: 'client-receives-react',
+      comment:
+        'Metro would load a second copy of React, which breaks hooks. Each app passes its own; types are fine.',
+      severity: 'error',
+      from: { path: '^packages/client/src/', pathNot: TESTS },
+      to: {
+        path: '/node_modules/(react|react-dom|@tanstack/[^/]+)/',
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
+      // Known violations match on files alone, so without this rule a listed
+      // type-only cycle could turn into a load-time one unnoticed.
+      name: 'no-runtime-cycle',
+      comment: 'These modules load each other: one of them sees undefined.',
+      severity: 'error',
+      from: {},
+      to: {
+        circular: true,
+        viaOnly: { dependencyTypesNot: ['type-only'] },
+      },
+    },
+    {
       name: 'no-circular',
       comment: 'Move what both modules need to a third one.',
       severity: 'error',
@@ -73,8 +104,9 @@ module.exports = {
     // Not `exclude`: that would drop the edge to a dist file along with the file.
     doNotFollow: {
       path: [
-        '(^|/)(node_modules|dist|coverage|\\.next|\\.expo)/',
-        '/next-env\\.d\\.ts$',
+        '(^|/)node_modules/',
+        '^(apps|packages)/[^/]+/(\\.expo|\\.next|android|build|coverage|dist|ios|out|playwright-report|public|test-results|web-build)/',
+        '/(expo|next)-env\\.d\\.ts$',
       ],
     },
     tsPreCompilationDeps: true,
