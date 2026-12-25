@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { localCheckoutRequestSchema } from '@/dtos/billing-dto'
+import {
+  checkoutRequestSchema,
+  localCheckoutRequestSchema,
+} from '@/dtos/billing-dto'
 
 const basePix = {
   method: 'pix',
@@ -24,6 +27,27 @@ const baseCard = {
   addressNumber: '100',
   phone: '11999998888',
 }
+
+describe('checkoutRequestSchema', () => {
+  const base = { plan: 'pro', interval: 'annual' }
+
+  it('accepts the international market', () => {
+    const request = { ...base, market: 'INTL' }
+
+    expect(checkoutRequestSchema.parse(request)).toEqual(request)
+  })
+
+  it.each(['BR', 'br', '', undefined])('refuses the market %j', market => {
+    const parsed = checkoutRequestSchema.safeParse({ ...base, market })
+
+    expect(parsed.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['market'],
+        message: expect.stringContaining('/billing/local-checkout'),
+      }),
+    ])
+  })
+})
 
 describe('localCheckoutRequestSchema', () => {
   it('accepts a valid pix request', () => {

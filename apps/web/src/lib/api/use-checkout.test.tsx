@@ -22,7 +22,7 @@ describe('useStartCheckout', () => {
     const session = await result.current.mutateAsync({
       plan: 'pro',
       interval: 'annual',
-      market: 'BR',
+      market: 'INTL',
     })
 
     expect(session).toEqual({ url: 'https://pay.example/abc' })

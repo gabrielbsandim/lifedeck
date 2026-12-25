@@ -102,7 +102,7 @@ describe('StripePaymentGateway', () => {
       const mock = stub(() => jsonResponse({ url: 'https://stripe/pay' }))
       const result = await gateway().startCheckout(checkout)
 
-      expect(result).toEqual({ url: 'https://stripe/pay', reference: null })
+      expect(result).toEqual({ url: 'https://stripe/pay' })
       const [url, init] = mock.mock.calls[0] as [string, RequestInit]
       expect(url).toBe('https://api.stripe.com/v1/checkout/sessions')
       const body = init.body as string

@@ -24,7 +24,6 @@ function fakeGateway(
 ): LocalPaymentGateway {
   return {
     provider: 'asaas',
-    startCheckout: vi.fn(),
     parseWebhook: vi.fn().mockResolvedValue(null),
     cancelSubscription: vi.fn(),
     createCustomer: vi.fn().mockResolvedValue('cus_new'),
