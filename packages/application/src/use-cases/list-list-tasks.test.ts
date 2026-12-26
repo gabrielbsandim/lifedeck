@@ -63,6 +63,12 @@ describe('listListTasks', () => {
     await expect(listListTasks(null, ID.list)).rejects.toThrow(NotFoundError)
   })
 
+  it('rejects an unknown list', async () => {
+    const { listListTasks } = setup()
+
+    await expect(listListTasks(ID.user, ID.list)).rejects.toThrow(NotFoundError)
+  })
+
   it('hides a private list from non-owners', async () => {
     const { lists, listListTasks } = setup()
     await lists.save(makeList())

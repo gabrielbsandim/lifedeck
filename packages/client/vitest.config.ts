@@ -14,7 +14,27 @@ export default mergeConfig(
     }),
   ),
   defineConfig({
-    test: { environmentMatchGlobs: [['src/hooks/**', 'jsdom']] },
+    test: {
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'node',
+            environment: 'node',
+            include: ['src/**/*.test.{ts,tsx}'],
+            exclude: ['src/hooks/**'],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: 'hooks',
+            environment: 'jsdom',
+            include: ['src/hooks/**/*.test.{ts,tsx}'],
+          },
+        },
+      ],
+    },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

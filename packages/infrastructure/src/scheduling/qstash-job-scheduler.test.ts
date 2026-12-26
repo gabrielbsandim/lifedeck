@@ -5,9 +5,11 @@ const AT = new Date('2026-06-24T09:00:00.000Z')
 // AT in Unix seconds (UTC), what QStash expects in Upstash-Not-Before.
 const AT_UNIX = String(Math.floor(AT.getTime() / 1000))
 
+type SchedulerOptions = ConstructorParameters<typeof QStashJobScheduler>[0]
+
 function makeScheduler(overrides: {
-  fetchFn: ReturnType<typeof vi.fn>
-  onError?: ReturnType<typeof vi.fn>
+  fetchFn: SchedulerOptions['fetchFn']
+  onError?: SchedulerOptions['onError']
 }) {
   return new QStashJobScheduler({
     baseUrl: 'https://qstash-us-east-1.upstash.io',

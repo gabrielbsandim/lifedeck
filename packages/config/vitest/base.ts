@@ -1,4 +1,4 @@
-import type { UserConfig } from 'vitest/config'
+import type { ViteUserConfig } from 'vitest/config'
 
 type CoverageThreshold = {
   lines: number
@@ -24,7 +24,7 @@ type CreateVitestConfigOptions = {
 
 export function createVitestConfig(
   options: CreateVitestConfigOptions = {},
-): UserConfig {
+): ViteUserConfig {
   const {
     environment = 'node',
     setupFiles = [],

@@ -49,7 +49,7 @@ function external(
 
 function providerWith(
   page: CalendarSyncPage,
-  refresh?: ReturnType<typeof vi.fn>,
+  refresh?: CalendarProvider['refreshAccessToken'],
 ): CalendarProvider {
   return {
     provider: 'google',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   List,
+  ListMember,
   ShareLink,
   User,
   ValidationError,
@@ -129,6 +130,23 @@ describe('membership', () => {
     await expect(listMembers(ID.otherUser, ID.list)).rejects.toThrow(
       NotFoundError,
     )
+  })
+
+  it('still lists a member whose account is gone', async () => {
+    const { memberships, listMembers } = await setup()
+    await memberships.save(
+      ListMember.create({
+        id: MEMBER_ID,
+        listId: ID.list,
+        userId: ID.user,
+        role: 'viewer',
+        addedAt: NOW,
+      }),
+    )
+
+    const [member] = await listMembers(ID.user, ID.list)
+
+    expect(member?.displayName).toBe('Member')
   })
 
   it('removes a member for the owner', async () => {
