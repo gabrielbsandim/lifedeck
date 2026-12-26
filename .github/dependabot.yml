@@ -38,3 +38,9 @@ updates:
       # runs on ESLint 10 (it still calls context.getFilename).
       - dependency-name: eslint
         update-types: ['version-update:semver-major']
+      # The client, the CLI and the Neon adapter change together in a major, and
+      # 7 needs a migration of its own.
+      - dependency-name: prisma
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/*'
+        update-types: ['version-update:semver-major']
