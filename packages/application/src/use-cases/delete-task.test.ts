@@ -36,7 +36,7 @@ async function setup() {
   await createList(ID.user, { title: 'Wedding' })
   await createTask(ID.user, { listId: ID.list, title: 'First' })
 
-  return { tasks, memberships, deleteTask }
+  return { lists, tasks, memberships, deleteTask }
 }
 
 describe('deleteTask', () => {
@@ -53,6 +53,14 @@ describe('deleteTask', () => {
     await expect(deleteTask(ID.user, T1.replace('1', '9'))).rejects.toThrow(
       NotFoundError,
     )
+  })
+
+  it('treats a task whose list is gone as not found', async () => {
+    const { lists, tasks, deleteTask } = await setup()
+    await lists.delete(ID.list)
+
+    await expect(deleteTask(ID.user, T1)).rejects.toThrow(NotFoundError)
+    expect(await tasks.findById(T1)).not.toBeNull()
   })
 
   it('hides the task from a requester without access', async () => {

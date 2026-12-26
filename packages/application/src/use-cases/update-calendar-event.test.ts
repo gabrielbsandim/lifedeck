@@ -141,4 +141,42 @@ describe('updateCalendarEvent', () => {
 
     expect(view.startsAt).toBe('2026-07-07T23:00:00.000Z')
   })
+
+  it("keeps an all-day series on its own date whatever the owner's zone", async () => {
+    const calendarEvents = new InMemoryCalendarEventRepository()
+    const SERIES = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+    await calendarEvents.save(
+      CalendarEvent.create({
+        id: asEntityId(SERIES),
+        ownerId: asEntityId(OWNER_ID),
+        title: 'Rent',
+        startsAt: new Date('2026-07-07T00:00:00.000Z'),
+        endsAt: new Date('2026-07-08T00:00:00.000Z'),
+        allDay: true,
+        recurrence: { freq: 'monthly', interval: 1, startDate: '2026-07-07' },
+        now: NOW,
+      }),
+    )
+    const owner = User.createGuest({
+      id: asEntityId(OWNER_ID),
+      displayName: 'Owner',
+      locale: 'pt-BR',
+      timezone: 'America/Sao_Paulo',
+      createdAt: NOW,
+    })
+    const update = makeUpdateCalendarEvent({
+      calendarEvents,
+      users: { findById: async () => owner },
+      jobQueue: { enqueue: vi.fn().mockResolvedValue(undefined) },
+      clock: { now: () => LATER },
+    })
+
+    const view = await update(OWNER_ID, SERIES, {
+      startsAt: '2026-08-07T00:00:00.000Z',
+      endsAt: '2026-08-08T00:00:00.000Z',
+    })
+
+    expect(view.startsAt).toBe('2026-07-07T00:00:00.000Z')
+    expect(view.endsAt).toBe('2026-07-08T00:00:00.000Z')
+  })
 })

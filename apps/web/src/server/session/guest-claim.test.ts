@@ -16,7 +16,11 @@ const redis = {
   }),
 }
 
-vi.mock('@upstash/redis', () => ({ Redis: vi.fn(() => redis) }))
+vi.mock('@upstash/redis', () => ({
+  Redis: vi.fn(function () {
+    return redis
+  }),
+}))
 vi.mock('@/server/api/logger', () => ({ log: vi.fn() }))
 
 const {

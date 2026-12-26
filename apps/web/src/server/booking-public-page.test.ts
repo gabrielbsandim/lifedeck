@@ -22,6 +22,7 @@ vi.mock('next/cache', () => ({
 }))
 
 const { loadPublicBookingPage } = await import('@/server/booking-public-page')
+const cacheCall = cacheOptions.mock.calls[0]
 
 beforeEach(() => {
   vi.stubEnv('FEATURES_V2', 'true')
@@ -35,10 +36,10 @@ afterEach(() => {
 
 describe('loadPublicBookingPage', () => {
   it('caches under the public tag for five minutes', () => {
-    expect(cacheOptions).toHaveBeenCalledWith(['booking-public-page'], {
-      tags: ['booking-public'],
-      revalidate: 300,
-    })
+    expect(cacheCall).toEqual([
+      ['booking-public-page'],
+      { tags: ['booking-public'], revalidate: 300 },
+    ])
   })
 
   it('loads the page by its lowercased slug', async () => {
